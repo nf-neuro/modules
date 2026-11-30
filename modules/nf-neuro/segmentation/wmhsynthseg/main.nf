@@ -8,8 +8,8 @@ process SEGMENTATION_WMHSYNTHSEG {
     tuple val(meta), path(flair)
 
     output:
-    tuple val(meta), path("*__space-*_seg-wmh_desc-wmh0synthseg_dseg.nii.gz")    , emit: lesion_mask
-    tuple val(meta), path("*__space-*_seg-wmh_desc-wmh0synthseg_probseg.nii.gz") , emit: lesion_probseg
+    tuple val(meta), path("*__space-flair_seg-wmh_desc-wmh-synthseg_dseg.nii.gz")    , emit: lesion_mask
+    tuple val(meta), path("*__space-flair_seg-wmh_desc-wmh-synthseg_probseg.nii.gz") , emit: lesion_probseg
     path "versions.yml"                                     , emit: versions
 
 
@@ -22,7 +22,7 @@ process SEGMENTATION_WMHSYNTHSEG {
     def gpu      = task.ext.gpu ?: false
     def threads  = (!gpu && task.ext.single_thread) ? 1 : task.cpus
     def device   = gpu ? "--device cuda" : "--device cpu --threads ${threads}"
-    def crop     = (task.ext.crop == null || task.ext.crop) ? "--crop" : ""
+    def crop = (gpu && task.ext.crop != false) ? "--crop" : ""
     """
     export FREESURFER_HOME=/usr/local/freesurfer
     export PATH=\${FREESURFER_HOME}/bin:\${FREESURFER_HOME}/python/bin:\${PATH}
@@ -45,13 +45,13 @@ process SEGMENTATION_WMHSYNTHSEG {
     fspython \${FREESURFER_HOME}/bin/conform_synthseg.py \\
         --input multiclass.nii.gz \\
         --ref flair_3d.nii.gz \\
-        --output ${prefix}_wmh-synthseg_binary.nii.gz \\
+        --output ${prefix}__space-flair_seg-wmh_desc-wmh-synthseg_dseg.nii.gz \\
         --label_id ${label_id}
 
     fspython \${FREESURFER_HOME}/bin/conform_synthseg.py \\
         --input multiclass.lesion_probs.nii.gz \\
         --ref flair_3d.nii.gz \\
-        --output ${prefix}_wmh-synthseg_prob.nii.gz \\
+        --output ${prefix}__space-flair_seg-wmh_desc-wmh-synthseg_probseg.nii.gz \\
         --continuous
 
     rm -f flair_3d.nii.gz multiclass.nii.gz multiclass.lesion_probs.nii.gz
@@ -67,12 +67,16 @@ process SEGMENTATION_WMHSYNTHSEG {
     def prefix = task.ext.prefix ?: "${meta.id}"
 
     """
-    mri_WMHsynthseg -h || true
 
-    fspython /usr/local/freesurfer/bin/conform_synthseg.py -h || true
+    export FREESURFER_HOME=/usr/local/freesurfer
+    export PATH=\${FREESURFER_HOME}/bin:\${FREESURFER_HOME}/python/bin:\${PATH}
+    export HOME="\$(pwd)"
 
-    touch ${prefix}_wmh-synthseg_binary.nii.gz
-    touch ${prefix}_wmh-synthseg_prob.nii.gz
+    mri_WMHsynthseg -h
+    fspython \${FREESURFER_HOME}/bin/conform_synthseg.py -h
+
+    touch ${prefix}__space-flair_seg-wmh_desc-wmh-synthseg_dseg.nii.gz
+    touch ${prefix}__space-flair_seg-wmh_desc-wmh-synthseg_probseg.nii.gz
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

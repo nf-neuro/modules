@@ -64,30 +64,30 @@ args:
       default: false
 
 output:
-  binary_mask:
+  lesion_mask:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*_wmh-synthseg_binary.nii.gz":
+      - "*__space-flair_seg-wmh_desc-wmh-synthseg_dseg.nii.gz":
           type: file
           description: Nifti binary mask of white matter hyperintensities, resampled to the input FLAIR resolution.
-          pattern: "*_wmh-synthseg_binary.{nii,nii.gz}"
+          pattern: "*__space-flair_seg-wmh_desc-wmh-synthseg_dseg.nii.gz"
           ontologies:
-            - edam: http://edamontology.org/format_4001 # NIFTI format
-  probability_map:
+            - edam: http://edamontology.org/format_4001
+  lesion_probseg:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*_wmh-synthseg_prob.nii.gz":
+      - "*__space-flair_seg-wmh_desc-wmh-synthseg_probseg.nii.gz":
           type: file
           description: Nifti probability map of white matter hyperintensities, resampled to the input FLAIR resolution.
-          pattern: "*_wmh-synthseg_prob.{nii,nii.gz}"
+          pattern: "*__space-flair_seg-wmh_desc-wmh-synthseg_probseg.nii.gz"
           ontologies:
-            - edam: http://edamontology.org/format_4001 # NIFTI format
+            - edam: http://edamontology.org/format_4001
   versions:
     - versions.yml:
         type: file
