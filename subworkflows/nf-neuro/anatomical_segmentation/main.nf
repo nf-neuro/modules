@@ -49,7 +49,6 @@ workflow ANATOMICAL_SEGMENTATION {
         }
 
         else {
-            ch_image.view()
             // ** FSL fast segmentation ** //
             ch_image_type = ch_image.map{ it ->
                 if ( it[1].name.toLowerCase().contains("t1") ) {
@@ -67,7 +66,7 @@ workflow ANATOMICAL_SEGMENTATION {
                 ch_image
                     .join(ch_lesion, remainder: true)
                     .map{ it[0..1] + [it[2] ?: []] }
-                    .join(ch_image_type).view()
+                    .join(ch_image_type)
             )
             ch_versions = ch_versions.mix(SEGMENTATION_FASTSEG.out.versions.first())
 
