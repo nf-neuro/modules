@@ -1,7 +1,6 @@
 process SEGMENTATION_WMHSYNTHSEG {
     tag "$meta.id"
-    label 'process_high'
-    memory { 16.GB * task.attempt }
+    label 'process_high_memory'
 
     container "stanislasthoumyre/wmh-synthseg-minimal:1.0.0"
 
@@ -9,8 +8,8 @@ process SEGMENTATION_WMHSYNTHSEG {
     tuple val(meta), path(flair)
 
     output:
-    tuple val(meta), path("*_wmh-synthseg_binary.nii.gz")   , emit: binary_mask
-    tuple val(meta), path("*_wmh-synthseg_prob.nii.gz")     , emit: probability_map
+    tuple val(meta), path("*__space-*_seg-wmh_desc-wmh0synthseg_dseg.nii.gz")    , emit: lesion_mask
+    tuple val(meta), path("*__space-*_seg-wmh_desc-wmh0synthseg_probseg.nii.gz") , emit: lesion_probseg
     path "versions.yml"                                     , emit: versions
 
 
@@ -18,35 +17,45 @@ process SEGMENTATION_WMHSYNTHSEG {
     task.ext.when == null || task.ext.when
 
     script:
-    def prefix      = task.ext.prefix ?: "${meta.id}"
-    def label_id    = task.ext.label_id ?: 77
-    def use_gpu     = task.ext.gpu
-    def device_args = use_gpu ? "--device cuda " : "--device cpu --threads 4"
-    def crop        = task.ext.crop ? "--crop " : ""
+    def prefix   = task.ext.prefix ?: "${meta.id}"
+    def label_id = task.ext.label_id ?: 77
+    def gpu      = task.ext.gpu ?: false
+    def threads  = (!gpu && task.ext.single_thread) ? 1 : task.cpus
+    def device   = gpu ? "--device cuda" : "--device cpu --threads ${threads}"
+    def crop     = (task.ext.crop == null || task.ext.crop) ? "--crop" : ""
     """
-    set +u
     export FREESURFER_HOME=/usr/local/freesurfer
+    export PATH=\${FREESURFER_HOME}/bin:\${FREESURFER_HOME}/python/bin:\${PATH}
     export HOME="\$(pwd)"
     export TORCH_HOME="\$(pwd)/.cache/torch"
     export MPLCONFIGDIR="\$(pwd)/.cache/matplotlib"
-    source /usr/local/freesurfer/SetUpFreeSurfer.sh
-    set -u
+    export OMP_NUM_THREADS=${threads}
+    export ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=${threads}
 
-    export PATH=/usr/local/freesurfer/python/bin:\${PATH}
+    # Squeeze singleton 4th dim (X,Y,Z,1) -> (X,Y,Z); no-op for 3D inputs
+    fspython -c "import sys, nibabel as nib; nib.save(nib.squeeze_image(nib.load(sys.argv[1])), sys.argv[2])" \\
+        ${flair} flair_3d.nii.gz
 
-    mri_WMHsynthseg --i ${flair} \
-                    --o multiclass.nii.gz \
-                    --save_lesion_probabilities \
-                    ${device_args} \
-                    ${crop}
+    mri_WMHsynthseg --i flair_3d.nii.gz \\
+        --o multiclass.nii.gz \\
+        --save_lesion_probabilities \\
+        ${device} \\
+        ${crop}
 
-    fspython /usr/local/freesurfer/bin/conform_synthseg.py --input multiclass.nii.gz --ref ${flair} \
-             --output ${prefix}_wmh-synthseg_binary.nii.gz --label_id ${label_id}
+    fspython \${FREESURFER_HOME}/bin/conform_synthseg.py \\
+        --input multiclass.nii.gz \\
+        --ref flair_3d.nii.gz \\
+        --output ${prefix}_wmh-synthseg_binary.nii.gz \\
+        --label_id ${label_id}
 
-    fspython /usr/local/freesurfer/bin/conform_synthseg.py --input multiclass.lesion_probs.nii.gz \
-             --ref ${flair} --output ${prefix}_wmh-synthseg_prob.nii.gz --continuous
+    fspython \${FREESURFER_HOME}/bin/conform_synthseg.py \\
+        --input multiclass.lesion_probs.nii.gz \\
+        --ref flair_3d.nii.gz \\
+        --output ${prefix}_wmh-synthseg_prob.nii.gz \\
+        --continuous
 
-    rm -f multiclass.nii.gz multiclass.lesion_probs.nii.gz
+    rm -f flair_3d.nii.gz multiclass.nii.gz multiclass.lesion_probs.nii.gz
+    rm -rf .cache matlab
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
