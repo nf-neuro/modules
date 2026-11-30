@@ -1,0 +1,30 @@
+{
+    "segmentation - wmhsybthseg - stub": {
+        "content": [
+            "test__space-flair_seg-wmh_desc-wmh-synthseg_dseg.nii.gz",
+            "test__space-flair_seg-wmh_desc-wmh-synthseg_probseg.nii.gz",
+            [
+                "versions.yml:md5,6f04655cd767544ebc10a11222f548a8"
+            ]
+        ],
+        "timestamp": "2026-11-30T16:37:26.247591473",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "segmentation - wmhsynthseg": {
+        "content": [
+            "test__space-flair_seg-wmh_desc-wmh-synthseg_dseg.nii.gz",
+            "test__space-flair_seg-wmh_desc-wmh-synthseg_probseg.nii.gz",
+            [
+                "versions.yml:md5,6f04655cd767544ebc10a11222f548a8"
+            ]
+        ],
+        "timestamp": "2026-11-30T16:37:17.005623365",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}

@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: segmentation_wmhsynthseg
+description: Perform White Matter Hyperintensities (WMH) segmentation using FreeSurfer
+  mri_WMHsynthseg on a FLAIR image. Produces a binary mask and a probability map
+  of WMH lesions.
+keywords:
+  - Segmentation
+  - White Matter Hyperintensities
+  - lesions
+  - FLAIR
+  - neural network
+
+tools:
+  - Freesurfer:
+      description: |
+        Open source neuroimaging toolkit for processing, analyzing, and visualizing human brain MR images.
+      homepage: https://surfer.nmr.mgh.harvard.edu/
+      doi: 10.1016/j.neuroimage.2012.01.021
+      identifier: ""
+  - WMH-SynthSeg:
+      description: |
+        his tool is a version of SynthSeg that, in addition to segmeting anatomy, also provides
+        segmentations for white matter hyperintensity (WMH) - or hypointensities, in T1-like modalities.
+      homepage: https://surfer.nmr.mgh.harvard.edu/fswiki/WMH-SynthSeg
+      doi: 10.1016/j.neuroimage.2023.120479
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1', single_end:false ]`
+    - flair:
+        type: file
+        description: Nifti FLAIR volume to segment white matter hyperintensities.
+        pattern: "*.{nii,nii.gz}"
+        ontologies:
+          - edam: http://edamontology.org/format_4001 # NIFTI format
+args:
+  - label_id:
+      type: integer
+      description: Label ID corresponding to WMH in the multiclass segmentation output.
+      default: 77
+  - gpu:
+      type: boolean
+      description: |
+        If true, runs inference on GPU (`--device cuda`) and `single_thread` is ignored.
+        Requires a CUDA-enabled container and GPU access configured in Nextflow
+        (`accelerator` directive and `containerOptions`, e.g. `--gpus all` for Docker or `--nv` for Singularity/Apptainer).
+        If false, runs on CPU (`--device cpu`) using `task.cpus` threads, unless `single_thread` is enabled.
+      default: false
+  - crop:
+      type: boolean
+      description: |
+        If true, crops the input to the region of interest before inference, which substantially reduces peak memory usage.
+        Set to false to process the full field of view.
+      default: true
+  - single_thread:
+      type: boolean
+      description: |
+        If true, forces CPU inference to run on a single thread (`--threads 1`, `OMP_NUM_THREADS=1`, `ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=1`)
+        instead of using `task.cpus`. Has no effect when `gpu` is true.
+      default: false
+
+output:
+  lesion_mask:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*__space-flair_seg-wmh_desc-wmh-synthseg_dseg.nii.gz":
+          type: file
+          description: Nifti binary mask of white matter hyperintensities, resampled to the input FLAIR resolution.
+          pattern: "*__space-flair_seg-wmh_desc-wmh-synthseg_dseg.nii.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_4001
+  lesion_probseg:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*__space-flair_seg-wmh_desc-wmh-synthseg_probseg.nii.gz":
+          type: file
+          description: Nifti probability map of white matter hyperintensities, resampled to the input FLAIR resolution.
+          pattern: "*__space-flair_seg-wmh_desc-wmh-synthseg_probseg.nii.gz"
+          ontologies:
+            - edam: http://edamontology.org/format_4001
+  versions:
+    - versions.yml:
+        type: file
+        description: File containing software versions
+        pattern: "versions.yml"
+        ontologies:
+          - edam: http://edamontology.org/format_3750 # YAML
+authors:
+  - "@ThoumyreStanislas"
+maintainers:
+  - "@scilus"
