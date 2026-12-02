@@ -19,11 +19,11 @@ Rules
     - no default, null, "" and "None" are equivalent; for a boolean, so is `false`;
     - numbers are compared by value (1 == 1.0 == "1"), lists element by element;
     - a default computed at runtime (closure, interpolated string) cannot be compared: it is reported as
-      a warning when the meta.yml announces a value, and accepted when the meta.yml has no default;
+        a warning when the meta.yml announces a value, and accepted when the meta.yml has no default;
     - a truncated `// default:` note in a module config is an error;
     - an option documented in the meta.yml but only commented in the nextflow.config is a warning (an
-      error if its default also differs, with the line marked as commented); --no-commented-warning
-      turns this warning off.
+        error if its default also differs, with the line marked as commented); --no-commented-warning
+        turns this warning off.
 
 usage
     lint_meta_config.py [PATH ...]      components or folders to scan (default: modules subworkflows)
@@ -366,8 +366,11 @@ def lint_component(component, ignore, warn_commented=True):
         level = compare(meta_type, meta_default, defaults[name])
         state = " (commented)" if name in inactive else ""
         if level:
-            issues.append((level, f"{name}: default differs, nextflow.config: {show(defaults[name])}{state}, "
-                                  f"meta.yml: {show(meta_default)}"))
+            issues.append((
+                level,
+                f"{name}: default differs, nextflow.config: {show(defaults[name])}{state}, "
+                f"meta.yml: {show(meta_default)}",
+            ))
         elif name in inactive and warn_commented:
             issues.append(("warning", f"{name}: documented in meta.yml `{section}:`, commented in nextflow.config"))
     return issues
@@ -396,9 +399,11 @@ def main():
     parser.add_argument("--ignore", action="append", metavar="NAME",
                         help=f"module option to skip, repeatable (default: {' '.join(DEFAULT_IGNORE)})")
     parser.add_argument("--strict", action="store_true", help="fail on warnings too")
-    parser.add_argument("--no-commented-warning", dest="warn_commented", action="store_false",
-                        help="do not warn about options documented in the meta.yml but commented in the "
-                             "nextflow.config (a differing default is still an error)")
+    parser.add_argument(
+        "--no-commented-warning", dest="warn_commented", action="store_false",
+        help="do not warn about options documented in the meta.yml but commented in the "
+        "nextflow.config (a differing default is still an error)",
+    )
     parser.add_argument("--quiet", action="store_true", help="only print components with issues")
     args = parser.parse_args()
     ignore = set(DEFAULT_IGNORE) | set(args.ignore or [])
