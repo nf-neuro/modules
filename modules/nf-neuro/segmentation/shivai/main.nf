@@ -106,6 +106,41 @@ process SEGMENTATION_SHIVAI {
         cp "\${cmb_file}" "${prefix}__space-swi_seg-cmb_desc-shivai_dseg.nii.gz"
     fi
 
+    if [[ -f "$flair" ]]; then
+        for seg in pvs wmh lac; do
+            out="${prefix}__space-flair_seg-\${seg}_desc-shivai_dseg.nii.gz"
+            if [[ -f "\$out" ]]; then
+                antsApplyTransforms -d 3 \
+                    -i  "\$out" \
+                    -r  "$flair" \
+                    -o  "\$out" \
+                    --interpolation NearestNeighbor
+            fi
+        done
+    fi
+
+    for seg in pvs wmh lac; do
+        out="${prefix}__space-t1_seg-\${seg}_desc-shivai_dseg.nii.gz"
+        if [[ -f "\$out" ]]; then
+            antsApplyTransforms -d 3 \
+                -i  "\$out" \
+                -r  "$t1" \
+                -o  "\$out" \
+                --interpolation NearestNeighbor
+        fi
+    done
+
+    if [[ -f "$swi" ]]; then
+        out="${prefix}__space-swi_seg-cmb_desc-shivai_dseg.nii.gz"
+        if [[ -f "\$out" ]]; then
+            antsApplyTransforms -d 3 \
+                -i  "\$out" \
+                -r  "$swi" \
+                -o  "\$out" \
+                --interpolation NearestNeighbor
+        fi
+    fi
+
     find shiva_out/results/report/${prefix} \\
         -name "*.pdf" \\
         -exec cp {} ${prefix}__shivai_report.pdf \\; 2>/dev/null || true
