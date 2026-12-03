@@ -20,6 +20,8 @@ Rules
     - numbers are compared by value (1 == 1.0 == "1"), lists element by element;
     - a default computed at runtime (closure, interpolated string) cannot be compared: it is reported as
         a warning when the meta.yml announces a value, and accepted when the meta.yml has no default;
+    - a component without a nextflow.config is a warning, while existing components are migrated;
+        --require-config turns it into an error;
     - a truncated `// default:` note in a module config is an error;
     - an option documented in the meta.yml but only commented in the nextflow.config is a warning (an
         error if its default also differs, with the line marked as commented); --no-commented-warning
@@ -27,7 +29,8 @@ Rules
 
 usage
     lint_meta_config.py [PATH ...]      components or folders to scan (default: modules subworkflows)
-                                        each component must contain main.nf, meta.yml and nextflow.config
+                                        each component must contain main.nf and meta.yml, and should
+                                        contain a nextflow.config (required with --require-config)
     exit code 1 if an error is found (or a warning, with --strict)
 """
 import argparse
@@ -65,15 +68,47 @@ def split_comment(line):
 
 
 def strip_block_comments(text):
-    return re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
+    """Blank out `/* ... */` comments outside of strings and `//` comments, keeping the line count."""
+    out, quote, i = [], None, 0
+    while i < len(text):
+        c = text[i]
+        if quote:
+            if c == "\\":
+                out.append(text[i:i + 2])
+                i += 2
+                continue
+            if c == quote or c == "\n":
+                quote = None
+        elif c in "'\"":
+            quote = c
+        elif text.startswith("//", i):
+            end = text.find("\n", i)
+            end = len(text) if end < 0 else end
+            out.append(text[i:end])
+            i = end
+            continue
+        elif text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            end = len(text) if end < 0 else end + 2
+            out.append("\n" * text.count("\n", i, end))
+            i = end
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
 
 
 def split_items(text):
     """Split the inside of a list literal on top-level commas."""
-    items, depth, quote, cur = [], 0, None, ""
-    for i, c in enumerate(text):
+    items, depth, quote, cur, i = [], 0, None, "", 0
+    while i < len(text):
+        c = text[i]
         if quote:
-            if c == quote and text[i - 1] != "\\":
+            if c == "\\":
+                cur += text[i:i + 2]
+                i += 2
+                continue
+            if c == quote:
                 quote = None
         elif c in "'\"":
             quote = c
@@ -84,19 +119,24 @@ def split_items(text):
         elif c == "," and depth == 0:
             items.append(cur)
             cur = ""
+            i += 1
             continue
         cur += c
+        i += 1
     if cur.strip():
         items.append(cur)
     return items
 
 
-def is_balanced(text):
-    """False for a truncated literal: unclosed quote or bracket."""
-    depth, quote = 0, None
-    for i, c in enumerate(text):
+def nesting(text):
+    """(bracket depth, open quote or None) at the end of `text`."""
+    depth, quote, i = 0, None, 0
+    while i < len(text):
+        c = text[i]
         if quote:
-            if c == quote and text[i - 1] != "\\":
+            if c == "\\":
+                i += 1
+            elif c == quote:
                 quote = None
         elif c in "'\"":
             quote = c
@@ -104,7 +144,13 @@ def is_balanced(text):
             depth += 1
         elif c in "])}":
             depth -= 1
-    return quote is None and depth == 0
+        i += 1
+    return depth, quote
+
+
+def is_balanced(text):
+    """False for a truncated literal: unclosed quote or bracket."""
+    return nesting(text) == (0, None)
 
 
 def parse_value(text):
@@ -147,6 +193,11 @@ def module_config_defaults(path):
         if not m:
             continue
         name, value = m.groups()
+        if name in found:
+            if commented and name not in inactive:
+                continue  # an active line wins over a commented one
+            if commented == (name in inactive):
+                duplicates.append(name)
         if commented:
             d = re.match(r"default:\s*(.*)$", note)
             if d and not is_balanced(d.group(1)):
@@ -154,8 +205,6 @@ def module_config_defaults(path):
             default = parse_value(d.group(1)) if d else None
         else:
             default = parse_value(value)
-        if name in found:
-            duplicates.append(name)
         found[name] = default
         if commented:
             inactive.add(name)
@@ -216,8 +265,11 @@ def subworkflow_config_defaults(path):
             add(*a.groups())
 
     for m in re.finditer(r"(?m)^\s*params\s*\{", text):
+        depth = 0
         for raw in text[m.end():matching_brace(text, m.end() - 1)].splitlines():
-            scan(raw, r"\s*(\w+)\s*=\s*(.*?)\s*")
+            if depth == 0:  # skip lines inside nested blocks, closures and multi-line literals
+                scan(raw, r"\s*(\w+)\s*=\s*(.*?)\s*")
+            depth += nesting(split_comment(raw)[0])[0]
     for raw in text.splitlines():
         scan(raw, r"\s*params\.(\w+)\s*=\s*(.*?)\s*")
     return found, duplicates, commented - set(found)
@@ -313,7 +365,7 @@ def is_subworkflow(component):
     return "subworkflows" in component.parts
 
 
-def lint_component(component, ignore, warn_commented=True):
+def lint_component(component, ignore, warn_commented=True, require_config=False):
     """List of (level, message) for one component folder."""
     issues = []
     cfg, meta_path, main_path = (
@@ -324,7 +376,9 @@ def lint_component(component, ignore, warn_commented=True):
     if not main_path.exists():
         return [("error", "no main.nf")]
     if not cfg.exists():
-        return [("error", "no nextflow.config")]
+        if require_config:
+            return [("error", "no nextflow.config")]
+        return [("warning", "no nextflow.config (component not migrated yet)")]
     if not meta_path.exists():
         return [("error", "no meta.yml")]
     try:
@@ -400,6 +454,10 @@ def main():
                         help=f"module option to skip, repeatable (default: {' '.join(DEFAULT_IGNORE)})")
     parser.add_argument("--strict", action="store_true", help="fail on warnings too")
     parser.add_argument(
+        "--require-config", action="store_true",
+        help="a component without a nextflow.config is an error (default: a warning, during the migration)",
+    )
+    parser.add_argument(
         "--no-commented-warning", dest="warn_commented", action="store_false",
         help="do not warn about options documented in the meta.yml but commented in the "
         "nextflow.config (a differing default is still an error)",
@@ -414,7 +472,7 @@ def main():
         return 1
     n_err = n_warn = n_bad = 0
     for comp in components:
-        issues = lint_component(comp, ignore, args.warn_commented)
+        issues = lint_component(comp, ignore, args.warn_commented, args.require_config)
         errors = sum(level == "error" for level, _ in issues)
         warnings = len(issues) - errors
         n_err, n_warn = n_err + errors, n_warn + warnings

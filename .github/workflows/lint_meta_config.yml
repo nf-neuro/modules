@@ -5,6 +5,9 @@ on:
     paths:
       - "modules/nf-neuro/**"
       - "subworkflows/nf-neuro/**"
+      - ".github/scripts/lint_meta_config.py"
+      - ".github/scripts/tests/test_lint_meta_config.py"
+      - ".github/workflows/lint_meta_config.yml"
 
 permissions:
   contents: read
@@ -33,7 +36,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          mapfile -t changed_files < <(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- modules/nf-neuro subworkflows/nf-neuro)
+          mapfile -t changed_files < <(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- modules/nf-neuro subworkflows/nf-neuro)
           declare -A changed_components=()
 
           for file in "${changed_files[@]}"; do
