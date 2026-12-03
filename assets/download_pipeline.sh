@@ -1,4 +1,4 @@
-#/usr/bin/env bash
+#!/usr/bin/env bash
 
 # Script to pre-download Nextflow pipeline and Apptainer/Singularity containers
 # for offline execution
@@ -7,8 +7,11 @@ set -euo pipefail
 
 # Cleanup function
 cleanup() {
-    rm -f "$INSPECT_JSON" "$CONTAINER_LIST" 2>/dev/null || true
-    rm -rf null/ work/ .nextflow* 2>/dev/null || true
+    rm -f "${INSPECT_JSON:-}" "${CONTAINER_LIST:-}" 2>/dev/null || true
+    # Only remove the temporary folder where nextflow was run (never the user's current folder)
+    if [ -n "${NXF_RUN_DIR:-}" ] && [ -d "$NXF_RUN_DIR" ]; then
+        rm -rf "$NXF_RUN_DIR" 2>/dev/null || true
+    fi
 }
 
 # Set trap to cleanup on exit
@@ -63,7 +66,7 @@ Example:
     $(basename "$0") -p scilus/sf-pediatric -r 0.2.1 -d 4 -o /path/to/containers -c /path/to/cache
 
 EOF
-    exit 1
+    exit "${1:-1}"
 }
 
 # Parse command line arguments
@@ -77,19 +80,19 @@ while getopts "p:r:d:o:c:t:T:fh" opt; do
         t) TEMPLATEFLOW_DIR="$OPTARG" ;;
         T) TEMPLATEFLOW_TEMPLATES="$OPTARG" ;;
         f) FORCE=1 ;;
-        h) usage ;;
-        *) usage ;;
+        h) usage 0 ;;
+        *) usage 1 ;;
     esac
 done
 
 # Check required arguments
 if [ -z "$PIPELINE" ]; then
     echo -e "${RED}Error: Pipeline name is required${NC}"
-    usage
+    usage 1
 fi
 
 # Validate parallel downloads is a number
-if ! [[ "$PARALLEL_DOWNLOADS" =~ ^[0-9]+$ ]]; then
+if ! [[ "$PARALLEL_DOWNLOADS" =~ ^[1-9][0-9]*$ ]]; then
     echo -e "${RED}Error: Number of parallel downloads must be a positive integer${NC}"
     exit 1
 fi
@@ -136,9 +139,13 @@ CACHE_DIR=$(realpath "$CACHE_DIR")
 export APPTAINER_CACHEDIR="$CACHE_DIR"
 export SINGULARITY_CACHEDIR="$CACHE_DIR"
 
+# Run nextflow commands in a temporary folder, so their files (.nextflow/, .nextflow.log,
+# work/, ...) do not end up in, or get cleaned from, the current folder
+NXF_RUN_DIR=$(mktemp -d)
+
 # Step 1: Pull the Nextflow pipeline
 echo -e "${YELLOW}Step 1: Pulling Nextflow pipeline...${NC}"
-if nextflow pull "$PIPELINE" -r "$REVISION"; then
+if (cd "$NXF_RUN_DIR" && nextflow pull "$PIPELINE" -r "$REVISION"); then
     echo -e "${GREEN}✓ Pipeline pulled successfully${NC}"
 else
     echo -e "${RED}✗ Failed to pull pipeline${NC}"
@@ -149,7 +156,7 @@ echo ""
 # Step 2: Inspect pipeline and extract container information
 echo -e "${YELLOW}Step 2: Inspecting pipeline for container requirements...${NC}"
 INSPECT_JSON=$(mktemp)
-if nextflow inspect "$PIPELINE" -r "$REVISION" -format json > "$INSPECT_JSON"; then
+if (cd "$NXF_RUN_DIR" && nextflow inspect "$PIPELINE" -r "$REVISION" -format json) > "$INSPECT_JSON"; then
     echo -e "${GREEN}✓ Pipeline inspection complete${NC}"
 else
     echo -e "${RED}✗ Failed to inspect pipeline${NC}"
@@ -259,7 +266,8 @@ echo "$CONTAINERS" > "$CONTAINER_LIST"
 
 # Download containers in parallel if -d > 1
 TOTAL_CONTAINERS=$(cat "$CONTAINER_LIST" | grep -v "^$" | wc -l)
-DOWNLOAD_FAILED=0
+CONTAINER_FAILED=0
+TEMPLATEFLOW_FAILED=0
 
 echo "Processing $TOTAL_CONTAINERS container(s) with $PARALLEL_DOWNLOADS parallel download(s)..."
 echo ""
@@ -273,7 +281,7 @@ export FORCE
 
 # Number the containers and download in parallel using xargs
 cat "$CONTAINER_LIST" | grep -v "^$" | nl -w1 -s' ' | \
-    xargs -P "$PARALLEL_DOWNLOADS" -L 1 bash -c 'download_container "$2" "$CONTAINER_DIR" "$1" "$TOTAL_CONTAINERS" || exit 255' _ || DOWNLOAD_FAILED=1
+    xargs -P "$PARALLEL_DOWNLOADS" -L 1 bash -c 'download_container "$2" "$CONTAINER_DIR" "$1" "$TOTAL_CONTAINERS"' _ || CONTAINER_FAILED=1
 
 # Step 4: If the templateflow container was downloaded, use it to fetch templates
 # (all of them, or only those given with -T)
@@ -323,7 +331,7 @@ PYTHON
         CANDIDATES=$(echo "$LISTING" | sed -n 's/^TEMPLATE://p')
     else
         echo -e "${RED}✗ Failed to list TemplateFlow templates${NC}"
-        DOWNLOAD_FAILED=1
+        TEMPLATEFLOW_FAILED=1
     fi
 
     # Ask before re-downloading templates already present (or force with -f)
@@ -389,14 +397,25 @@ PYTHON
         echo "Provide this location to the pipeline using: --templateflow_home $TEMPLATEFLOW_DIR"
     else
         echo -e "${RED}✗ Some TemplateFlow templates failed to download${NC}"
-        DOWNLOAD_FAILED=1
+        TEMPLATEFLOW_FAILED=1
+    fi
+elif [ -n "$TEMPLATEFLOW_TEMPLATES" ]; then
+    echo ""
+    if [ -z "$TEMPLATEFLOW_CONTAINER" ]; then
+        echo -e "${YELLOW}⚠ -T was given, but the pipeline does not use the templateflow container: no template downloaded${NC}"
+    else
+        echo -e "${YELLOW}⚠ -T was given, but the templateflow container could not be downloaded: no template downloaded${NC}"
+        TEMPLATEFLOW_FAILED=1
     fi
 fi
 
 echo ""
-if [ $DOWNLOAD_FAILED -eq 0 ]; then
+if [ "$CONTAINER_FAILED" -eq 0 ] && [ "$TEMPLATEFLOW_FAILED" -eq 0 ]; then
     echo -e "${GREEN}=== Download Complete ===${NC}"
     echo -e "${GREEN}✓ All containers downloaded successfully${NC}"
+    if [ -n "$TEMPLATEFLOW_IMAGE" ] && [ -f "$TEMPLATEFLOW_IMAGE" ]; then
+        echo -e "${GREEN}✓ TemplateFlow templates are in: $TEMPLATEFLOW_DIR${NC}"
+    fi
     echo "Container location: $CONTAINER_DIR"
     echo ""
     echo "To use these containers offline, set the following environment variables in your shell:"
@@ -411,7 +430,13 @@ if [ $DOWNLOAD_FAILED -eq 0 ]; then
     exit 0
 else
     echo -e "${YELLOW}=== Download Complete with Warnings ===${NC}"
-    echo -e "${YELLOW}⚠ Some containers failed to download${NC}"
+    if [ "$CONTAINER_FAILED" -ne 0 ]; then
+        echo -e "${YELLOW}⚠ Some containers failed to download${NC}"
+    fi
+    if [ "$TEMPLATEFLOW_FAILED" -ne 0 ]; then
+        echo -e "${YELLOW}⚠ Some TemplateFlow templates failed to download${NC}"
+        echo "TemplateFlow location: $TEMPLATEFLOW_DIR"
+    fi
     echo "Container location: $CONTAINER_DIR"
     echo "Cache location: $CACHE_DIR"
     exit 1
