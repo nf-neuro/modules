@@ -19,6 +19,9 @@ REVISION="main"
 PARALLEL_DOWNLOADS=4
 CONTAINER_DIR="./containers"
 CACHE_DIR="./singularity_cache"
+TEMPLATEFLOW_DIR="./templateflow"
+TEMPLATEFLOW_TEMPLATES=""
+FORCE=0
 PIPELINE=""
 
 # Color codes for output
@@ -47,6 +50,13 @@ Optional arguments:
     -d DOWNLOADS        Number of parallel container downloads (default: 4)
     -o OUTPUT_DIR       Container output directory (default: ./containers)
     -c CACHE_DIR        Singularity/Apptainer cache directory (default: ./singularity_cache)
+    -t TEMPLATEFLOW_DIR TemplateFlow home directory where all templates are downloaded
+                        if the pipeline uses the templateflow container (default: ./templateflow)
+    -T TEMPLATES        Comma-separated list of TemplateFlow templates to download
+                        (e.g., MNI152NLin2009cAsym,MNI152NLin6Asym). Default: all templates
+    -f                  Force re-download of containers already present in OUTPUT_DIR and of
+                        TemplateFlow templates already present in TEMPLATEFLOW_DIR
+                        (default: skip existing containers, ask for each existing template)
     -h                  Show this help message
 
 Example:
@@ -57,13 +67,16 @@ EOF
 }
 
 # Parse command line arguments
-while getopts "p:r:d:o:c:h" opt; do
+while getopts "p:r:d:o:c:t:T:fh" opt; do
     case $opt in
         p) PIPELINE="$OPTARG" ;;
         r) REVISION="$OPTARG" ;;
         d) PARALLEL_DOWNLOADS="$OPTARG" ;;
         o) CONTAINER_DIR="$OPTARG" ;;
         c) CACHE_DIR="$OPTARG" ;;
+        t) TEMPLATEFLOW_DIR="$OPTARG" ;;
+        T) TEMPLATEFLOW_TEMPLATES="$OPTARG" ;;
+        f) FORCE=1 ;;
         h) usage ;;
         *) usage ;;
     esac
@@ -162,15 +175,10 @@ echo -e "${YELLOW}Step 3: Downloading Apptainer/Singularity containers...${NC}"
 echo "This may take a while depending on container sizes..."
 echo ""
 
-# Function to download a single container
-download_container() {
+# Function to compute the local image path of a container URL
+container_image_path() {
     local container_url="$1"
     local container_dir="$2"
-    local index="$3"
-    local total="$4"
-
-    # Convert Docker URL to appropriate format for Apptainer
-    local apptainer_url="$container_url"
 
     # Extract a safe filename from the container URL with docker.io- prefix
     # Remove docker:// prefix if present
@@ -184,15 +192,35 @@ download_container() {
 
     # Convert to filename: replace / with - and : with -
     local container_name=$(echo "$clean_url" | sed 's|/|-|g' | sed 's|:|-|g')
-    local output_file="$container_dir/${container_name}.img"
+    echo "$container_dir/${container_name}.img"
+}
 
-    # Check if container already exists
+# Function to download a single container
+download_container() {
+    local container_url="$1"
+    local container_dir="$2"
+    local index="$3"
+    local total="$4"
+
+    # Convert Docker URL to appropriate format for Apptainer
+    local apptainer_url="$container_url"
+
+    local output_file=$(container_image_path "$container_url" "$container_dir")
+    local container_name=$(basename "$output_file" .img)
+
+    # Check if container already exists (re-download it if forced with -f)
+    local pull_args=(--disable-cache)
     if [ -f "$output_file" ]; then
-        echo "[$index/$total] ✓ Already exists: $container_name"
-        return 0
+        if [ "${FORCE:-0}" -eq 1 ]; then
+            echo "[$index/$total] Re-downloading (forced): $container_url"
+            pull_args+=(--force)
+        else
+            echo "[$index/$total] ✓ Already exists: $container_name"
+            return 0
+        fi
+    else
+        echo "[$index/$total] Downloading: $container_url"
     fi
-
-    echo "[$index/$total] Downloading: $container_url"
 
     # Download with apptainer/singularity
     local cmd="apptainer"
@@ -212,7 +240,7 @@ download_container() {
 
     # Capture output for error reporting only
     local error_log=$(mktemp)
-    if $cmd pull --disable-cache "$output_file" "$apptainer_url" > "$error_log" 2>&1; then
+    if $cmd pull "${pull_args[@]}" "$output_file" "$apptainer_url" > "$error_log" 2>&1; then
         echo "[$index/$total] ✓ Downloaded: $container_name"
         rm -f "$error_log"
         return 0
@@ -237,13 +265,133 @@ echo "Processing $TOTAL_CONTAINERS container(s) with $PARALLEL_DOWNLOADS paralle
 echo ""
 
 # Export function and variables for xargs
+export -f container_image_path
 export -f download_container
 export CONTAINER_DIR
 export TOTAL_CONTAINERS
+export FORCE
 
 # Number the containers and download in parallel using xargs
 cat "$CONTAINER_LIST" | grep -v "^$" | nl -w1 -s' ' | \
     xargs -P "$PARALLEL_DOWNLOADS" -L 1 bash -c 'download_container "$2" "$CONTAINER_DIR" "$1" "$TOTAL_CONTAINERS" || exit 255' _ || DOWNLOAD_FAILED=1
+
+# Step 4: If the templateflow container was downloaded, use it to fetch templates
+# (all of them, or only those given with -T)
+TEMPLATEFLOW_CONTAINER=$(echo "$CONTAINERS" | grep -i "templateflow" | head -n 1 || true)
+TEMPLATEFLOW_IMAGE=""
+if [ -n "$TEMPLATEFLOW_CONTAINER" ]; then
+    TEMPLATEFLOW_IMAGE=$(container_image_path "$TEMPLATEFLOW_CONTAINER" "$CONTAINER_DIR")
+fi
+
+if [ -n "$TEMPLATEFLOW_IMAGE" ] && [ -f "$TEMPLATEFLOW_IMAGE" ]; then
+    echo ""
+    if [ -n "$TEMPLATEFLOW_TEMPLATES" ]; then
+        echo -e "${YELLOW}Step 4: Downloading TemplateFlow templates: $TEMPLATEFLOW_TEMPLATES${NC}"
+    else
+        echo -e "${YELLOW}Step 4: Downloading all TemplateFlow templates...${NC}"
+        echo "This may take a long time and requires a lot of disk space (use -T to select templates)..."
+    fi
+    mkdir -p "$TEMPLATEFLOW_DIR"
+    TEMPLATEFLOW_DIR=$(realpath "$TEMPLATEFLOW_DIR")
+    echo "TemplateFlow home: $TEMPLATEFLOW_DIR"
+    echo ""
+
+    CMD="apptainer"
+    command -v apptainer &> /dev/null || CMD="singularity"
+
+    # Run a python script (read from stdin) inside the templateflow container.
+    # $1 is a comma-separated list of templates passed as TEMPLATEFLOW_TEMPLATES.
+    # TEMPLATEFLOW_HOME must be set before templateflow is imported.
+    templateflow_python() {
+        APPTAINERENV_TEMPLATEFLOW_HOME="$TEMPLATEFLOW_DIR" \
+        SINGULARITYENV_TEMPLATEFLOW_HOME="$TEMPLATEFLOW_DIR" \
+        APPTAINERENV_TEMPLATEFLOW_TEMPLATES="$1" \
+        SINGULARITYENV_TEMPLATEFLOW_TEMPLATES="$1" \
+        $CMD exec --bind "$TEMPLATEFLOW_DIR" "$TEMPLATEFLOW_IMAGE" python -
+    }
+
+    # Templates to consider: those given with -T, or all available templates
+    CANDIDATES=""
+    if [ -n "$TEMPLATEFLOW_TEMPLATES" ]; then
+        CANDIDATES=$(echo "$TEMPLATEFLOW_TEMPLATES" | tr ',' '\n' | sed 's/^ *//;s/ *$//' | grep -v '^$' || true)
+    elif LISTING=$(templateflow_python "" <<'PYTHON'
+from templateflow import api
+for template in api.templates():
+    print(f"TEMPLATE:{template}")
+PYTHON
+); then
+        CANDIDATES=$(echo "$LISTING" | sed -n 's/^TEMPLATE://p')
+    else
+        echo -e "${RED}✗ Failed to list TemplateFlow templates${NC}"
+        DOWNLOAD_FAILED=1
+    fi
+
+    # Ask before re-downloading templates already present (or force with -f)
+    SELECTED_TEMPLATES=""
+    REDOWNLOAD_ALL=$FORCE
+    while IFS= read -r template; do
+        [ -z "$template" ] && continue
+        tpl_dir="$TEMPLATEFLOW_DIR/tpl-$template"
+        if [ -d "$tpl_dir" ]; then
+            if [ "$REDOWNLOAD_ALL" -eq 0 ]; then
+                answer="n"
+                if ! { true < /dev/tty; } 2>/dev/null || \
+                   ! read -r -p "Template '$template' already exists in $TEMPLATEFLOW_DIR. Re-download it? [y/N/a(ll)] " answer < /dev/tty; then
+                    echo "Template '$template' already exists, skipping (no terminal to ask; use -f to force re-download)"
+                    answer="n"
+                fi
+                case "$answer" in
+                    [yY]|[yY][eE][sS]) ;;
+                    [aA]|[aA][lL][lL]) REDOWNLOAD_ALL=1 ;;
+                    *) echo "Skipping: $template"; continue ;;
+                esac
+            fi
+            echo "Removing existing template before re-download: $tpl_dir"
+            rm -rf "$tpl_dir"
+        fi
+        SELECTED_TEMPLATES="${SELECTED_TEMPLATES:+$SELECTED_TEMPLATES,}$template"
+    done <<< "$CANDIDATES"
+    echo ""
+
+    if [ -z "$SELECTED_TEMPLATES" ]; then
+        echo -e "${GREEN}✓ No TemplateFlow template to download${NC}"
+        echo "TemplateFlow templates are in: $TEMPLATEFLOW_DIR"
+        echo "Provide this location to the pipeline using: --templateflow_home $TEMPLATEFLOW_DIR"
+    elif templateflow_python "$SELECTED_TEMPLATES" <<'PYTHON'
+import os
+import sys
+from templateflow import api
+
+available = api.templates()
+requested = [t.strip() for t in os.environ.get("TEMPLATEFLOW_TEMPLATES", "").split(",") if t.strip()]
+failed = []
+
+unknown = [t for t in requested if t not in available]
+for t in unknown:
+    print(f"Unknown template: {t} (see https://www.templateflow.org/browse/)", file=sys.stderr)
+failed.extend(unknown)
+templates = [t for t in requested if t in available]
+
+for i, template in enumerate(templates, start=1):
+    print(f"[{i}/{len(templates)}] Downloading template: {template}", flush=True)
+    try:
+        api.get(template)
+    except Exception as e:
+        print(f"[{i}/{len(templates)}] Failed: {template} ({e})", file=sys.stderr, flush=True)
+        failed.append(template)
+
+if failed:
+    print(f"Failed to download {len(failed)} template(s): {', '.join(failed)}", file=sys.stderr)
+    sys.exit(1)
+PYTHON
+    then
+        echo -e "${GREEN}✓ TemplateFlow templates downloaded to $TEMPLATEFLOW_DIR${NC}"
+        echo "Provide this location to the pipeline using: --templateflow_home $TEMPLATEFLOW_DIR"
+    else
+        echo -e "${RED}✗ Some TemplateFlow templates failed to download${NC}"
+        DOWNLOAD_FAILED=1
+    fi
+fi
 
 echo ""
 if [ $DOWNLOAD_FAILED -eq 0 ]; then
