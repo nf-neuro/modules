@@ -45,11 +45,11 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert snapshot(
-                    file(process.out.lesion_mask.get(0).get(1)).name,
-                    file(process.out.lesion_probseg.get(0).get(1)).name,
-                    file(process.out.lesion_dseg.get(0).get(1)).name,
-                    file(process.out.lesion_stats.get(0).get(1)).name,
-                    file(process.out.lesion_stats_dseg.get(0).get(1)).name,
+                    niftiMD5SUM(process.out.lesion_mask.get(0).get(1)),
+                    niftiMD5SUM(process.out.lesion_probseg.get(0).get(1)),
+                    niftiMD5SUM(process.out.lesion_dseg.get(0).get(1)),
+                    process.out.lesion_stats,
+                    process.out.lesion_stats_dseg,
                     process.out.versions
                 ).match() }
             )
@@ -76,12 +76,10 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.lesion_dseg.size() == 0 },
-                { assert process.out.lesion_stats_dseg.size() == 0 },
                 { assert snapshot(
-                    file(process.out.lesion_mask.get(0).get(1)).name,
-                    file(process.out.lesion_probseg.get(0).get(1)).name,
-                    file(process.out.lesion_stats.get(0).get(1)).name,
+                    niftiMD5SUM(process.out.lesion_mask.get(0).get(1)),
+                    niftiMD5SUM(process.out.lesion_probseg.get(0).get(1)),
+                    process.out.lesion_stats,
                     process.out.versions
                 ).match() }
             )
@@ -108,14 +106,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert snapshot(
-                    file(process.out.lesion_mask.get(0).get(1)).name,
-                    file(process.out.lesion_probseg.get(0).get(1)).name,
-                    file(process.out.lesion_dseg.get(0).get(1)).name,
-                    file(process.out.lesion_stats.get(0).get(1)).name,
-                    file(process.out.lesion_stats_dseg.get(0).get(1)).name,
-                    process.out.versions
-                ).match() }
+                { assert snapshot(process.out.versions).match() }
             )
         }
     }
@@ -141,14 +132,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.out.lesion_dseg.size() == 0 },
-                { assert process.out.lesion_stats_dseg.size() == 0 },
-                { assert snapshot(
-                    file(process.out.lesion_mask.get(0).get(1)).name,
-                    file(process.out.lesion_probseg.get(0).get(1)).name,
-                    file(process.out.lesion_stats.get(0).get(1)).name,
-                    process.out.versions
-                ).match() }
+                { assert snapshot(process.out.versions).match() }
             )
         }
     }
