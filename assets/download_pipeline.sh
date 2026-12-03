@@ -381,6 +381,28 @@ if [ -n "$TEMPLATEFLOW_IMAGE" ] && [ -f "$TEMPLATEFLOW_IMAGE" ]; then
     # $1: comma-separated list of templates (TEMPLATEFLOW_TEMPLATES)
     # $2: comma-separated list of templates to re-download (TEMPLATEFLOW_REDOWNLOAD)
     # TEMPLATEFLOW_HOME must be set before templateflow is imported.
+    # TLS certificates: the host environment is passed to the container, and on some
+    # systems (e.g. HPC clusters) variables like REQUESTS_CA_BUNDLE point to a host
+    # file missing from the container, which makes every HTTPS download fail. Mount
+    # such files/folders at the same path in the container (keeping the host's
+    # certificates, e.g. for a proxy), or clear the variable if the host path is missing.
+    TF_BIND_ARGS=(--bind "$TEMPLATEFLOW_DIR")
+    TF_CERT_BOUND=" "
+    for cert_var in REQUESTS_CA_BUNDLE CURL_CA_BUNDLE SSL_CERT_FILE SSL_CERT_DIR; do
+        cert_path="${!cert_var:-}"
+        [ -n "$cert_path" ] || continue
+        if [ -e "$cert_path" ]; then
+            case "$TF_CERT_BOUND" in
+                *" $cert_path "*) ;;
+                *) TF_BIND_ARGS+=(--bind "$cert_path:$cert_path:ro")
+                   TF_CERT_BOUND="$TF_CERT_BOUND$cert_path " ;;
+            esac
+        else
+            echo -e "${YELLOW}⚠ $cert_var points to a missing path ($cert_path): ignored in the container${NC}"
+            export "APPTAINERENV_$cert_var=" "SINGULARITYENV_$cert_var="
+        fi
+    done
+
     templateflow_python() {
         APPTAINERENV_TEMPLATEFLOW_HOME="$TEMPLATEFLOW_DIR" \
         SINGULARITYENV_TEMPLATEFLOW_HOME="$TEMPLATEFLOW_DIR" \
@@ -388,7 +410,7 @@ if [ -n "$TEMPLATEFLOW_IMAGE" ] && [ -f "$TEMPLATEFLOW_IMAGE" ]; then
         SINGULARITYENV_TEMPLATEFLOW_TEMPLATES="$1" \
         APPTAINERENV_TEMPLATEFLOW_REDOWNLOAD="${2:-}" \
         SINGULARITYENV_TEMPLATEFLOW_REDOWNLOAD="${2:-}" \
-        $CMD exec --bind "$TEMPLATEFLOW_DIR" "$TEMPLATEFLOW_IMAGE" python -
+        $CMD exec "${TF_BIND_ARGS[@]}" "$TEMPLATEFLOW_IMAGE" python -
     }
 
     # Status of each template (those given with -T, or all available templates).
