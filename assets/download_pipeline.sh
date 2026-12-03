@@ -127,6 +127,17 @@ echo "Revision: $REVISION"
 echo "Parallel downloads: $PARALLEL_DOWNLOADS"
 echo "Container directory: $CONTAINER_DIR"
 echo "Cache directory: $CACHE_DIR"
+echo "TemplateFlow directory: $TEMPLATEFLOW_DIR"
+if [ -n "$TEMPLATEFLOW_TEMPLATES" ]; then
+    echo "TemplateFlow templates to download: $TEMPLATEFLOW_TEMPLATES"
+else
+    echo "TemplateFlow templates to download: all"
+fi
+if [ "$FORCE" -eq 1 ]; then
+    echo "Force re-download: Yes"
+else
+    echo "Force re-download: No"
+fi
 echo ""
 
 # Create container and cache directories
