@@ -378,44 +378,61 @@ if [ -n "$TEMPLATEFLOW_IMAGE" ] && [ -f "$TEMPLATEFLOW_IMAGE" ]; then
     command -v apptainer &> /dev/null || CMD="singularity"
 
     # Run a python script (read from stdin) inside the templateflow container.
-    # $1 is a comma-separated list of templates passed as TEMPLATEFLOW_TEMPLATES.
+    # $1: comma-separated list of templates (TEMPLATEFLOW_TEMPLATES)
+    # $2: comma-separated list of templates to re-download (TEMPLATEFLOW_REDOWNLOAD)
     # TEMPLATEFLOW_HOME must be set before templateflow is imported.
     templateflow_python() {
         APPTAINERENV_TEMPLATEFLOW_HOME="$TEMPLATEFLOW_DIR" \
         SINGULARITYENV_TEMPLATEFLOW_HOME="$TEMPLATEFLOW_DIR" \
         APPTAINERENV_TEMPLATEFLOW_TEMPLATES="$1" \
         SINGULARITYENV_TEMPLATEFLOW_TEMPLATES="$1" \
+        APPTAINERENV_TEMPLATEFLOW_REDOWNLOAD="${2:-}" \
+        SINGULARITYENV_TEMPLATEFLOW_REDOWNLOAD="${2:-}" \
         $CMD exec --bind "$TEMPLATEFLOW_DIR" "$TEMPLATEFLOW_IMAGE" python -
     }
 
-    # Templates to consider: those given with -T, or all available templates
-    CANDIDATES=""
-    if [ -n "$TEMPLATEFLOW_TEMPLATES" ]; then
-        CANDIDATES=$(echo "$TEMPLATEFLOW_TEMPLATES" | tr ',' '\n' | sed 's/^ *//;s/ *$//' | grep -v '^$' || true)
-    elif LISTING=$(templateflow_python "" <<'PYTHON'
+    # Status of each template (those given with -T, or all available templates).
+    # On first use, templateflow creates a skeleton in TEMPLATEFLOW_HOME: a tpl-<name>
+    # folder per template with empty (0-byte) placeholder files, which api.get()
+    # replaces by the real files. A template is therefore "complete" only when none
+    # of its files is still an empty placeholder, not when its folder exists.
+    STATUS=""
+    if STATUS=$(templateflow_python "$TEMPLATEFLOW_TEMPLATES" <<'PYTHON'
+import os
 from templateflow import api
-for template in api.templates():
-    print(f"TEMPLATE:{template}")
+
+available = api.templates()
+requested = [t.strip() for t in os.environ.get("TEMPLATEFLOW_TEMPLATES", "").split(",") if t.strip()]
+for template in requested or available:
+    if template not in available:
+        state = "unknown"
+    else:
+        files = api.ls(template)
+        complete = bool(files) and all(f.is_file() and f.stat().st_size > 0 for f in files)
+        state = "complete" if complete else "incomplete"
+    print(f"STATUS:{template}:{state}")
 PYTHON
 ); then
-        CANDIDATES=$(echo "$LISTING" | sed -n 's/^TEMPLATE://p')
+        STATUS=$(echo "$STATUS" | sed -n 's/^STATUS://p')
     else
         echo -e "${RED}✗ Failed to list TemplateFlow templates${NC}"
         TEMPLATEFLOW_FAILED=1
+        STATUS=""
     fi
 
-    # Ask before re-downloading templates already present (or force with -f)
+    # Templates not (fully) downloaded are downloaded (api.get only fetches the missing
+    # files). For complete ones, ask before re-downloading (or force with -f).
     SELECTED_TEMPLATES=""
+    REDOWNLOAD_TEMPLATES=""
     REDOWNLOAD_ALL=$FORCE
-    while IFS= read -r template; do
+    while IFS=: read -r template state; do
         [ -z "$template" ] && continue
-        tpl_dir="$TEMPLATEFLOW_DIR/tpl-$template"
-        if [ -d "$tpl_dir" ]; then
+        if [ "$state" = "complete" ]; then
             if [ "$REDOWNLOAD_ALL" -eq 0 ]; then
                 answer="n"
                 if ! { true < /dev/tty; } 2>/dev/null || \
-                   ! read -r -p "Template '$template' already exists in $TEMPLATEFLOW_DIR. Re-download it? [y/N/a(ll)] " answer < /dev/tty; then
-                    echo "Template '$template' already exists, skipping (no terminal to ask; use -f to force re-download)"
+                   ! read -r -p "Template '$template' is already downloaded in $TEMPLATEFLOW_DIR. Re-download it? [y/N/a(ll)] " answer < /dev/tty; then
+                    echo "Template '$template' is already downloaded, skipping (no terminal to ask; use -f to force re-download)"
                     answer="n"
                 fi
                 case "$answer" in
@@ -424,24 +441,43 @@ PYTHON
                     *) echo "Skipping: $template"; continue ;;
                 esac
             fi
-            echo "Removing existing template before re-download: $tpl_dir"
-            rm -rf "$tpl_dir"
+            REDOWNLOAD_TEMPLATES="${REDOWNLOAD_TEMPLATES:+$REDOWNLOAD_TEMPLATES,}$template"
         fi
         SELECTED_TEMPLATES="${SELECTED_TEMPLATES:+$SELECTED_TEMPLATES,}$template"
-    done <<< "$CANDIDATES"
+    done <<< "$STATUS"
     echo ""
 
     if [ -z "$SELECTED_TEMPLATES" ]; then
-        echo -e "${GREEN}✓ No TemplateFlow template to download${NC}"
-        echo "TemplateFlow templates are in: $TEMPLATEFLOW_DIR"
-        echo "Provide this location to the pipeline using: --templateflow_home $TEMPLATEFLOW_DIR"
-    elif templateflow_python "$SELECTED_TEMPLATES" <<'PYTHON'
+        if [ "$TEMPLATEFLOW_FAILED" -eq 0 ]; then
+            echo -e "${GREEN}✓ No TemplateFlow template to download${NC}"
+            echo "TemplateFlow templates are in: $TEMPLATEFLOW_DIR"
+            echo "Provide this location to the pipeline using: --templateflow_home $TEMPLATEFLOW_DIR"
+        fi
+    elif templateflow_python "$SELECTED_TEMPLATES" "$REDOWNLOAD_TEMPLATES" <<'PYTHON'
 import os
+import shutil
 import sys
-from templateflow import api
+from pathlib import Path
+
+def env_list(name):
+    return [t.strip() for t in os.environ.get(name, "").split(",") if t.strip()]
+
+requested = env_list("TEMPLATEFLOW_TEMPLATES")
+redownload = env_list("TEMPLATEFLOW_REDOWNLOAD")
+
+# Re-download: remove the template folder before templateflow is imported, then
+# restore its skeleton (empty placeholders) so that api.get() fetches every file again
+home = Path(os.environ["TEMPLATEFLOW_HOME"])
+for template in redownload:
+    print(f"Removing {template} before re-download", flush=True)
+    shutil.rmtree(home / f"tpl-{template}", ignore_errors=True)
+
+from templateflow import api, conf
+
+if redownload:
+    conf.update(local=True, overwrite=False, silent=True)
 
 available = api.templates()
-requested = [t.strip() for t in os.environ.get("TEMPLATEFLOW_TEMPLATES", "").split(",") if t.strip()]
 failed = []
 
 unknown = [t for t in requested if t not in available]
@@ -454,6 +490,9 @@ for i, template in enumerate(templates, start=1):
     print(f"[{i}/{len(templates)}] Downloading template: {template}", flush=True)
     try:
         api.get(template)
+        missing = [f for f in api.ls(template) if not f.is_file() or f.stat().st_size == 0]
+        if missing:
+            raise RuntimeError(f"{len(missing)} file(s) not downloaded")
     except Exception as e:
         print(f"[{i}/{len(templates)}] Failed: {template} ({e})", file=sys.stderr, flush=True)
         failed.append(template)
