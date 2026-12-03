@@ -1,0 +1,82 @@
+{
+    "segmentation - lstai - stub": {
+        "content": [
+            [
+                "versions.yml:md5,87b33423229868e02b051435945b8838"
+            ]
+        ],
+        "timestamp": "2026-12-03T08:02:47.459988737",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.6"
+        }
+    },
+    "segmentation - lstai - segment_only - stub": {
+        "content": [
+            [
+                "versions.yml:md5,87b33423229868e02b051435945b8838"
+            ]
+        ],
+        "timestamp": "2026-12-03T08:02:53.158105653",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.6"
+        }
+    },
+    "segmentation - lstai": {
+        "content": [
+            "test__space-flair_label-WMlesion_desc-lst_mask.nii.gz:md5:header,851b442da5b1c98b2dbe2e8468eb86f1,data,f1b00b1a1c92baa6787d64d7ec3197c5",
+            "test__space-flair_seg-WMlesion_desc-lst_probseg.nii.gz:md5:header,b29088dada2075f7399605fc4c06052b,data,3128300a7dfb69d3d2bf80e289ed8fe6",
+            "test__space-flair_seg-WMlesion_desc-lst_dseg.nii.gz:md5:header,851b442da5b1c98b2dbe2e8468eb86f1,data,b891f77fda76f5cab9063b23ac07855a",
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    "test__mask_lesion_stats.csv:md5,4ec3b976ae64642aa66d104df6b17e11"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    "test__annotated_lesion_stats.csv:md5,3ac424cdef57d4af0351588789eab7bd"
+                ]
+            ],
+            [
+                "versions.yml:md5,87b33423229868e02b051435945b8838"
+            ]
+        ],
+        "timestamp": "2026-12-03T10:32:16.088756754",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.6"
+        }
+    },
+    "segmentation - lstai - segment_only": {
+        "content": [
+            "test__space-flair_label-WMlesion_desc-lst_mask.nii.gz:md5:header,851b442da5b1c98b2dbe2e8468eb86f1,data,337af038f079f4f44b9df9c8ed91cead",
+            "test__space-flair_seg-WMlesion_desc-lst_probseg.nii.gz:md5:header,b29088dada2075f7399605fc4c06052b,data,5fafa72f33362bef40cdb08a6d612a7f",
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    "test__mask_lesion_stats.csv:md5,d4323966de6c24de1e074a2c05abd87f"
+                ]
+            ],
+            [
+                "versions.yml:md5,87b33423229868e02b051435945b8838"
+            ]
+        ],
+        "timestamp": "2026-12-03T10:39:19.616799464",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.6"
+        }
+    }
+}
