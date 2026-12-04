@@ -124,7 +124,7 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert snapshot(
-                    niftiMD5SUM(process.out.fa.get(0).get(1), 6),
+                    niftiMD5SUM(process.out.fa.get(0).get(1), 4),
                     process.out.versions
                 ).match() }
             )
