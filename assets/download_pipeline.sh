@@ -351,6 +351,8 @@ if [ -n "$TEMPLATEFLOW_IMAGE" ] && [ -f "$TEMPLATEFLOW_IMAGE" ]; then
         SINGULARITYENV_TEMPLATEFLOW_TEMPLATES="$1" \
         APPTAINERENV_TEMPLATEFLOW_REDOWNLOAD="${2:-}" \
         SINGULARITYENV_TEMPLATEFLOW_REDOWNLOAD="${2:-}" \
+        APPTAINERENV_TEMPLATEFLOW_JOBS="$PARALLEL_DOWNLOADS" \
+        SINGULARITYENV_TEMPLATEFLOW_JOBS="$PARALLEL_DOWNLOADS" \
         $CMD exec "${TF_BIND_ARGS[@]}" "$TEMPLATEFLOW_IMAGE" python -
     }
 
@@ -449,16 +451,73 @@ for t in unknown:
 failed.extend(unknown)
 templates = [t for t in requested if t in available]
 
-for i, template in enumerate(templates, start=1):
-    print(f"[{i}/{len(templates)}] Downloading template: {template}", flush=True)
-    try:
-        api.get(template)
-        missing = [f for f in api.ls(template) if not f.is_file() or f.stat().st_size == 0]
-        if missing:
-            raise RuntimeError(f"{len(missing)} file(s) not downloaded")
-    except Exception as e:
-        print(f"[{i}/{len(templates)}] Failed: {template} ({e})", file=sys.stderr, flush=True)
+# Download the files ourselves instead of api.get(), which prints a progress bar
+# per file and downloads them one at a time. Files still empty (skeleton
+# placeholders) are fetched in parallel (-d) from the same S3 location
+# api.get() uses, into a ".part" file renamed once complete, so an interrupted
+# download never looks like a complete file.
+import requests
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from templateflow.conf import TF_S3_ROOT
+
+def download(filepath, retries=3):
+    url = f"{TF_S3_ROOT}/{filepath.relative_to(home).as_posix()}"
+    part = filepath.with_name(filepath.name + ".part")
+    for attempt in range(1, retries + 1):
+        try:
+            with requests.get(url, stream=True, timeout=60) as r:
+                r.raise_for_status()
+                expected = int(r.headers.get("content-length", 0))
+                written = 0
+                with part.open("wb") as f:
+                    for chunk in r.iter_content(1 << 20):
+                        f.write(chunk)
+                        written += len(chunk)
+            if expected and written != expected:
+                raise RuntimeError(f"incomplete download ({written}/{expected} bytes)")
+            os.replace(part, filepath)
+            return written
+        except Exception:
+            part.unlink(missing_ok=True)
+            if attempt == retries:
+                raise
+
+todo = {t: [f for f in api.ls(t) if f.is_file() and f.stat().st_size == 0] for t in templates}
+index = {t: i for i, t in enumerate(templates, start=1)}
+total = len(templates)
+jobs = max(1, int(os.environ.get("TEMPLATEFLOW_JOBS", "4")))
+n_files = sum(len(files) for files in todo.values())
+print(f"Downloading {n_files} file(s) from {total} template(s) "
+      f"with {jobs} parallel download(s)...", flush=True)
+
+def report(template, size, errors):
+    done = len(todo[template])
+    if errors:
+        print(f"[{index[template]}/{total}] ✗ Failed: {template} "
+              f"({len(errors)}/{done} file(s) failed: {errors[0]})", file=sys.stderr, flush=True)
         failed.append(template)
+    else:
+        print(f"[{index[template]}/{total}] ✓ Downloaded: {template} "
+              f"({done} file(s), {size / 1e6:.1f} MB)", flush=True)
+
+remaining = {t: len(files) for t, files in todo.items()}
+size = {t: 0 for t in templates}
+errors = {t: [] for t in templates}
+for t in templates:
+    if not todo[t]:
+        report(t, 0, [])
+
+with ThreadPoolExecutor(max_workers=jobs) as pool:
+    futures = {pool.submit(download, f): (t, f) for t, files in todo.items() for f in files}
+    for future in as_completed(futures):
+        t, f = futures[future]
+        try:
+            size[t] += future.result()
+        except Exception as e:
+            errors[t].append(f"{f.name}: {e}")
+        remaining[t] -= 1
+        if remaining[t] == 0:
+            report(t, size[t], errors[t])
 
 if failed:
     print(f"Failed to download {len(failed)} template(s): {', '.join(failed)}", file=sys.stderr)
