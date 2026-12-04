@@ -7,28 +7,10 @@ set -euo pipefail
 
 # Cleanup function
 cleanup() {
-    stop_progress_monitor
     rm -f "${INSPECT_JSON:-}" "${CONTAINER_LIST:-}" 2>/dev/null || true
-    if [ -n "${PROGRESS_DIR:-}" ] && [ -d "$PROGRESS_DIR" ]; then
-        rm -rf "$PROGRESS_DIR" 2>/dev/null || true
-    fi
     # Only remove the temporary folder where nextflow was run (never the user's current folder)
     if [ -n "${NXF_RUN_DIR:-}" ] && [ -d "$NXF_RUN_DIR" ]; then
         rm -rf "$NXF_RUN_DIR" 2>/dev/null || true
-    fi
-}
-
-# Stop the background progress monitor (see Step 3), if running
-stop_progress_monitor() {
-    if [ -n "${MONITOR_PID:-}" ]; then
-        # Stop the monitor first, then its pending sleep (in this order, so that
-        # the shell does not print "Terminated")
-        local children
-        children=$(pgrep -P "$MONITOR_PID" 2>/dev/null || true)
-        kill "$MONITOR_PID" 2>/dev/null || true
-        [ -n "$children" ] && kill $children 2>/dev/null || true
-        wait "$MONITOR_PID" 2>/dev/null || true
-        MONITOR_PID=""
     fi
 }
 
@@ -274,52 +256,19 @@ download_container() {
         apptainer_url="docker://$apptainer_url"
     fi
 
-    # Each pull gets its own folder: its temporary data (measured by the progress
-    # monitor), its full log, and its start time
-    local work_dir="$PROGRESS_DIR/$index"
-    mkdir -p "$work_dir/tmp"
-    date +%s > "$work_dir/start"
-
-    # Show the pull stages (INFO/WARNING/ERROR/FATAL lines) as they happen; the full
-    # output (including the many harmless "warn rootless" lines) goes to the log
-    APPTAINER_TMPDIR="$work_dir/tmp" SINGULARITY_TMPDIR="$work_dir/tmp" \
-        $cmd pull "${pull_args[@]}" "$output_file" "$apptainer_url" 2>&1 | \
-        tee "$work_dir/pull.log" | \
-        while IFS= read -r line; do
-            case "$line" in
-                INFO:*|WARNING:*|ERROR:*|FATAL:*) echo "[$index/$total] $line" ;;
-            esac
-        done
-    local rc=${PIPESTATUS[0]}
-    rm -rf "$work_dir/tmp"
-
-    if [ "$rc" -eq 0 ]; then
+    # Capture output for error reporting only
+    local error_log=$(mktemp)
+    if $cmd pull "${pull_args[@]}" "$output_file" "$apptainer_url" > "$error_log" 2>&1; then
         echo "[$index/$total] ✓ Downloaded: $container_name"
+        rm -f "$error_log"
         return 0
     else
         echo "[$index/$total] ✗ Failed: $container_name"
+        # Show error details only on failure
+        cat "$error_log" >&2
+        rm -f "$error_log"
         return 1
     fi
-}
-
-# Print, every PROGRESS_INTERVAL seconds, the stage, size on disk and elapsed time
-# of each pull still running
-PROGRESS_INTERVAL=15
-monitor_progress() {
-    local work_dir index start elapsed size stage
-    while sleep "$PROGRESS_INTERVAL"; do
-        for work_dir in "$PROGRESS_DIR"/*/; do
-            [ -d "$work_dir/tmp" ] && [ -f "$work_dir/start" ] || continue
-            index=$(basename "$work_dir")
-            start=$(cat "$work_dir/start" 2>/dev/null) || continue
-            [ -n "$start" ] || continue
-            elapsed=$(( $(date +%s) - start ))
-            size=$(du -sh "$work_dir/tmp" 2>/dev/null | cut -f1)
-            stage=$(grep '^INFO:' "$work_dir/pull.log" 2>/dev/null | tail -n 1 | sed 's/^INFO:[[:space:]]*//')
-            printf "[%s/%s] ⏳ %s %s on disk, %dm%02ds\n" "$index" "$TOTAL_CONTAINERS" \
-                "${stage:-Starting...}" "${size:-0}" $((elapsed / 60)) $((elapsed % 60))
-        done
-    done
 }
 
 # Create a temporary file with container list
@@ -340,18 +289,10 @@ export -f download_container
 export CONTAINER_DIR
 export TOTAL_CONTAINERS
 export FORCE
-PROGRESS_DIR=$(mktemp -d)
-export PROGRESS_DIR
-
-# Report progress of running pulls in the background
-monitor_progress &
-MONITOR_PID=$!
 
 # Number the containers and download in parallel using xargs
 cat "$CONTAINER_LIST" | grep -v "^$" | nl -w1 -s' ' | \
     xargs -P "$PARALLEL_DOWNLOADS" -L 1 bash -c 'download_container "$2" "$CONTAINER_DIR" "$1" "$TOTAL_CONTAINERS"' _ || CONTAINER_FAILED=1
-
-stop_progress_monitor
 
 # Step 4: If the templateflow container was downloaded, use it to fetch templates
 # (all of them, or only those given with -T)
