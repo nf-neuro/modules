@@ -57,9 +57,12 @@ Optional arguments:
                         if the pipeline uses the templateflow container (default: ./templateflow)
     -T TEMPLATES        Comma-separated list of TemplateFlow templates to download
                         (e.g., MNI152NLin2009cAsym,MNI152NLin6Asym). Default: all templates
-    -f                  Force re-download of containers already present in OUTPUT_DIR and of
-                        TemplateFlow templates already present in TEMPLATEFLOW_DIR
-                        (default: skip existing containers, ask for each existing template)
+    -f                  Force a fresh download of the pipeline (its local copy is deleted
+                        with 'nextflow drop -f', including local changes), and re-download
+                        containers already present in OUTPUT_DIR and TemplateFlow templates
+                        already present in TEMPLATEFLOW_DIR
+                        (default: update the pipeline, skip existing containers, ask for
+                        each existing template)
     -h                  Show this help message
 
 Example:
@@ -156,6 +159,12 @@ NXF_RUN_DIR=$(mktemp -d)
 
 # Step 1: Pull the Nextflow pipeline
 echo -e "${YELLOW}Step 1: Pulling Nextflow pipeline...${NC}"
+if [ "$FORCE" -eq 1 ]; then
+    # nextflow pull has no force option: delete the local copy to get a fresh clone
+    # (also fixes moved tags, local changes and old-layout copies)
+    echo "Deleting the local copy of $PIPELINE (forced)..."
+    (cd "$NXF_RUN_DIR" && nextflow drop -f "$PIPELINE") > /dev/null 2>&1 || true
+fi
 if (cd "$NXF_RUN_DIR" && nextflow pull "$PIPELINE" -r "$REVISION"); then
     echo -e "${GREEN}✓ Pipeline pulled successfully${NC}"
 else
