@@ -468,9 +468,11 @@ templates = [t for t in requested if t in available]
 import requests
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from templateflow.conf import TF_S3_ROOT
+from urllib.parse import quote
 
 def download(filepath, retries=3):
-    url = f"{TF_S3_ROOT}/{filepath.relative_to(home).as_posix()}"
+    # Percent-encode the path: S3 reads a literal "+" as a space (e.g. "label-AL+RTL")
+    url = f"{TF_S3_ROOT}/{quote(filepath.relative_to(home).as_posix(), safe='/')}"
     part = filepath.with_name(filepath.name + ".part")
     for attempt in range(1, retries + 1):
         try:
