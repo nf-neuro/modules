@@ -344,8 +344,10 @@ if [ -n "$TEMPLATEFLOW_IMAGE" ] && [ -f "$TEMPLATEFLOW_IMAGE" ]; then
         if [ -e "$cert_path" ]; then
             case "$TF_CERT_BOUND" in
                 *" $cert_path "*) ;;
-                *) TF_BIND_ARGS+=(--bind "$cert_path:$cert_path:ro")
-                   TF_CERT_BOUND="$TF_CERT_BOUND$cert_path " ;;
+                *)
+                    TF_BIND_ARGS+=(--bind "$cert_path:$cert_path:ro")
+                    TF_CERT_BOUND="$TF_CERT_BOUND$cert_path "
+                    ;;
             esac
         else
             echo -e "${YELLOW}⚠ $cert_var points to a missing path ($cert_path): ignored in the container${NC}"
@@ -405,7 +407,7 @@ PYTHON
             if [ "$REDOWNLOAD_ALL" -eq 0 ]; then
                 answer="n"
                 if ! { true < /dev/tty; } 2>/dev/null || \
-                   ! read -r -p "Template '$template' is already downloaded in $TEMPLATEFLOW_DIR. Re-download it? [y/N/a(ll)] " answer < /dev/tty; then
+                    ! read -r -p "Template '$template' is already downloaded in $TEMPLATEFLOW_DIR. Re-download it? [y/N/a(ll)] " answer < /dev/tty; then
                     echo "Template '$template' is already downloaded, skipping (no terminal to ask; use -f to force re-download)"
                     answer="n"
                 fi
@@ -498,18 +500,28 @@ index = {t: i for i, t in enumerate(templates, start=1)}
 total = len(templates)
 jobs = max(1, int(os.environ.get("TEMPLATEFLOW_JOBS", "4")))
 n_files = sum(len(files) for files in todo.values())
-print(f"Downloading {n_files} file(s) from {total} template(s) "
-      f"with {jobs} parallel download(s)...", flush=True)
+print(
+    f"Downloading {n_files} file(s) from {total} template(s) "
+    f"with {jobs} parallel download(s)...",
+    flush=True,
+)
 
 def report(template, size, errors):
     done = len(todo[template])
     if errors:
-        print(f"[{index[template]}/{total}] ✗ Failed: {template} "
-              f"({len(errors)}/{done} file(s) failed: {errors[0]})", file=sys.stderr, flush=True)
+        print(
+            f"[{index[template]}/{total}] ✗ Failed: {template} "
+            f"({len(errors)}/{done} file(s) failed: {errors[0]})",
+            file=sys.stderr,
+            flush=True,
+        )
         failed.append(template)
     else:
-        print(f"[{index[template]}/{total}] ✓ Downloaded: {template} "
-              f"({done} file(s), {size / 1e6:.1f} MB)", flush=True)
+        print(
+            f"[{index[template]}/{total}] ✓ Downloaded: {template} "
+            f"({done} file(s), {size / 1e6:.1f} MB)",
+            flush=True,
+        )
 
 remaining = {t: len(files) for t, files in todo.items()}
 size = {t: 0 for t in templates}
