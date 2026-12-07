@@ -44,15 +44,15 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert snapshot(
-                    file(process.out.lesion_mask.get(0).get(1)).name,
-                    file(process.out.lesion_probseg.get(0).get(1)).name,
+                    niftiMD5SUM(process.out.lesion_mask.get(0).get(1)),
+                    niftiMD5SUM(process.out.lesion_probseg.get(0).get(1)),
                     process.out.versions
                 ).match() }
             )
         }
     }
 
-   test("segmentation - wmhsybthseg - stub") {
+    test("segmentation - wmhsynthseg - stub") {
         tag "stub"
         options "-stub-run"
         when {

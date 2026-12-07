@@ -1,13 +1,13 @@
 {
-    "segmentation - wmhsybthseg - stub": {
+    "segmentation - wmhsynthseg - stub": {
         "content": [
-            "test__space-flair_seg-wmh_desc-wmh-synthseg_dseg.nii.gz",
-            "test__space-flair_seg-wmh_desc-wmh-synthseg_probseg.nii.gz",
+            "test__space-flair_seg-wmh_desc-wmhsynthseg_dseg.nii.gz",
+            "test__space-flair_seg-wmh_desc-wmhsynthseg_probseg.nii.gz",
             [
                 "versions.yml:md5,6f04655cd767544ebc10a11222f548a8"
             ]
         ],
-        "timestamp": "2026-11-30T16:37:26.247591473",
+        "timestamp": "2026-12-04T15:15:00.003960313",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
@@ -15,13 +15,13 @@
     },
     "segmentation - wmhsynthseg": {
         "content": [
-            "test__space-flair_seg-wmh_desc-wmh-synthseg_dseg.nii.gz",
-            "test__space-flair_seg-wmh_desc-wmh-synthseg_probseg.nii.gz",
+            "test__space-flair_seg-wmh_desc-wmhsynthseg_dseg.nii.gz:md5:header,a45c64c2fd50d76f22a08b62045d640e,data,7e37c575470efe36a9852a49c3c17e90",
+            "test__space-flair_seg-wmh_desc-wmhsynthseg_probseg.nii.gz:md5:header,c29618c0ed6de9846ab23a92ba3abdef,data,99413af10ee704f401ca2f58ec1b954e",
             [
                 "versions.yml:md5,6f04655cd767544ebc10a11222f548a8"
             ]
         ],
-        "timestamp": "2026-11-30T16:37:17.005623365",
+        "timestamp": "2026-12-04T15:18:20.83812715",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

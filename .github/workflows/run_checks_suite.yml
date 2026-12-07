@@ -199,6 +199,8 @@ jobs:
             path: modules/nf-neuro/betcrop/synthstrip
           - runner: nf-neuro-docker-large
             path: modules/nf-neuro/registration/synthmorph
+          - runner: nf-neuro-docker-large
+            path: modules/nf-neuro/segmentation/wmhsynthseg
         exclude:
           - path: subworkflows/nf-neuro/load_test_data
     uses: ./.github/workflows/test_component.yml

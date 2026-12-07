@@ -1,8 +1,10 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: segmentation_wmhsynthseg
 description: Perform White Matter Hyperintensities (WMH) segmentation using FreeSurfer
   mri_WMHsynthseg on a FLAIR image. Produces a binary mask and a probability map
   of WMH lesions.
+  Crop option has been remove because it's failed due to the image dimension, mri_WMHsynthseg crashes with a PyTorch tensor
+  size mismatch (expand() cannot shrink a dimension when the cropped size is smaller than the model's internal padding),
+  but exits with code 0 and prints "All done!" without producing any output file. Be careful!
 keywords:
   - Segmentation
   - White Matter Hyperintensities
@@ -19,7 +21,7 @@ tools:
       identifier: ""
   - WMH-SynthSeg:
       description: |
-        his tool is a version of SynthSeg that, in addition to segmeting anatomy, also provides
+        This tool is a version of SynthSeg that, in addition to segmenting anatomy, also provides
         segmentations for white matter hyperintensity (WMH) - or hypointensities, in T1-like modalities.
       homepage: https://surfer.nmr.mgh.harvard.edu/fswiki/WMH-SynthSeg
       doi: 10.1016/j.neuroimage.2023.120479
@@ -50,12 +52,6 @@ args:
         (`accelerator` directive and `containerOptions`, e.g. `--gpus all` for Docker or `--nv` for Singularity/Apptainer).
         If false, runs on CPU (`--device cpu`) using `task.cpus` threads, unless `single_thread` is enabled.
       default: false
-  - crop:
-      type: boolean
-      description: |
-        If true, crops the input to the region of interest before inference, which substantially reduces peak memory usage.
-        Set to false to process the full field of view.
-      default: true
   - single_thread:
       type: boolean
       description: |
