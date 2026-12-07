@@ -487,9 +487,16 @@ def download(filepath, retries=3):
     part = filepath.with_name(filepath.name + ".part")
     for attempt in range(1, retries + 1):
         try:
-            with requests.get(url, stream=True, timeout=60) as r:
+            # Ask for the file without transfer compression ("identity"). If a proxy
+            # compresses it anyway (Content-Encoding), iter_content() decompresses it back
+            # to the file, but Content-Length is then the compressed size: only compare
+            # sizes for an uncompressed response.
+            with requests.get(
+                url, stream=True, timeout=60, headers={"Accept-Encoding": "identity"}
+            ) as r:
                 r.raise_for_status()
-                expected = int(r.headers.get("content-length", 0))
+                encoded = r.headers.get("content-encoding", "identity").lower() != "identity"
+                expected = 0 if encoded else int(r.headers.get("content-length", 0))
                 written = 0
                 with part.open("wb") as f:
                     for chunk in r.iter_content(1 << 20):
