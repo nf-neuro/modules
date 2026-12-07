@@ -31,10 +31,14 @@ process SEGMENTATION_SAMSEG {
     export ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=$nthreads
     export FS_LICENSE=\$PWD/$fs_license
 
+    # SAMSEG reads input arrays directly without resampling/reorienting secondary modalities.
+    # Reslice FLAIR onto T1w's voxel grid so differing orientations (e.g. LAS vs RAS) align.
+    mri_convert --reslice_like $t1 $flair samseg_flair_in_t1.nii.gz
+
     # --save-posteriors takes structure-name substrings, not label numbers.
     # Label 99 (lesions) is named "Lesions" in the samseg atlas, written to posteriors/Lesions.mgz.
     run_samseg \
-        --input $t1 $flair \
+        --input $t1 samseg_flair_in_t1.nii.gz \
         --output samseg_out \
         --lesion \
         --lesion-mask-pattern $lesion_mask_pattern \
@@ -58,12 +62,13 @@ process SEGMENTATION_SAMSEG {
     mri_convert samseg_out/seg.mgz ${prefix}__space-t1_desc-samseg_dseg.nii.gz
 
     mri_binarize --i samseg_out/seg.mgz --match 99 \
-        --o ${prefix}__space-t1_label-WMlesion_desc-samseg_mask.nii.gz
-    mri_convert -i ${prefix}__space-t1_label-WMlesion_desc-samseg_mask.nii.gz --out_data_type uchar \
+        --o samseg_out/lesion_mask_int.nii.gz
+    mri_convert --no_scale 1 --out_data_type uchar \
+        -i samseg_out/lesion_mask_int.nii.gz \
         -o ${prefix}__space-t1_label-WMlesion_desc-samseg_mask.nii.gz
 
     mri_convert samseg_out/posteriors/Lesions.mgz ${prefix}__space-t1_seg-WMlesion_desc-samseg_probseg.nii.gz
-    rm -rf samseg_out
+    rm -rf samseg_out samseg_flair_in_t1.nii.gz
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

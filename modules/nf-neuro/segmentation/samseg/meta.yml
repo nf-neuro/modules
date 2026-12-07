@@ -4,6 +4,8 @@ description: Segment white matter lesions from a T1w and FLAIR image pair using
   FreeSurfer SAMSEG (Sequence Adaptive Multimodal SEGmentation) in lesion mode.
   SAMSEG jointly performs a whole-brain segmentation and a lesion segmentation,
   using a probabilistic atlas and a generative model that adapts to the input contrasts.
+  SAMSEG is run with --pallidum-separate, which models the pallidum separately from the
+  global white matter class, as recommended when a T2-weighted or FLAIR contrast is used.
   Produces a binary lesion mask, the lesion posterior probability map and the full
   SAMSEG segmentation, all in the space of the T1w image. The T1w and FLAIR images
   must be co-registered. Note that tests using SAMSEG are non-reproducible.
@@ -55,10 +57,8 @@ input:
           - edam: http://edamontology.org/format_4001 # NIFTI format
     - fs_license:
         type: file
-        description:
-          The path to your FreeSurfer license. To get one, go to https://surfer.nmr.mgh.harvard.edu/registration.html.
-          Optional. If you have already set your license as prescribed by Freesurfer
-          (copied to a .license file in your $FREESURFER_HOME).
+        description: The path to your FreeSurfer license file. To get one, go to
+          https://surfer.nmr.mgh.harvard.edu/registration.html.
         pattern: "*.txt"
         mandatory: true
         ontologies: []
@@ -67,9 +67,10 @@ args:
       type: string
       description: |
         Intensity constraints applied to each input contrast (T1w, then FLAIR) for a voxel
-        to be considered as lesion, relative to the white matter intensity. 0 means no
-        constraint, 1 means the lesion must be brighter than white matter and -1 means it
-        must be darker. The default "0 1" requires lesions to be hyperintense on FLAIR.
+        to be considered as lesion, relative to the cortical gray matter (Cortex) mean
+        intensity. 0 means no constraint, 1 means the lesion must be brighter than Cortex
+        and -1 means it must be darker. The default "0 1" requires lesions to be
+        hyperintense relative to Cortex on FLAIR.
       default: "0 1"
   - threshold:
       type: float
@@ -106,7 +107,7 @@ output:
             e.g. `[ id:'test', single_end:false ]`
       - "*__space-t1_seg-WMlesion_desc-samseg_probseg.nii.gz":
           type: file
-          description: Lesion posterior probability map, in T1w space.
+          description: Lesion posterior probability map (float32 values in [0, 1]), in T1w space.
           pattern: "*__space-t1_seg-WMlesion_desc-samseg_probseg.nii.gz"
           ontologies:
             - edam: http://edamontology.org/format_4001 # NIFTI format
