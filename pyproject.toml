@@ -32,7 +32,7 @@ homepage = "https://scil.usherbrooke.ca/"
 
 repository = "https://github.com/nf-neuro/modules.git"
 
-packages = [{include = "docs"}]
+packages = [{include = "docs"}, {include = "scripts"}]
 
 include = ["docs/astro/templates/*.jinja2"]
 
@@ -63,3 +63,4 @@ docs = ["pyyaml"]
 [tool.poetry.scripts]
 nf-neuro-convert-module = "docs.astro.convert_module:main"
 nf-neuro-convert-subworkflow = "docs.astro.convert_subworkflow:main"
+nf-neuro-lint-meta-config = "scripts.lint_meta_config:main"

@@ -95,6 +95,11 @@ jobs:
           NFCORE_SUBWORKFLOWS_BRANCH: main
         run: poetry run nf-core --verbose ${{ inputs.type }}s lint ${{ inputs.component }}
 
+      # Runs after nf-core lint, which reports a missing or invalid meta.yml first:
+      # this step only checks that meta.yml and nextflow.config agree.
+      - name: Lint ${{ inputs.type }} ${{ inputs.component }} meta.yml and nextflow.config
+        run: poetry run nf-neuro-lint-meta-config ${{ inputs.type }}s/nf-neuro/${{ inputs.component }}
+
       - name: Convert component meta.yml to markdown
         run: |
           poetry run nf-neuro-convert-${{ inputs.type }} \

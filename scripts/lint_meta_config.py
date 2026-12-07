@@ -28,7 +28,7 @@ Rules
         turns this warning off.
 
 usage
-    lint_meta_config.py [PATH ...]      components or folders to scan (default: modules subworkflows)
+    nf-neuro-lint-meta-config [PATH ...]      components or folders to scan (default: modules subworkflows)
                                         each component must contain main.nf and meta.yml, and should
                                         contain a nextflow.config (required with --require-config)
     exit code 1 if an error is found (or a warning, with --strict)
