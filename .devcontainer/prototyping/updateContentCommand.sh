@@ -23,7 +23,7 @@ NFCORE_VERSION=3.3.2
 
 if [ -f poetry.lock ] && [ -f pyproject.toml ]
 then
-    poetry install --no-root
+    poetry install
 elif [ -f requirements.txt ]
 then
     python3 -m pip install -r requirements.txt

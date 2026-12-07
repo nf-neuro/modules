@@ -60,7 +60,7 @@ Use the `single_thread` profile. CI uses it, and without it the md5 sums of mult
 ## Installing Dependencies
 
 ```bash
-poetry install --no-root
+poetry install
 ```
 
 The environment is in `.venv`, which is on `PATH`, so `nf-core` and `pdiff` are available directly.
