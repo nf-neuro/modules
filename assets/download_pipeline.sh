@@ -467,7 +467,7 @@ failed = []
 
 unknown = [t for t in requested if t not in available]
 for t in unknown:
-    print(f"Unknown template: {t} (see https://www.templateflow.org/browse/)", file=sys.stderr)
+    print(f"Unknown template: {t} (see https://www.templateflow.org/templates/)", file=sys.stderr)
 failed.extend(unknown)
 templates = [t for t in requested if t in available]
 
