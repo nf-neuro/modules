@@ -2550,4 +2550,4 @@ docs = ["pyyaml"]
 [metadata]
 lock-version = "2.0"
 python-versions = "<3.13,>=3.11"
-content-hash = "51f25612e0aadf845873f70bcbd253b4585aa96bbe55f4c3be9bd673da103012"
+content-hash = "ba76b8b898d2c278a8d68abbd4383a2d05d93eb6d7213dd162aa952f7da7249c"
