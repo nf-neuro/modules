@@ -24,8 +24,8 @@ classifiers = [
     "Topic :: Software Development :: Libraries",
     "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10"
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12"
 ]
 
 homepage = "https://scil.usherbrooke.ca/"
@@ -38,7 +38,7 @@ include = ["docs/astro/templates/*.jinja2"]
 
 [tool.poetry.dependencies]
 
-python = "<3.13,>=3.10"
+python = "<3.13,>=3.11"
 nf-core = "<=3.5.2"
 
 black = ">=26.3.1"
