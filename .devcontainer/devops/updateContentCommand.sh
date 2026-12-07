@@ -36,5 +36,5 @@ EOF
 unset maxmem
 
 # Reinstall Python dependencies
-echo "📦 Reinstalling Python dependencies..."
-poetry install --no-root
+echo "📦 Reinstalling Python dependencies and nf-neuro commands..."
+poetry install
