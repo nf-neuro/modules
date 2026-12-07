@@ -105,8 +105,11 @@ jobs:
         env:
           COMPONENT_DIR: ${{ inputs.type }}s/nf-neuro/${{ inputs.component }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          # On PRs, HEAD is GitHub's merge commit with main, which may include newer
+          # main commits: compare against the PR head so only its own changes count.
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || 'HEAD' }}
         run: |
-          if [ -n "$BASE_SHA" ] && git diff --quiet "$BASE_SHA...HEAD" -- "$COMPONENT_DIR"; then
+          if [ -n "$BASE_SHA" ] && git diff --quiet "$BASE_SHA...$HEAD_SHA" -- "$COMPONENT_DIR"; then
             echo "$COMPONENT_DIR is not changed by this PR: meta.yml/nextflow.config check skipped."
             exit 0
           fi
