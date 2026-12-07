@@ -351,7 +351,7 @@ if [ -n "$TEMPLATEFLOW_IMAGE" ] && [ -f "$TEMPLATEFLOW_IMAGE" ]; then
             esac
         else
             echo -e "${YELLOW}⚠ $cert_var points to a missing path ($cert_path): ignored in the container${NC}"
-            export "APPTAINERENV_$cert_var=" "SINGULARITYENV_$cert_var="
+            unset "$cert_var" "APPTAINERENV_$cert_var" "SINGULARITYENV_$cert_var"
         fi
     done
 
