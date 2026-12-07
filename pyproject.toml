@@ -24,21 +24,21 @@ classifiers = [
     "Topic :: Software Development :: Libraries",
     "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10"
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12"
 ]
 
 homepage = "https://scil.usherbrooke.ca/"
 
 repository = "https://github.com/nf-neuro/modules.git"
 
-packages = [{include = "docs"}]
+packages = [{include = "docs"}, {include = "scripts"}]
 
 include = ["docs/astro/templates/*.jinja2"]
 
 [tool.poetry.dependencies]
 
-python = "<3.13,>=3.10"
+python = "<3.13,>=3.11"
 nf-core = "<=3.5.2"
 
 black = ">=26.3.1"
@@ -51,7 +51,7 @@ pdiff = "^1.1.4"
 pillow = ">=12.1.1"
 pyflakes = "^3.4.0"
 pyjwt = ">=2.12.0"
-pyyaml = {version = ">=6.0", optional = true}
+pyyaml = ">=6.0"
 setuptools = ">=78.1.1"
 requests = ">=2.32.4"
 urllib3 = ">=2.6.3"
@@ -63,3 +63,4 @@ docs = ["pyyaml"]
 [tool.poetry.scripts]
 nf-neuro-convert-module = "docs.astro.convert_module:main"
 nf-neuro-convert-subworkflow = "docs.astro.convert_subworkflow:main"
+nf-neuro-lint-meta-config = "scripts.lint_meta_config:main"

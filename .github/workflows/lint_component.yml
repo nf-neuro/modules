@@ -44,6 +44,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # to find the files the PR changed (meta.yml/nextflow.config check)
 
       - name: Setup Python
         id: setup-python
@@ -94,6 +96,24 @@ jobs:
           NFCORE_MODULES_BRANCH: main
           NFCORE_SUBWORKFLOWS_BRANCH: main
         run: poetry run nf-core --verbose ${{ inputs.type }}s lint ${{ inputs.component }}
+
+      # Runs after nf-core lint, which reports a missing or invalid meta.yml first:
+      # this step only checks that meta.yml and nextflow.config agree. The suite also
+      # lints components that use a changed one: those are only checked if the PR
+      # changes them too (always checked when there is no base, e.g. a manual run).
+      - name: Lint ${{ inputs.type }} ${{ inputs.component }} meta.yml and nextflow.config
+        env:
+          COMPONENT_DIR: ${{ inputs.type }}s/nf-neuro/${{ inputs.component }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          # On PRs, HEAD is GitHub's merge commit with main, which may include newer
+          # main commits: compare against the PR head so only its own changes count.
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || 'HEAD' }}
+        run: |
+          if [ -n "$BASE_SHA" ] && git diff --quiet "$BASE_SHA...$HEAD_SHA" -- "$COMPONENT_DIR"; then
+            echo "$COMPONENT_DIR is not changed by this PR: meta.yml/nextflow.config check skipped."
+            exit 0
+          fi
+          poetry run nf-neuro-lint-meta-config "$COMPONENT_DIR"
 
       - name: Convert component meta.yml to markdown
         run: |
