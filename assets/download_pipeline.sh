@@ -383,7 +383,8 @@ import os
 from templateflow import api
 
 available = api.templates()
-requested = [t.strip() for t in os.environ.get("TEMPLATEFLOW_TEMPLATES", "").split(",") if t.strip()]
+# dict.fromkeys: drop duplicate names in -T, keeping their order
+requested = list(dict.fromkeys(t.strip() for t in os.environ.get("TEMPLATEFLOW_TEMPLATES", "").split(",") if t.strip()))
 for template in requested or available:
     if template not in available:
         state = "unknown"
@@ -441,7 +442,7 @@ import sys
 from pathlib import Path
 
 def env_list(name):
-    return [t.strip() for t in os.environ.get(name, "").split(",") if t.strip()]
+    return list(dict.fromkeys(t.strip() for t in os.environ.get(name, "").split(",") if t.strip()))
 
 requested = env_list("TEMPLATEFLOW_TEMPLATES")
 redownload = env_list("TEMPLATEFLOW_REDOWNLOAD")
@@ -505,11 +506,12 @@ index = {t: i for i, t in enumerate(templates, start=1)}
 total = len(templates)
 jobs = max(1, int(os.environ.get("TEMPLATEFLOW_JOBS", "4")))
 n_files = sum(len(files) for files in todo.values())
-print(
-    f"Downloading {n_files} file(s) from {total} template(s) "
-    f"with {jobs} parallel download(s)...",
-    flush=True,
-)
+if templates:  # e.g. -T with only unknown names: nothing to download
+    print(
+        f"Downloading {n_files} file(s) from {total} template(s) "
+        f"with {jobs} parallel download(s)...",
+        flush=True,
+    )
 
 def report(template, size, errors):
     done = len(todo[template])
