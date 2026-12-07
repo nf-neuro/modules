@@ -570,14 +570,15 @@ PYTHON
         echo -e "${RED}✗ Some TemplateFlow templates failed to download${NC}"
         TEMPLATEFLOW_FAILED=1
     fi
+elif [ -n "$TEMPLATEFLOW_CONTAINER" ]; then
+    # The pipeline uses the templateflow container, but it failed to download
+    # (with or without -T): no template could be downloaded
+    echo ""
+    echo -e "${YELLOW}⚠ The templateflow container could not be downloaded: TemplateFlow templates were not downloaded${NC}"
+    TEMPLATEFLOW_FAILED=1
 elif [ -n "$TEMPLATEFLOW_TEMPLATES" ]; then
     echo ""
-    if [ -z "$TEMPLATEFLOW_CONTAINER" ]; then
-        echo -e "${YELLOW}⚠ -T was given, but the pipeline does not use the templateflow container: no template downloaded${NC}"
-    else
-        echo -e "${YELLOW}⚠ -T was given, but the templateflow container could not be downloaded: no template downloaded${NC}"
-        TEMPLATEFLOW_FAILED=1
-    fi
+    echo -e "${YELLOW}⚠ -T was given, but the pipeline does not use the templateflow container: no template downloaded${NC}"
 fi
 
 echo ""
