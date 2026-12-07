@@ -324,6 +324,11 @@ if [ -n "$TEMPLATEFLOW_IMAGE" ] && [ -f "$TEMPLATEFLOW_IMAGE" ]; then
     echo "TemplateFlow home: $TEMPLATEFLOW_DIR"
     echo ""
 
+    # Remove partial downloads (*.part) left by an interrupted run (killed, timeout,
+    # out of memory): templateflow lists them as template files, so a template would
+    # look incomplete and the script would request the .part file itself from S3 (404).
+    find "$TEMPLATEFLOW_DIR" -type f -name '*.part' -delete
+
     CMD="apptainer"
     command -v apptainer &> /dev/null || CMD="singularity"
 
