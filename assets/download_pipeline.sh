@@ -57,6 +57,9 @@ Optional arguments:
                         if the pipeline uses the templateflow container (default: ./templateflow)
     -T TEMPLATES        Comma-separated list of TemplateFlow templates to download
                         (e.g., MNI152NLin2009cAsym,MNI152NLin6Asym). Default: all templates
+                        Note: TemplateFlow also creates a tpl-<name> folder holding only empty
+                        placeholder files for every other template. Run the pipeline only with
+                        the templates downloaded here.
     -f                  Force a fresh download of the pipeline (its local copy is deleted
                         with 'nextflow drop -f', including local changes), and re-download
                         containers already present in OUTPUT_DIR and TemplateFlow templates
