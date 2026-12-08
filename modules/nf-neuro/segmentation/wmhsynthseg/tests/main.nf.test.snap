@@ -16,12 +16,12 @@
     "segmentation - wmhsynthseg": {
         "content": [
             "test__space-flair_seg-wmh_desc-wmhsynthseg_dseg.nii.gz:md5:header,a45c64c2fd50d76f22a08b62045d640e,data,7e37c575470efe36a9852a49c3c17e90",
-            "test__space-flair_seg-wmh_desc-wmhsynthseg_probseg.nii.gz:md5:header,c29618c0ed6de9846ab23a92ba3abdef,data,99413af10ee704f401ca2f58ec1b954e",
+            "test__space-flair_seg-wmh_desc-wmhsynthseg_probseg.nii.gz:md5:header,c29618c0ed6de9846ab23a92ba3abdef,data,32e48e05b05f34a853b1594e936d011a",
             [
                 "versions.yml:md5,6f04655cd767544ebc10a11222f548a8"
             ]
         ],
-        "timestamp": "2026-12-04T15:18:20.83812715",
+        "timestamp": "2026-12-08T19:48:28.728744925",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

@@ -1,10 +1,11 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: segmentation_wmhsynthseg
 description: Perform White Matter Hyperintensities (WMH) segmentation using FreeSurfer
   mri_WMHsynthseg on a FLAIR image. Produces a binary mask and a probability map
   of WMH lesions.
-  Crop option has been remove because it's failed due to the image dimension, mri_WMHsynthseg crashes with a PyTorch tensor
-  size mismatch (expand() cannot shrink a dimension when the cropped size is smaller than the model's internal padding),
-  but exits with code 0 and prints "All done!" without producing any output file. Be careful!
+Note: the `--crop` option is intentionally omitted because `mri_WMHsynthseg` can
+  crash with a PyTorch `expand()` tensor size mismatch on smaller cropped dimensions
+  while exiting with code 0 without writing any output file.
 keywords:
   - Segmentation
   - White Matter Hyperintensities
@@ -23,7 +24,7 @@ tools:
       description: |
         This tool is a version of SynthSeg that, in addition to segmenting anatomy, also provides
         segmentations for white matter hyperintensity (WMH) - or hypointensities, in T1-like modalities.
-      homepage: https://surfer.nmr.mgh.harvard.edu/fswiki/WMH-SynthSeg
+      homepage: https://surfer.nmr.mgh.harvard.edu/fswiki/WMHSynthSeg
       doi: 10.1016/j.neuroimage.2023.120479
       identifier: ""
 
@@ -66,10 +67,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*__space-flair_seg-wmh_desc-wmh-synthseg_dseg.nii.gz":
+      - "*__space-flair_seg-wmh_desc-wmhsynthseg_dseg.nii.gz":
           type: file
           description: Nifti binary mask of white matter hyperintensities, resampled to the input FLAIR resolution.
-          pattern: "*__space-flair_seg-wmh_desc-wmh-synthseg_dseg.nii.gz"
+          pattern: "*__space-flair_seg-wmh_desc-wmhsynthseg_dseg.nii.gz"
           ontologies:
             - edam: http://edamontology.org/format_4001
   lesion_probseg:
@@ -78,10 +79,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*__space-flair_seg-wmh_desc-wmh-synthseg_probseg.nii.gz":
+      - "*__space-flair_seg-wmh_desc-wmhsynthseg_probseg.nii.gz":
           type: file
           description: Nifti probability map of white matter hyperintensities, resampled to the input FLAIR resolution.
-          pattern: "*__space-flair_seg-wmh_desc-wmh-synthseg_probseg.nii.gz"
+          pattern: "*__space-flair_seg-wmh_desc-wmhsynthseg_probseg.nii.gz"
           ontologies:
             - edam: http://edamontology.org/format_4001
   versions:
