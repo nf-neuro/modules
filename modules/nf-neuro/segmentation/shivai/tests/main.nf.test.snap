@@ -4,10 +4,10 @@
             "test__space-flair_seg-wmh_desc-shivai_dseg.nii.gz",
             "test__shivai_report.pdf",
             [
-                "versions.yml:md5,4406d2fc6861e979d6abf5bcf0e006ad"
+                "versions.yml:md5,b80852d7907cd96b2097da33079f1d0a"
             ]
         ],
-        "timestamp": "2026-11-26T18:41:37.485437948",
+        "timestamp": "2026-12-08T16:39:29.368552882",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
@@ -20,10 +20,10 @@
             "test__space-flair_seg-lac_desc-shivai_dseg.nii.gz",
             "test__shivai_report.pdf",
             [
-                "versions.yml:md5,4406d2fc6861e979d6abf5bcf0e006ad"
+                "versions.yml:md5,b80852d7907cd96b2097da33079f1d0a"
             ]
         ],
-        "timestamp": "2026-11-26T16:13:38.380967394",
+        "timestamp": "2026-12-07T16:43:13.121626106",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
@@ -36,10 +36,10 @@
             "test__space-flair_seg-lac_desc-shivai_dseg.nii.gz",
             "test__shivai_report.pdf",
             [
-                "versions.yml:md5,4406d2fc6861e979d6abf5bcf0e006ad"
+                "versions.yml:md5,b80852d7907cd96b2097da33079f1d0a"
             ]
         ],
-        "timestamp": "2026-11-26T19:02:29.133666805",
+        "timestamp": "2026-12-08T17:01:03.51664593",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

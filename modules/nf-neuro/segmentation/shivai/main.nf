@@ -94,51 +94,34 @@ process SEGMENTATION_SHIVAI {
 
     for seg in pvs wmh lac; do
         seg_dir="shiva_out/results/segmentations/\${seg}_segmentation/${prefix}"
-        if [[ -f "\${seg_dir}/labelled_\${seg}_flair-native-space.nii.gz" ]]; then
-            cp "\${seg_dir}/labelled_\${seg}_flair-native-space.nii.gz" "${prefix}__space-flair_seg-\${seg}_desc-shivai_dseg.nii.gz"
+        if [[ -f "\${seg_dir}/labelled_\${seg}_flair-native-space.nii.gz" ]] && [[ -f "$flair" ]]; then
+            antsApplyTransforms -d 3 \
+                -i  "\${seg_dir}/labelled_\${seg}_flair-native-space.nii.gz" \
+                -r  "$flair" \
+                -o  "${prefix}__space-flair_seg-\${seg}_desc-shivai_dseg.nii.gz" \
+                -u short \
+                --interpolation NearestNeighbor
+
         elif [[ -f "\${seg_dir}/labelled_\${seg}_t1-native-space.nii.gz" ]]; then
-            cp "\${seg_dir}/labelled_\${seg}_t1-native-space.nii.gz" "${prefix}__space-t1_seg-\${seg}_desc-shivai_dseg.nii.gz"
-        fi
-    done
-
-    cmb_file="shiva_out/results/segmentations/cmb_segmentation_swi-space/${prefix}/labelled_cmb_swi-native-space.nii.gz"
-    if [[ -f "\${cmb_file}" ]]; then
-        cp "\${cmb_file}" "${prefix}__space-swi_seg-cmb_desc-shivai_dseg.nii.gz"
-    fi
-
-    if [[ -f "$flair" ]]; then
-        for seg in pvs wmh lac; do
-            out="${prefix}__space-flair_seg-\${seg}_desc-shivai_dseg.nii.gz"
-            if [[ -f "\$out" ]]; then
-                antsApplyTransforms -d 3 \
-                    -i  "\$out" \
-                    -r  "$flair" \
-                    -o  "\$out" \
-                    --interpolation NearestNeighbor
-            fi
-        done
-    fi
-
-    for seg in pvs wmh lac; do
-        out="${prefix}__space-t1_seg-\${seg}_desc-shivai_dseg.nii.gz"
-        if [[ -f "\$out" ]]; then
             antsApplyTransforms -d 3 \
-                -i  "\$out" \
+                -i  "\${seg_dir}/labelled_\${seg}_t1-native-space.nii.gz" \
                 -r  "$t1" \
-                -o  "\$out" \
+                -o  "${prefix}__space-t1_seg-\${seg}_desc-shivai_dseg.nii.gz" \
+                -u short \
                 --interpolation NearestNeighbor
+
         fi
     done
 
-    if [[ -f "$swi" ]]; then
-        out="${prefix}__space-swi_seg-cmb_desc-shivai_dseg.nii.gz"
-        if [[ -f "\$out" ]]; then
-            antsApplyTransforms -d 3 \
-                -i  "\$out" \
-                -r  "$swi" \
-                -o  "\$out" \
-                --interpolation NearestNeighbor
-        fi
+    cmb_src="shiva_out/results/segmentations/cmb_segmentation_swi-space/${prefix}/labelled_cmb_swi-native-space.nii.gz"
+    if [[ -f "\${cmb_src}" ]] && [[ -f "$swi" ]]; then
+        antsApplyTransforms -d 3 \
+            -i  "\${cmb_src}" \
+            -r  "$swi" \
+            -o  "${prefix}__space-swi_seg-cmb_desc-shivai_dseg.nii.gz" \
+            -u short \
+            --interpolation NearestNeighbor
+
     fi
 
     find shiva_out/results/report/${prefix} \\
@@ -150,6 +133,7 @@ process SEGMENTATION_SHIVAI {
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         shivai: \$(shiva --version 2>/dev/null | grep -oE '^[0-9]+(\\.[0-9]+)+\$' | tail -n 1)
+        ants: \$(antsRegistration --version | grep "Version" | sed -E 's/.*: v?([0-9.a-zA-Z-]+).*/\\1/')
     END_VERSIONS
     """
 
@@ -159,9 +143,11 @@ process SEGMENTATION_SHIVAI {
 
     """
 
-    export PATH="/opt/shivai-venv/bin:\$PATH"
+    export PATH="/opt/shivai-venv/bin:/opt/SynthSeg/scripts:/opt/ants-2.4.3/bin:\$PATH"
 
     shiva -h
+
+    antsApplyTransforms -h
 
     anat_space="t1"
     if [[ -f "$flair" ]] && [[ "${task.ext.prereg_flair ?: false}" != "true" ]]; then
@@ -186,6 +172,7 @@ process SEGMENTATION_SHIVAI {
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         shivai: \$(shiva --version 2>/dev/null | grep -oE '^[0-9]+(\\.[0-9]+)+\$' | tail -n 1)
+        ants: \$(antsRegistration --version | grep "Version" | sed -E 's/.*: v?([0-9.a-zA-Z-]+).*/\\1/')
     END_VERSIONS
     """
 }
