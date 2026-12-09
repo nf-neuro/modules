@@ -101,15 +101,22 @@ nextflow_process {
                         dwi: it.simpleName == "DWIss1000-dir32"
                         segmentation: it.simpleName == "segmentation"
                     }
-                input[0] = ch_split_test_data.dwi.map{
+                ch_dwi = ch_split_test_data.dwi.map{
                     test_data_directory -> [
                         [ id:'test' ],
                         file("\${test_data_directory}/dwi.nii.gz"),
                         file("\${test_data_directory}/dwi.bval"),
-                        file("\${test_data_directory}/dwi.bvec"),
-                        []
+                        file("\${test_data_directory}/dwi.bvec")
                     ]
                 }
+                ch_mask = ch_split_test_data.segmentation.map{
+                    test_data_directory -> [
+                        [ id:'test' ],
+                        file("\${test_data_directory}/brainmask/brainmask.nii.gz")
+                    ]
+                }
+                input[0] = ch_dwi
+                    .join(ch_mask)
                 """
             }
         }
@@ -117,7 +124,7 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert snapshot(
-                    niftiMD5SUM(process.out.fa.get(0).get(1), 6),
+                    niftiMD5SUM(process.out.fa.get(0).get(1), 4),
                     process.out.versions
                 ).match() }
             )
