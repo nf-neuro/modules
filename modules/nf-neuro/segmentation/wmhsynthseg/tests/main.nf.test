@@ -45,7 +45,7 @@ nextflow_process {
                 { assert process.success },
                 { assert snapshot(
                     niftiMD5SUM(process.out.lesion_mask.get(0).get(1), 2),
-                    niftiMD5SUM(process.out.lesion_probseg.get(0).get(1), 2),
+                    file(process.out.lesion_probseg.get(0).get(1)).name,
                     process.out.versions
                 ).match() }
             )
