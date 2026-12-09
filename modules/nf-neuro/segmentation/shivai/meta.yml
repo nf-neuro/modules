@@ -30,6 +30,11 @@ tools:
       homepage: https://github.com/pboutinaud/SHiVAi
       doi: 10.1016/j.media.2024.103270
       identifier: ""
+  - ANTs:
+      description: Advanced Normalization Tools (ANTs) for image processing.
+      homepage: https://stnava.github.io/ANTs/
+      doi: "10.1038/s41598-021-87564-6"
+      identifier: ""
 
 input:
   - - meta:
