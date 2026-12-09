@@ -1,9 +1,11 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: segmentation_wmhsynthseg
-description: Perform White Matter Hyperintensities (WMH) segmentation using FreeSurfer
+description: >
+  Perform White Matter Hyperintensities (WMH) segmentation using FreeSurfer
   mri_WMHsynthseg on a FLAIR image. Produces a binary mask and a probability map
   of WMH lesions.
-Note: the `--crop` option is intentionally omitted because `mri_WMHsynthseg` can
+
+  Note: the `--crop` option is intentionally omitted because `mri_WMHsynthseg` can
   crash with a PyTorch `expand()` tensor size mismatch on smaller cropped dimensions
   while exiting with code 0 without writing any output file.
 keywords:
