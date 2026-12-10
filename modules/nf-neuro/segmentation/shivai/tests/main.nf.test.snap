@@ -1,0 +1,48 @@
+{
+    "segmentation - shivai - wmh": {
+        "content": [
+            "test__space-flair_seg-wmh_desc-shivai_dseg.nii.gz",
+            "test__shivai_report.pdf",
+            [
+                "versions.yml:md5,b80852d7907cd96b2097da33079f1d0a"
+            ]
+        ],
+        "timestamp": "2026-12-08T16:39:29.368552882",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "segmentation - shivai - stub": {
+        "content": [
+            "test__space-flair_seg-pvs_desc-shivai_dseg.nii.gz",
+            "test__space-flair_seg-wmh_desc-shivai_dseg.nii.gz",
+            "test__space-flair_seg-lac_desc-shivai_dseg.nii.gz",
+            "test__shivai_report.pdf",
+            [
+                "versions.yml:md5,b80852d7907cd96b2097da33079f1d0a"
+            ]
+        ],
+        "timestamp": "2026-12-07T16:43:13.121626106",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "segmentation - shivai - wmh - pvs - lacune": {
+        "content": [
+            "test__space-flair_seg-pvs_desc-shivai_dseg.nii.gz",
+            "test__space-flair_seg-wmh_desc-shivai_dseg.nii.gz",
+            "test__space-flair_seg-lac_desc-shivai_dseg.nii.gz",
+            "test__shivai_report.pdf",
+            [
+                "versions.yml:md5,b80852d7907cd96b2097da33079f1d0a"
+            ]
+        ],
+        "timestamp": "2026-12-08T17:01:03.51664593",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}
