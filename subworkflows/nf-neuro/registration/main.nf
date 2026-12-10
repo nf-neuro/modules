@@ -1,5 +1,6 @@
 include { REGISTRATION_ANATTODWI  } from '../../../modules/nf-neuro/registration/anattodwi/main'
 include { REGISTRATION_ANTS   } from '../../../modules/nf-neuro/registration/ants/main'
+include { REGISTRATION_COBRALABANTS } from '../../../modules/nf-neuro/registration/cobralabants/main'
 include { REGISTRATION_EASYREG   } from '../../../modules/nf-neuro/registration/easyreg/main'
 include { REGISTRATION_SYNTHMORPH } from '../../../modules/nf-neuro/registration/synthmorph/main'
 include { REGISTRATION_CONVERT as CONVERT_SYNTHMORPH } from '../../../modules/nf-neuro/registration/convert/main'
@@ -20,6 +21,7 @@ workflow REGISTRATION {
     // options.method :
     //   - "ants" (default) : supplying a ch_metric selects the REGISTRATION_ANATTODWI module,
     //     NOT supplying a ch_metric selects the REGISTRATION_ANTS (SyN or SyNQuick) module.
+    //   - "cobralabants"   : REGISTRATION_COBRALABANTS (antsRegistration_affine_SyN.sh).
     //   - "easyreg"        : REGISTRATION_EASYREG (requires ch_freesurfer_license).
     //   - "synthmorph"     : REGISTRATION_SYNTHMORPH (requires ch_freesurfer_license).
 
@@ -43,7 +45,7 @@ workflow REGISTRATION {
         ch_versions = ch_versions.mix(UTILS_OPTIONS.out.versions.first())
         options = UTILS_OPTIONS.out.options.value
 
-        if ( options.method !in ["ants", "easyreg", "synthmorph"] ) {
+        if ( options.method !in ["ants", "cobralabants", "easyreg", "synthmorph"] ) {
             error "Unsupported registration method '${options.method}'."
         }
 
@@ -269,6 +271,42 @@ workflow REGISTRATION {
             out_forward_tractogram_transform = out_backward_image_transform
             out_backward_tractogram_transform = out_forward_image_transform
             // ** and optional outputs. ** //
+            out_moving_segmentation = channel.empty()
+            out_fixed_segmentation = channel.empty()
+        }
+        else if ( options.method == "cobralabants" ) {
+            // ** Registration using CoBrALab antsRegistration_affine_SyN.sh ** //
+            // Result : [ meta, fixed, moving, fixed_mask | [], moving_mask | [] ]
+            ch_register = ch_fixed_image_ready
+                .join(ch_moving_image_ready)
+            if ( options.masking_strategy == "both" || options.masking_strategy == "internal" ) {
+                ch_register = ch_register
+                    .join(ch_fixed_mask, remainder: true)
+                    .join(ch_moving_mask, remainder: true)
+                    .map{ it[0..2] + [it[3] ?: [], it[4] ?: []] }
+            }
+            else {
+                ch_register = ch_register
+                    .map{ it[0..2] + [[], []] }
+            }
+
+            REGISTRATION_COBRALABANTS ( ch_register )
+            ch_versions = ch_versions.mix(REGISTRATION_COBRALABANTS.out.versions.first())
+            ch_mqc = ch_mqc.mix(REGISTRATION_COBRALABANTS.out.mqc)
+
+            // ** Set compulsory outputs ** //
+            out_image_warped = REGISTRATION_COBRALABANTS.out.image_warped
+            out_fixed_warped = REGISTRATION_COBRALABANTS.out.fixed_warped
+            out_forward_affine = REGISTRATION_COBRALABANTS.out.forward_affine
+            out_forward_warp = REGISTRATION_COBRALABANTS.out.forward_warp
+            out_backward_affine = REGISTRATION_COBRALABANTS.out.backward_affine
+            out_backward_warp = REGISTRATION_COBRALABANTS.out.backward_warp
+            out_forward_image_transform = REGISTRATION_COBRALABANTS.out.forward_image_transform
+            out_backward_image_transform = REGISTRATION_COBRALABANTS.out.backward_image_transform
+            out_forward_tractogram_transform = REGISTRATION_COBRALABANTS.out.forward_tractogram_transform
+            out_backward_tractogram_transform = REGISTRATION_COBRALABANTS.out.backward_tractogram_transform
+
+            // ** and optional outputs ** //
             out_moving_segmentation = channel.empty()
             out_fixed_segmentation = channel.empty()
         }
