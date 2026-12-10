@@ -1,0 +1,29 @@
+{
+    "segmentation - samseg": {
+        "content": [
+            "test__space-t1_label-WMlesion_desc-samseg_mask.nii.gz",
+            "test__space-t1_seg-WMlesion_desc-samseg_probseg.nii.gz",
+            "test__space-t1_desc-samseg_dseg.nii.gz",
+            [
+                "versions.yml:md5,15057446f717886ea4796e4c6ed6fcae"
+            ]
+        ],
+        "timestamp": "2026-12-07T10:11:20.266979663",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.6"
+        }
+    },
+    "segmentation - samseg - stub-run": {
+        "content": [
+            [
+                "versions.yml:md5,15057446f717886ea4796e4c6ed6fcae"
+            ]
+        ],
+        "timestamp": "2026-12-03T11:23:04.730886673",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.6"
+        }
+    }
+}
