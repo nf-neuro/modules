@@ -7,7 +7,7 @@ nextflow_process {
     tag "modules"
     tag "modules_nfneuro"
     tag "registration"
-    tag "registration/cobralab_ants"
+    tag "registration/cobralabants"
 
     tag "subworkflows"
     tag "subworkflows/load_test_data"
@@ -17,14 +17,14 @@ nextflow_process {
                 script "../../../../../subworkflows/nf-neuro/load_test_data/main.nf"
                 process {
                     """
-                    input[0] = Channel.from( [ "T1w.zip", "others.zip" ] )
+                    input[0] = channel.from( [ "T1w.zip", "others.zip" ] )
                     input[1] = "test.load-test-data"
                     """
                 }
             }
         }
 
-    test("registration - cobralab_ants - SyN") {
+    test("registration - cobralabants - SyN") {
         config "./nextflow.config"
         when {
             process {
@@ -60,7 +60,7 @@ nextflow_process {
         }
     }
 
-    test("registration - cobralab_ants - SyN quick") {
+    test("registration - cobralabants - SyN quick") {
         config "./nextflow_quick.config"
         when {
             process {
@@ -96,7 +96,7 @@ nextflow_process {
         }
     }
 
-    test("registration - cobralab_ants - no warps") {
+    test("registration - cobralabants - no warps") {
         config "./nextflow_no_warp.config"
         when {
             process {
@@ -132,9 +132,8 @@ nextflow_process {
         }
     }
 
-    test("registration - cobralab_ants - both - moving mask") {
-        config "./nextflow_both_moving_mask.config"
-        tag "both_mask"
+    test("registration - cobralabants - moving mask") {
+        config "./nextflow_quick.config"
         when {
             process {
                 """
@@ -176,9 +175,8 @@ nextflow_process {
         }
     }
 
-    test("registration - cobralab_ants - both - fixed mask") {
-        config "./nextflow_both_moving_mask.config"
-        tag "both_mask"
+    test("registration - cobralabants - fixed mask") {
+        config "./nextflow_quick.config"
         when {
             process {
                 """
@@ -220,7 +218,7 @@ nextflow_process {
         }
     }
 
-    test("registration - cobralab_ants - stub") {
+    test("registration - cobralabants - stub") {
         tag "stub"
         options "-stub-run"
         when {

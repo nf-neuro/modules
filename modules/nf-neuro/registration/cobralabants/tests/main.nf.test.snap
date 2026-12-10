@@ -1,17 +1,483 @@
 {
-    "registration - cobralab_ants - stub": {
+    "registration - cobralabants - SyN quick": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_t1_warped.nii.gz:md5,83189f32fda5848228deba67811466c0"
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_warped_reference.nii.gz:md5,d6793cf73393cc39cc788d46c4505cd0"
+                    ]
+                ],
+                "10": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_t1_warped_linear.nii.gz:md5,dcd3a0f834d23bd86e04d5f0cedf0584"
+                    ]
+                ],
+                "11": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_T1_to_T1_slab_registration_cobralabants_mqc.gif:md5,5a8f41ebffe76bd5557f5a4687b6a2d6"
+                    ]
+                ],
+                "12": [
+                    "versions.yml:md5,fade610633cb2889d7608994412cb9d1"
+                ],
+                "2": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_forward1_affine.mat:md5,33a5e222594355d0fc9024155307cb57"
+                    ]
+                ],
+                "3": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_forward0_warp.nii.gz:md5,4089e9f0cc8871aa51c570ad82309cce"
+                    ]
+                ],
+                "4": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_backward1_warp.nii.gz:md5,dba0323a63e1736613dd311ac1c3615f"
+                    ]
+                ],
+                "5": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_backward0_affine.mat:md5,82af45e79784ffde8e2472cf769edc56"
+                    ]
+                ],
+                "6": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_forward0_warp.nii.gz:md5,4089e9f0cc8871aa51c570ad82309cce",
+                            "test_forward1_affine.mat:md5,33a5e222594355d0fc9024155307cb57"
+                        ]
+                    ]
+                ],
+                "7": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_backward0_affine.mat:md5,82af45e79784ffde8e2472cf769edc56",
+                            "test_backward1_warp.nii.gz:md5,dba0323a63e1736613dd311ac1c3615f"
+                        ]
+                    ]
+                ],
+                "8": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_backward0_affine.mat:md5,82af45e79784ffde8e2472cf769edc56",
+                            "test_backward1_warp.nii.gz:md5,dba0323a63e1736613dd311ac1c3615f"
+                        ]
+                    ]
+                ],
+                "9": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_forward0_warp.nii.gz:md5,4089e9f0cc8871aa51c570ad82309cce",
+                            "test_forward1_affine.mat:md5,33a5e222594355d0fc9024155307cb57"
+                        ]
+                    ]
+                ],
+                "backward_affine": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_backward0_affine.mat:md5,82af45e79784ffde8e2472cf769edc56"
+                    ]
+                ],
+                "backward_image_transform": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_backward0_affine.mat:md5,82af45e79784ffde8e2472cf769edc56",
+                            "test_backward1_warp.nii.gz:md5,dba0323a63e1736613dd311ac1c3615f"
+                        ]
+                    ]
+                ],
+                "backward_tractogram_transform": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_forward0_warp.nii.gz:md5,4089e9f0cc8871aa51c570ad82309cce",
+                            "test_forward1_affine.mat:md5,33a5e222594355d0fc9024155307cb57"
+                        ]
+                    ]
+                ],
+                "backward_warp": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_backward1_warp.nii.gz:md5,dba0323a63e1736613dd311ac1c3615f"
+                    ]
+                ],
+                "fixed_warped": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_warped_reference.nii.gz:md5,d6793cf73393cc39cc788d46c4505cd0"
+                    ]
+                ],
+                "forward_affine": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_forward1_affine.mat:md5,33a5e222594355d0fc9024155307cb57"
+                    ]
+                ],
+                "forward_image_transform": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_forward0_warp.nii.gz:md5,4089e9f0cc8871aa51c570ad82309cce",
+                            "test_forward1_affine.mat:md5,33a5e222594355d0fc9024155307cb57"
+                        ]
+                    ]
+                ],
+                "forward_tractogram_transform": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_backward0_affine.mat:md5,82af45e79784ffde8e2472cf769edc56",
+                            "test_backward1_warp.nii.gz:md5,dba0323a63e1736613dd311ac1c3615f"
+                        ]
+                    ]
+                ],
+                "forward_warp": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_forward0_warp.nii.gz:md5,4089e9f0cc8871aa51c570ad82309cce"
+                    ]
+                ],
+                "image_warped": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_t1_warped.nii.gz:md5,83189f32fda5848228deba67811466c0"
+                    ]
+                ],
+                "image_warped_linear": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_t1_warped_linear.nii.gz:md5,dcd3a0f834d23bd86e04d5f0cedf0584"
+                    ]
+                ],
+                "mqc": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_T1_to_T1_slab_registration_cobralabants_mqc.gif:md5,5a8f41ebffe76bd5557f5a4687b6a2d6"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,fade610633cb2889d7608994412cb9d1"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-10T18:51:00.586323921",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.7"
+        }
+    },
+    "registration - cobralabants - moving mask": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_T1w_warped.nii.gz:md5,4a6d3bd1f42a3490fceb4fadcd638348"
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_warped_reference.nii.gz:md5,c7f5d14fdf99b049c47e8a1df2a5e374"
+                    ]
+                ],
+                "10": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_T1w_warped_linear.nii.gz:md5,10363dc9e3c55a76ce0634b02372283c"
+                    ]
+                ],
+                "11": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_T1_to_T1_slab_registration_cobralabants_mqc.gif:md5,4783e318e91dd21ba606d4f0f3260425"
+                    ]
+                ],
+                "12": [
+                    "versions.yml:md5,fade610633cb2889d7608994412cb9d1"
+                ],
+                "2": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_forward1_affine.mat:md5,f6233ca4a5400bf5f7865b0cf9f4a74d"
+                    ]
+                ],
+                "3": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_forward0_warp.nii.gz:md5,002903c7c80337d12fa9125240177a3f"
+                    ]
+                ],
+                "4": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_backward1_warp.nii.gz:md5,fd87c7cd1ae419e5aedfa262daaf40df"
+                    ]
+                ],
+                "5": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_backward0_affine.mat:md5,1bfa345a23f13b2b4a4786174cbe2750"
+                    ]
+                ],
+                "6": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_forward0_warp.nii.gz:md5,002903c7c80337d12fa9125240177a3f",
+                            "test_forward1_affine.mat:md5,f6233ca4a5400bf5f7865b0cf9f4a74d"
+                        ]
+                    ]
+                ],
+                "7": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_backward0_affine.mat:md5,1bfa345a23f13b2b4a4786174cbe2750",
+                            "test_backward1_warp.nii.gz:md5,fd87c7cd1ae419e5aedfa262daaf40df"
+                        ]
+                    ]
+                ],
+                "8": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_backward0_affine.mat:md5,1bfa345a23f13b2b4a4786174cbe2750",
+                            "test_backward1_warp.nii.gz:md5,fd87c7cd1ae419e5aedfa262daaf40df"
+                        ]
+                    ]
+                ],
+                "9": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_forward0_warp.nii.gz:md5,002903c7c80337d12fa9125240177a3f",
+                            "test_forward1_affine.mat:md5,f6233ca4a5400bf5f7865b0cf9f4a74d"
+                        ]
+                    ]
+                ],
+                "backward_affine": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_backward0_affine.mat:md5,1bfa345a23f13b2b4a4786174cbe2750"
+                    ]
+                ],
+                "backward_image_transform": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_backward0_affine.mat:md5,1bfa345a23f13b2b4a4786174cbe2750",
+                            "test_backward1_warp.nii.gz:md5,fd87c7cd1ae419e5aedfa262daaf40df"
+                        ]
+                    ]
+                ],
+                "backward_tractogram_transform": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_forward0_warp.nii.gz:md5,002903c7c80337d12fa9125240177a3f",
+                            "test_forward1_affine.mat:md5,f6233ca4a5400bf5f7865b0cf9f4a74d"
+                        ]
+                    ]
+                ],
+                "backward_warp": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_backward1_warp.nii.gz:md5,fd87c7cd1ae419e5aedfa262daaf40df"
+                    ]
+                ],
+                "fixed_warped": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_warped_reference.nii.gz:md5,c7f5d14fdf99b049c47e8a1df2a5e374"
+                    ]
+                ],
+                "forward_affine": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_forward1_affine.mat:md5,f6233ca4a5400bf5f7865b0cf9f4a74d"
+                    ]
+                ],
+                "forward_image_transform": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_forward0_warp.nii.gz:md5,002903c7c80337d12fa9125240177a3f",
+                            "test_forward1_affine.mat:md5,f6233ca4a5400bf5f7865b0cf9f4a74d"
+                        ]
+                    ]
+                ],
+                "forward_tractogram_transform": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_backward0_affine.mat:md5,1bfa345a23f13b2b4a4786174cbe2750",
+                            "test_backward1_warp.nii.gz:md5,fd87c7cd1ae419e5aedfa262daaf40df"
+                        ]
+                    ]
+                ],
+                "forward_warp": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_forward0_warp.nii.gz:md5,002903c7c80337d12fa9125240177a3f"
+                    ]
+                ],
+                "image_warped": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_T1w_warped.nii.gz:md5,4a6d3bd1f42a3490fceb4fadcd638348"
+                    ]
+                ],
+                "image_warped_linear": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_T1w_warped_linear.nii.gz:md5,10363dc9e3c55a76ce0634b02372283c"
+                    ]
+                ],
+                "mqc": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_T1_to_T1_slab_registration_cobralabants_mqc.gif:md5,4783e318e91dd21ba606d4f0f3260425"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,fade610633cb2889d7608994412cb9d1"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-10T19:01:23.680060304",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.7"
+        }
+    },
+    "registration - cobralabants - stub": {
         "content": [
             [
                 "versions.yml:md5,fade610633cb2889d7608994412cb9d1"
             ]
         ],
+        "timestamp": "2026-12-10T19:04:11.485415983",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.04.6"
-        },
-        "timestamp": "2026-06-01T20:27:53.507807183"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.7"
+        }
     },
-    "registration - cobralab_ants - both - fixed mask": {
+    "registration - cobralabants - fixed mask": {
         "content": [
             {
                 "0": [
@@ -19,7 +485,7 @@
                         {
                             "id": "test"
                         },
-                        "test_t1_warped.nii.gz:md5,9b71f580524216ab27dbb54c8b17f554"
+                        "test_t1_warped.nii.gz:md5,23e254700ff411b46818bbb67f102514"
                     ]
                 ],
                 "1": [
@@ -27,7 +493,7 @@
                         {
                             "id": "test"
                         },
-                        "test_warped_reference.nii.gz:md5,ecb9efa53eb32a5228f5a6e664f5adea"
+                        "test_warped_reference.nii.gz:md5,a959c9d17d9d5e37c2c9d406b500a687"
                     ]
                 ],
                 "10": [
@@ -35,10 +501,18 @@
                         {
                             "id": "test"
                         },
-                        "test_T1_to_T1_slab_registration_cobralabants_mqc.gif:md5,38c677f86df720fee58c2d55535e0bed"
+                        "test_t1_warped_linear.nii.gz:md5,19d8fce24612f92e867bfc3278e85a31"
                     ]
                 ],
                 "11": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_T1_to_T1_slab_registration_cobralabants_mqc.gif:md5,1a0f150e41349c5bc22fc07bef176f56"
+                    ]
+                ],
+                "12": [
                     "versions.yml:md5,fade610633cb2889d7608994412cb9d1"
                 ],
                 "2": [
@@ -46,7 +520,7 @@
                         {
                             "id": "test"
                         },
-                        "test_forward1_affine.mat:md5,4b1b6bab4bdd42485f6953bc1bd6d3ad"
+                        "test_forward1_affine.mat:md5,e5e110233d5c9d0dce703df27fd1ba7b"
                     ]
                 ],
                 "3": [
@@ -54,7 +528,7 @@
                         {
                             "id": "test"
                         },
-                        "test_forward0_warp.nii.gz:md5,87637dbec9f9e2d1efbcd1bf25ae4820"
+                        "test_forward0_warp.nii.gz:md5,dc9841eb5c9e20bbc3ec1493e20c92a9"
                     ]
                 ],
                 "4": [
@@ -62,7 +536,7 @@
                         {
                             "id": "test"
                         },
-                        "test_backward1_warp.nii.gz:md5,10551c547b0daa33df446b707138c4f7"
+                        "test_backward1_warp.nii.gz:md5,b8b052fafb8b55883967fc38807a8b2c"
                     ]
                 ],
                 "5": [
@@ -70,7 +544,7 @@
                         {
                             "id": "test"
                         },
-                        "test_backward0_affine.mat:md5,29da22d3313ea1e77fe529fe40856888"
+                        "test_backward0_affine.mat:md5,82ad025c50d3208f467de007c4f10302"
                     ]
                 ],
                 "6": [
@@ -79,8 +553,8 @@
                             "id": "test"
                         },
                         [
-                            "test_forward0_warp.nii.gz:md5,87637dbec9f9e2d1efbcd1bf25ae4820",
-                            "test_forward1_affine.mat:md5,4b1b6bab4bdd42485f6953bc1bd6d3ad"
+                            "test_forward0_warp.nii.gz:md5,dc9841eb5c9e20bbc3ec1493e20c92a9",
+                            "test_forward1_affine.mat:md5,e5e110233d5c9d0dce703df27fd1ba7b"
                         ]
                     ]
                 ],
@@ -90,8 +564,8 @@
                             "id": "test"
                         },
                         [
-                            "test_backward0_affine.mat:md5,29da22d3313ea1e77fe529fe40856888",
-                            "test_backward1_warp.nii.gz:md5,10551c547b0daa33df446b707138c4f7"
+                            "test_backward0_affine.mat:md5,82ad025c50d3208f467de007c4f10302",
+                            "test_backward1_warp.nii.gz:md5,b8b052fafb8b55883967fc38807a8b2c"
                         ]
                     ]
                 ],
@@ -101,8 +575,8 @@
                             "id": "test"
                         },
                         [
-                            "test_backward0_affine.mat:md5,29da22d3313ea1e77fe529fe40856888",
-                            "test_backward1_warp.nii.gz:md5,10551c547b0daa33df446b707138c4f7"
+                            "test_backward0_affine.mat:md5,82ad025c50d3208f467de007c4f10302",
+                            "test_backward1_warp.nii.gz:md5,b8b052fafb8b55883967fc38807a8b2c"
                         ]
                     ]
                 ],
@@ -112,8 +586,8 @@
                             "id": "test"
                         },
                         [
-                            "test_forward0_warp.nii.gz:md5,87637dbec9f9e2d1efbcd1bf25ae4820",
-                            "test_forward1_affine.mat:md5,4b1b6bab4bdd42485f6953bc1bd6d3ad"
+                            "test_forward0_warp.nii.gz:md5,dc9841eb5c9e20bbc3ec1493e20c92a9",
+                            "test_forward1_affine.mat:md5,e5e110233d5c9d0dce703df27fd1ba7b"
                         ]
                     ]
                 ],
@@ -122,7 +596,7 @@
                         {
                             "id": "test"
                         },
-                        "test_backward0_affine.mat:md5,29da22d3313ea1e77fe529fe40856888"
+                        "test_backward0_affine.mat:md5,82ad025c50d3208f467de007c4f10302"
                     ]
                 ],
                 "backward_image_transform": [
@@ -131,8 +605,8 @@
                             "id": "test"
                         },
                         [
-                            "test_backward0_affine.mat:md5,29da22d3313ea1e77fe529fe40856888",
-                            "test_backward1_warp.nii.gz:md5,10551c547b0daa33df446b707138c4f7"
+                            "test_backward0_affine.mat:md5,82ad025c50d3208f467de007c4f10302",
+                            "test_backward1_warp.nii.gz:md5,b8b052fafb8b55883967fc38807a8b2c"
                         ]
                     ]
                 ],
@@ -142,8 +616,8 @@
                             "id": "test"
                         },
                         [
-                            "test_forward0_warp.nii.gz:md5,87637dbec9f9e2d1efbcd1bf25ae4820",
-                            "test_forward1_affine.mat:md5,4b1b6bab4bdd42485f6953bc1bd6d3ad"
+                            "test_forward0_warp.nii.gz:md5,dc9841eb5c9e20bbc3ec1493e20c92a9",
+                            "test_forward1_affine.mat:md5,e5e110233d5c9d0dce703df27fd1ba7b"
                         ]
                     ]
                 ],
@@ -152,7 +626,7 @@
                         {
                             "id": "test"
                         },
-                        "test_backward1_warp.nii.gz:md5,10551c547b0daa33df446b707138c4f7"
+                        "test_backward1_warp.nii.gz:md5,b8b052fafb8b55883967fc38807a8b2c"
                     ]
                 ],
                 "fixed_warped": [
@@ -160,7 +634,7 @@
                         {
                             "id": "test"
                         },
-                        "test_warped_reference.nii.gz:md5,ecb9efa53eb32a5228f5a6e664f5adea"
+                        "test_warped_reference.nii.gz:md5,a959c9d17d9d5e37c2c9d406b500a687"
                     ]
                 ],
                 "forward_affine": [
@@ -168,7 +642,7 @@
                         {
                             "id": "test"
                         },
-                        "test_forward1_affine.mat:md5,4b1b6bab4bdd42485f6953bc1bd6d3ad"
+                        "test_forward1_affine.mat:md5,e5e110233d5c9d0dce703df27fd1ba7b"
                     ]
                 ],
                 "forward_image_transform": [
@@ -177,8 +651,8 @@
                             "id": "test"
                         },
                         [
-                            "test_forward0_warp.nii.gz:md5,87637dbec9f9e2d1efbcd1bf25ae4820",
-                            "test_forward1_affine.mat:md5,4b1b6bab4bdd42485f6953bc1bd6d3ad"
+                            "test_forward0_warp.nii.gz:md5,dc9841eb5c9e20bbc3ec1493e20c92a9",
+                            "test_forward1_affine.mat:md5,e5e110233d5c9d0dce703df27fd1ba7b"
                         ]
                     ]
                 ],
@@ -188,8 +662,8 @@
                             "id": "test"
                         },
                         [
-                            "test_backward0_affine.mat:md5,29da22d3313ea1e77fe529fe40856888",
-                            "test_backward1_warp.nii.gz:md5,10551c547b0daa33df446b707138c4f7"
+                            "test_backward0_affine.mat:md5,82ad025c50d3208f467de007c4f10302",
+                            "test_backward1_warp.nii.gz:md5,b8b052fafb8b55883967fc38807a8b2c"
                         ]
                     ]
                 ],
@@ -198,7 +672,7 @@
                         {
                             "id": "test"
                         },
-                        "test_forward0_warp.nii.gz:md5,87637dbec9f9e2d1efbcd1bf25ae4820"
+                        "test_forward0_warp.nii.gz:md5,dc9841eb5c9e20bbc3ec1493e20c92a9"
                     ]
                 ],
                 "image_warped": [
@@ -206,7 +680,15 @@
                         {
                             "id": "test"
                         },
-                        "test_t1_warped.nii.gz:md5,9b71f580524216ab27dbb54c8b17f554"
+                        "test_t1_warped.nii.gz:md5,23e254700ff411b46818bbb67f102514"
+                    ]
+                ],
+                "image_warped_linear": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_t1_warped_linear.nii.gz:md5,19d8fce24612f92e867bfc3278e85a31"
                     ]
                 ],
                 "mqc": [
@@ -214,7 +696,7 @@
                         {
                             "id": "test"
                         },
-                        "test_T1_to_T1_slab_registration_cobralabants_mqc.gif:md5,38c677f86df720fee58c2d55535e0bed"
+                        "test_T1_to_T1_slab_registration_cobralabants_mqc.gif:md5,1a0f150e41349c5bc22fc07bef176f56"
                     ]
                 ],
                 "versions": [
@@ -222,447 +704,13 @@
                 ]
             }
         ],
+        "timestamp": "2026-12-10T19:03:36.958554875",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.04.6"
-        },
-        "timestamp": "2026-08-03T20:29:46.153657755"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.7"
+        }
     },
-    "registration - cobralab_ants - SyN quick": {
-        "content": [
-            {
-                "0": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_t1_warped.nii.gz:md5,83189f32fda5848228deba67811466c0"
-                    ]
-                ],
-                "1": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_warped_reference.nii.gz:md5,4cc02c298e8d2de28d3ee9bb6203d4ab"
-                    ]
-                ],
-                "10": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_T1_to_T1_slab_registration_cobralabants_mqc.gif:md5,5a8f41ebffe76bd5557f5a4687b6a2d6"
-                    ]
-                ],
-                "11": [
-                    "versions.yml:md5,fade610633cb2889d7608994412cb9d1"
-                ],
-                "2": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_forward1_affine.mat:md5,33a5e222594355d0fc9024155307cb57"
-                    ]
-                ],
-                "3": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_forward0_warp.nii.gz:md5,4089e9f0cc8871aa51c570ad82309cce"
-                    ]
-                ],
-                "4": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_backward1_warp.nii.gz:md5,dba0323a63e1736613dd311ac1c3615f"
-                    ]
-                ],
-                "5": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_backward0_affine.mat:md5,82af45e79784ffde8e2472cf769edc56"
-                    ]
-                ],
-                "6": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        [
-                            "test_forward0_warp.nii.gz:md5,4089e9f0cc8871aa51c570ad82309cce",
-                            "test_forward1_affine.mat:md5,33a5e222594355d0fc9024155307cb57"
-                        ]
-                    ]
-                ],
-                "7": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        [
-                            "test_backward0_affine.mat:md5,82af45e79784ffde8e2472cf769edc56",
-                            "test_backward1_warp.nii.gz:md5,dba0323a63e1736613dd311ac1c3615f"
-                        ]
-                    ]
-                ],
-                "8": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        [
-                            "test_backward0_affine.mat:md5,82af45e79784ffde8e2472cf769edc56",
-                            "test_backward1_warp.nii.gz:md5,dba0323a63e1736613dd311ac1c3615f"
-                        ]
-                    ]
-                ],
-                "9": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        [
-                            "test_forward0_warp.nii.gz:md5,4089e9f0cc8871aa51c570ad82309cce",
-                            "test_forward1_affine.mat:md5,33a5e222594355d0fc9024155307cb57"
-                        ]
-                    ]
-                ],
-                "backward_affine": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_backward0_affine.mat:md5,82af45e79784ffde8e2472cf769edc56"
-                    ]
-                ],
-                "backward_image_transform": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        [
-                            "test_backward0_affine.mat:md5,82af45e79784ffde8e2472cf769edc56",
-                            "test_backward1_warp.nii.gz:md5,dba0323a63e1736613dd311ac1c3615f"
-                        ]
-                    ]
-                ],
-                "backward_tractogram_transform": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        [
-                            "test_forward0_warp.nii.gz:md5,4089e9f0cc8871aa51c570ad82309cce",
-                            "test_forward1_affine.mat:md5,33a5e222594355d0fc9024155307cb57"
-                        ]
-                    ]
-                ],
-                "backward_warp": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_backward1_warp.nii.gz:md5,dba0323a63e1736613dd311ac1c3615f"
-                    ]
-                ],
-                "fixed_warped": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_warped_reference.nii.gz:md5,4cc02c298e8d2de28d3ee9bb6203d4ab"
-                    ]
-                ],
-                "forward_affine": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_forward1_affine.mat:md5,33a5e222594355d0fc9024155307cb57"
-                    ]
-                ],
-                "forward_image_transform": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        [
-                            "test_forward0_warp.nii.gz:md5,4089e9f0cc8871aa51c570ad82309cce",
-                            "test_forward1_affine.mat:md5,33a5e222594355d0fc9024155307cb57"
-                        ]
-                    ]
-                ],
-                "forward_tractogram_transform": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        [
-                            "test_backward0_affine.mat:md5,82af45e79784ffde8e2472cf769edc56",
-                            "test_backward1_warp.nii.gz:md5,dba0323a63e1736613dd311ac1c3615f"
-                        ]
-                    ]
-                ],
-                "forward_warp": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_forward0_warp.nii.gz:md5,4089e9f0cc8871aa51c570ad82309cce"
-                    ]
-                ],
-                "image_warped": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_t1_warped.nii.gz:md5,83189f32fda5848228deba67811466c0"
-                    ]
-                ],
-                "mqc": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_T1_to_T1_slab_registration_cobralabants_mqc.gif:md5,5a8f41ebffe76bd5557f5a4687b6a2d6"
-                    ]
-                ],
-                "versions": [
-                    "versions.yml:md5,fade610633cb2889d7608994412cb9d1"
-                ]
-            }
-        ],
-        "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.04.6"
-        },
-        "timestamp": "2026-08-03T20:14:20.62929481"
-    },
-    "registration - cobralab_ants - both - moving mask": {
-        "content": [
-            {
-                "0": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_T1w_warped.nii.gz:md5,00a12cb7bc67420c8ab3a2274e9b473d"
-                    ]
-                ],
-                "1": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_warped_reference.nii.gz:md5,c81a68c36fac898b34b269bfc7c30283"
-                    ]
-                ],
-                "10": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_T1_to_T1_slab_registration_cobralabants_mqc.gif:md5,5a9cf37a4c3c85d7b6ab18b849da347d"
-                    ]
-                ],
-                "11": [
-                    "versions.yml:md5,fade610633cb2889d7608994412cb9d1"
-                ],
-                "2": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_forward1_affine.mat:md5,74c32280a1373c4772d774fb9aba9623"
-                    ]
-                ],
-                "3": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_forward0_warp.nii.gz:md5,37767b06d52d0ed461cd460c6770b27d"
-                    ]
-                ],
-                "4": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_backward1_warp.nii.gz:md5,26bfc8e797b803d20da98eeab6cc54f5"
-                    ]
-                ],
-                "5": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_backward0_affine.mat:md5,6d1398452e43bf0f0edb0c5f9d1bff0e"
-                    ]
-                ],
-                "6": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        [
-                            "test_forward0_warp.nii.gz:md5,37767b06d52d0ed461cd460c6770b27d",
-                            "test_forward1_affine.mat:md5,74c32280a1373c4772d774fb9aba9623"
-                        ]
-                    ]
-                ],
-                "7": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        [
-                            "test_backward0_affine.mat:md5,6d1398452e43bf0f0edb0c5f9d1bff0e",
-                            "test_backward1_warp.nii.gz:md5,26bfc8e797b803d20da98eeab6cc54f5"
-                        ]
-                    ]
-                ],
-                "8": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        [
-                            "test_backward0_affine.mat:md5,6d1398452e43bf0f0edb0c5f9d1bff0e",
-                            "test_backward1_warp.nii.gz:md5,26bfc8e797b803d20da98eeab6cc54f5"
-                        ]
-                    ]
-                ],
-                "9": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        [
-                            "test_forward0_warp.nii.gz:md5,37767b06d52d0ed461cd460c6770b27d",
-                            "test_forward1_affine.mat:md5,74c32280a1373c4772d774fb9aba9623"
-                        ]
-                    ]
-                ],
-                "backward_affine": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_backward0_affine.mat:md5,6d1398452e43bf0f0edb0c5f9d1bff0e"
-                    ]
-                ],
-                "backward_image_transform": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        [
-                            "test_backward0_affine.mat:md5,6d1398452e43bf0f0edb0c5f9d1bff0e",
-                            "test_backward1_warp.nii.gz:md5,26bfc8e797b803d20da98eeab6cc54f5"
-                        ]
-                    ]
-                ],
-                "backward_tractogram_transform": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        [
-                            "test_forward0_warp.nii.gz:md5,37767b06d52d0ed461cd460c6770b27d",
-                            "test_forward1_affine.mat:md5,74c32280a1373c4772d774fb9aba9623"
-                        ]
-                    ]
-                ],
-                "backward_warp": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_backward1_warp.nii.gz:md5,26bfc8e797b803d20da98eeab6cc54f5"
-                    ]
-                ],
-                "fixed_warped": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_warped_reference.nii.gz:md5,c81a68c36fac898b34b269bfc7c30283"
-                    ]
-                ],
-                "forward_affine": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_forward1_affine.mat:md5,74c32280a1373c4772d774fb9aba9623"
-                    ]
-                ],
-                "forward_image_transform": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        [
-                            "test_forward0_warp.nii.gz:md5,37767b06d52d0ed461cd460c6770b27d",
-                            "test_forward1_affine.mat:md5,74c32280a1373c4772d774fb9aba9623"
-                        ]
-                    ]
-                ],
-                "forward_tractogram_transform": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        [
-                            "test_backward0_affine.mat:md5,6d1398452e43bf0f0edb0c5f9d1bff0e",
-                            "test_backward1_warp.nii.gz:md5,26bfc8e797b803d20da98eeab6cc54f5"
-                        ]
-                    ]
-                ],
-                "forward_warp": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_forward0_warp.nii.gz:md5,37767b06d52d0ed461cd460c6770b27d"
-                    ]
-                ],
-                "image_warped": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_T1w_warped.nii.gz:md5,00a12cb7bc67420c8ab3a2274e9b473d"
-                    ]
-                ],
-                "mqc": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_T1_to_T1_slab_registration_cobralabants_mqc.gif:md5,5a9cf37a4c3c85d7b6ab18b849da347d"
-                    ]
-                ],
-                "versions": [
-                    "versions.yml:md5,fade610633cb2889d7608994412cb9d1"
-                ]
-            }
-        ],
-        "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.04.6"
-        },
-        "timestamp": "2026-08-03T20:27:24.677221947"
-    },
-    "registration - cobralab_ants - SyN": {
+    "registration - cobralabants - SyN": {
         "content": [
             {
                 "0": [
@@ -678,13 +726,16 @@
                         {
                             "id": "test"
                         },
-                        "test_warped_reference.nii.gz:md5,472851fd7d4856fe81eba87e49bb37ea"
+                        "test_warped_reference.nii.gz:md5,9143b3191c4c67b86a697990ecf376de"
                     ]
                 ],
                 "10": [
-                    
+
                 ],
                 "11": [
+
+                ],
+                "12": [
                     "versions.yml:md5,fade610633cb2889d7608994412cb9d1"
                 ],
                 "2": [
@@ -806,7 +857,7 @@
                         {
                             "id": "test"
                         },
-                        "test_warped_reference.nii.gz:md5,472851fd7d4856fe81eba87e49bb37ea"
+                        "test_warped_reference.nii.gz:md5,9143b3191c4c67b86a697990ecf376de"
                     ]
                 ],
                 "forward_affine": [
@@ -855,21 +906,24 @@
                         "test_t1_warped.nii.gz:md5,6e101e29d90ef799fef9b04e9ea2db00"
                     ]
                 ],
+                "image_warped_linear": [
+
+                ],
                 "mqc": [
-                    
+
                 ],
                 "versions": [
                     "versions.yml:md5,fade610633cb2889d7608994412cb9d1"
                 ]
             }
         ],
+        "timestamp": "2026-12-10T18:49:08.19397371",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.04.6"
-        },
-        "timestamp": "2026-07-13T19:54:15.261297651"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.7"
+        }
     },
-    "registration - cobralab_ants - no warps": {
+    "registration - cobralabants - no warps": {
         "content": [
             {
                 "0": [
@@ -885,13 +939,16 @@
                         {
                             "id": "test"
                         },
-                        "test_warped_reference.nii.gz:md5,565462bfbbd2905fc3fb3b12e994585d"
+                        "test_warped_reference.nii.gz:md5,2dfe48839e5e12f519ac0cac0eaeae64"
                     ]
                 ],
                 "10": [
-                    
+
                 ],
                 "11": [
+
+                ],
+                "12": [
                     "versions.yml:md5,fade610633cb2889d7608994412cb9d1"
                 ],
                 "2": [
@@ -903,10 +960,10 @@
                     ]
                 ],
                 "3": [
-                    
+
                 ],
                 "4": [
-                    
+
                 ],
                 "5": [
                     [
@@ -985,14 +1042,14 @@
                     ]
                 ],
                 "backward_warp": [
-                    
+
                 ],
                 "fixed_warped": [
                     [
                         {
                             "id": "test"
                         },
-                        "test_warped_reference.nii.gz:md5,565462bfbbd2905fc3fb3b12e994585d"
+                        "test_warped_reference.nii.gz:md5,2dfe48839e5e12f519ac0cac0eaeae64"
                     ]
                 ],
                 "forward_affine": [
@@ -1024,7 +1081,7 @@
                     ]
                 ],
                 "forward_warp": [
-                    
+
                 ],
                 "image_warped": [
                     [
@@ -1034,18 +1091,21 @@
                         "test_t1_warped.nii.gz:md5,78d0db4507664998992bf8b468abc2c1"
                     ]
                 ],
+                "image_warped_linear": [
+
+                ],
                 "mqc": [
-                    
+
                 ],
                 "versions": [
                     "versions.yml:md5,fade610633cb2889d7608994412cb9d1"
                 ]
             }
         ],
+        "timestamp": "2026-12-10T18:51:39.534260628",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.04.6"
-        },
-        "timestamp": "2026-07-13T19:56:53.313979686"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.7"
+        }
     }
 }
