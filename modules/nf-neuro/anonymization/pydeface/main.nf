@@ -1,4 +1,4 @@
-process ANONYMISATION_PYDEFACE {
+process ANONYMIZATION_PYDEFACE {
     tag "${meta.id}"
     label "process_medium"
 
@@ -13,6 +13,9 @@ process ANONYMISATION_PYDEFACE {
     output:
     tuple val(meta), path("*_defaced.nii.gz")   , emit: defaced
     path "versions.yml"                         , emit: versions, topic: "versions"
+
+    when:
+    task.ext.when == null || task.ext.when
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
