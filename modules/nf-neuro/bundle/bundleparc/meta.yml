@@ -54,15 +54,15 @@ args:
   - nb_pts:
       type: int
       default: 10
-      description: "Number of divisions per bundle."
+      description: "Number of divisions per bundle. Ignored if mm or continuous is set."
   - mm:
-      type: int
+      type: float
       default: 0
-      description: "If set, bundles will be split in sections roughly X mm wide."
+      description: "If set, bundles will be split in sections roughly X mm wide. Takes precedence over nb_pts; cannot be combined with continuous."
   - continuous:
       type: bool
       default: false
-      description: "If set, the output label maps will be continuous ∈ [0, 1]."
+      description: "If set, the output label maps will be continuous ∈ [0, 1]. Takes precedence over nb_pts; cannot be combined with mm."
   - keep_biggest:
       type: bool
       default: false
@@ -70,7 +70,7 @@ args:
   - min_blob_size:
       type: int
       default: 50
-      description: "Minimum blob size (in voxels) to keep. Smaller blobs will be removed."
+      description: "Minimum blob size (in voxels) to keep. Smaller blobs will be removed. Ignored if keep_biggest is set."
   - bundles:
       type: string
       default: ""
@@ -88,3 +88,7 @@ args:
         "Spherical harmonics basis used in the input fodf. This is required to determine the number of coefficients per voxel."
         "Only 'descoteaux07' is currently supported. but needs to be specified for the module to run."
         " You need to link this parameter with params.fodf_sh_basis from tractoflow subworkflow and/or params.sh_basis from fodf module"
+  - single_thread:
+      type: boolean
+      description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.
+      default: false

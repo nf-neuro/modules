@@ -17,12 +17,17 @@ process BUNDLE_BUNDLEPARC {
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
     def args = []
-    if ( task.ext.nb_pts ) args += ["--nb_pts $task.ext.nb_pts"]
+    // scil_fodf_bundleparc: --nb_pts, --mm and --continuous are mutually exclusive,
+    // so are --min_blob_size and --keep_biggest_blob. Pick one flag per group.
+    if ( task.ext.continuous && task.ext.mm ) {
+        error "[BUNDLE_BUNDLEPARC] ext.continuous and ext.mm cannot both be set: choose one parcellation mode."
+    }
     if ( task.ext.mm ) args += ["--mm $task.ext.mm"]
+    else if ( task.ext.continuous ) args += ["--continuous"]
+    else if ( task.ext.nb_pts ) args += ["--nb_pts $task.ext.nb_pts"]
     if ( task.ext.keep_biggest ) args += ["--keep_biggest_blob"]
-    if ( task.ext.min_blob_size ) args += ["--min_blob_size $task.ext.min_blob_size"]
+    else if ( task.ext.min_blob_size ) args += ["--min_blob_size $task.ext.min_blob_size"]
     if ( task.ext.half ) args += ["--half_precision"]
-    if ( task.ext.continuous ) args += ["--continuous"]
     if ( task.ext.bundles ) args += ["--bundles $task.ext.bundles"]
     if ( task.ext.sh_basis && task.ext.sh_basis != "descoteaux07" ) {
         error "Unsupported SH basis '${task.ext.sh_basis}'. Only 'descoteaux07' is currently supported."
