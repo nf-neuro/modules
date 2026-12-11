@@ -60,7 +60,8 @@ jobs:
 
   editorconfig:
     runs-on: ubuntu-latest
-    permissions: {}
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
 
@@ -74,6 +75,8 @@ jobs:
 
       - name: Run ECLint check
         run: editorconfig-checker -exclude 'README\.md|docs|\.vscode' $(git ls-files | grep -v test)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
   # Unit tests of the repository scripts (e.g. nf-neuro-lint-meta-config). They run on
   # every PR, so that a PR changing only a script still runs its tests.
