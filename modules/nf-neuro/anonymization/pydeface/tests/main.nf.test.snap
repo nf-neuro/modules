@@ -11,7 +11,7 @@
                     ]
                 ],
                 "1": [
-                    "versions.yml:md5,7166e1007a783ebcb49923704f616d63"
+                    "versions.yml:md5,035fe543a58298dbf13ca96f57a3123c"
                 ],
                 "defaced": [
                     [
@@ -22,14 +22,14 @@
                     ]
                 ],
                 "versions": [
-                    "versions.yml:md5,7166e1007a783ebcb49923704f616d63"
+                    "versions.yml:md5,035fe543a58298dbf13ca96f57a3123c"
                 ]
             }
         ],
-        "timestamp": "2026-07-28T15:12:02.228379",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.4"
-        }
+            "nf-test": "0.9.3",
+            "nextflow": "25.10.2"
+        },
+        "timestamp": "2026-12-11T11:27:22.020727875"
     }
 }
