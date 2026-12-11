@@ -25,7 +25,7 @@ input:
         ontologies: []
 args:
   - colors:
-      type: string
+      type: map
       description: |
         List of colors to be used for coloring for each bundle.
         Example: ext.colors = ["bundle_0":"0xd9bd09", "bundle_1":"0xcc0000"]

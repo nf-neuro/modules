@@ -88,3 +88,7 @@ args:
         "Spherical harmonics basis used in the input fodf. This is required to determine the number of coefficients per voxel."
         "Only 'descoteaux07' is currently supported. but needs to be specified for the module to run."
         " You need to link this parameter with params.fodf_sh_basis from tractoflow subworkflow and/or params.sh_basis from fodf module"
+  - single_thread:
+      type: boolean
+      description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.
+      default: false

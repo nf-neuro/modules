@@ -15,6 +15,9 @@ process BUNDLE_COLORING {
     task.ext.when == null || task.ext.when
 
     script:
+    if (!(task.ext.colors instanceof Map) || !task.ext.colors) {
+        error("[BUNDLE_COLORING] ext.colors must be a map of bundle names to colors, e.g. ext.colors = [\"bundle_0\":\"0xd9bd09\"] (got: '${task.ext.colors}').")
+    }
     def json_str = groovy.json.JsonOutput.toJson(task.ext.colors)
     String bundles_list = bundles.join(", ").replace(',', '')
 
