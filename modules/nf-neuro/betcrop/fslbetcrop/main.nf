@@ -24,10 +24,14 @@ process BETCROP_FSLBETCROP {
     def bet_f = task.ext.bet_f ? "-f " + task.ext.bet_f : ""
     def size_dil = task.ext.size_dil ? task.ext.size_dil : ""
     def crop = task.ext.crop == null ?: task.ext.crop as Boolean
-    def dilate = task.ext.dilate == null ?: task.ext.dilate as Boolean
+    def dilate = task.ext.dilate == null ? false : task.ext.dilate as Boolean
     def keep_image_with_skull = task.ext.keep_image_with_skull == null ? false : task.ext.keep_image_with_skull as Boolean
     def nthreads_mrtrix = task.ext.single_thread ? "-nthreads 0" : "-nthreads ${task.cpus}"
     def has_bval = bval && bval.toString() != '[]' && file(bval.toString()).exists()
+
+    if (dilate && !(task.ext.size_dil instanceof Integer && task.ext.size_dil > 0)) {
+        error("[BETCROP_FSLBETCROP] dilate=true requires size_dil to be an integer > 0 (got: '${task.ext.size_dil}'). Set ext.size_dil or set ext.dilate=false.")
+    }
 
     if (has_bval && keep_image_with_skull) {
         log.warn("[BETCROP_FSLBETCROP] keep_image_with_skull=true with DWI input (bval present): preserving original image while generating mask/bbox from b0 BET.")
