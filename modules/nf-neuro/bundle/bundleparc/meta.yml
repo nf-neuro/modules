@@ -54,15 +54,15 @@ args:
   - nb_pts:
       type: int
       default: 10
-      description: "Number of divisions per bundle."
+      description: "Number of divisions per bundle. Ignored if mm or continuous is set."
   - mm:
-      type: int
+      type: float
       default: 0
-      description: "If set, bundles will be split in sections roughly X mm wide."
+      description: "If set, bundles will be split in sections roughly X mm wide. Takes precedence over nb_pts; cannot be combined with continuous."
   - continuous:
       type: bool
       default: false
-      description: "If set, the output label maps will be continuous ∈ [0, 1]."
+      description: "If set, the output label maps will be continuous ∈ [0, 1]. Takes precedence over nb_pts; cannot be combined with mm."
   - keep_biggest:
       type: bool
       default: false
@@ -70,7 +70,7 @@ args:
   - min_blob_size:
       type: int
       default: 50
-      description: "Minimum blob size (in voxels) to keep. Smaller blobs will be removed."
+      description: "Minimum blob size (in voxels) to keep. Smaller blobs will be removed. Ignored if keep_biggest is set."
   - bundles:
       type: string
       default: ""
