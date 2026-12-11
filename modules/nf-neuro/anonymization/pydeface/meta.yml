@@ -1,4 +1,4 @@
-name: "pydeface"
+name: "anonymization_pydeface"
 description: Remove facial structures from MRI NIfTI images using PyDeface.
 keywords:
   - neuroimaging

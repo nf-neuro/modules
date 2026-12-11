@@ -57,7 +57,7 @@ keywords:
   - crop
 
 components:
-  - pydeface
+  - anonymization/pydeface
   - denoising/nlmeans
   - preproc/n4
   - image/resample
