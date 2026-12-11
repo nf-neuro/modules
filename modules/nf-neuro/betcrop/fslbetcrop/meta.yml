@@ -72,7 +72,7 @@ args:
   - dilate:
       type: boolean
       description: "Dilate the mask."
-      default: true
+      default: false
   - single_thread:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.
