@@ -41,11 +41,11 @@
                 ]
             }
         ],
-        "timestamp": "2026-02-26T22:22:56.19711384",
         "meta": {
             "nf-test": "0.9.3",
             "nextflow": "25.10.2"
-        }
+        },
+        "timestamp": "2026-02-26T22:22:56.19711384"
     },
     "preproc_t1_skip_all": {
         "content": [
@@ -60,11 +60,11 @@
                 ]
             }
         ],
-        "timestamp": "2026-08-14T09:14:22.187527",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
-        }
+        },
+        "timestamp": "2026-08-14T09:14:22.187527"
     },
     "preproc_t1_synthstrip": {
         "content": [
@@ -143,11 +143,11 @@
                 ]
             }
         ],
-        "timestamp": "2026-02-26T22:22:45.815632181",
         "meta": {
             "nf-test": "0.9.3",
             "nextflow": "25.10.2"
-        }
+        },
+        "timestamp": "2026-02-26T22:22:45.815632181"
     },
     "preproc_t1_antsbet": {
         "content": [
@@ -225,20 +225,20 @@
                     ]
                 ],
                 "versions": [
+                    "versions.yml:md5,69899d8f64b58edd2d892e3e7b95fbde",
                     "versions.yml:md5,77c17524d010da8a5992a2c87aaf0dc2",
                     "versions.yml:md5,7aad91b5043d2dc8e8fc69ffbbe6f657",
                     "versions.yml:md5,b91bc81ac8c3dfaa6e8f0ad6b5c826ba",
                     "versions.yml:md5,c52859087033eb8e7d0d221195b979ff",
-                    "versions.yml:md5,ccc6b4e84e76e9c433468b910bf2c33a",
                     "versions.yml:md5,d937d92c2aadc0fa1b02656b7f5c6fba",
                     "versions.yml:md5,f03f54650ff4911b008ce4328a5c51fa"
                 ]
             }
         ],
-        "timestamp": "2026-08-14T09:10:39.482202",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
-        }
+            "nf-test": "0.9.3",
+            "nextflow": "25.10.2"
+        },
+        "timestamp": "2026-12-11T11:52:43.776996425"
     }
 }
