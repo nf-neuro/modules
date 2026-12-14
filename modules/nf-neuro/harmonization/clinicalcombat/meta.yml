@@ -3,7 +3,7 @@ description: ComBAT harmonization of clinical MRI data. It's a ComBAT
   implementations for adapting sites to a reference site along with ready-to-run
   scripts to prepare datasets, fit a model, apply the harmonization and analyze
   the outputs. Two harmonization methods are available pairwise (linear) and
-  clinic (non-linear).
+  clinical (non-linear).
 keywords:
   - Harmonization
   - Pairwise
@@ -18,14 +18,15 @@ tools:
 args:
   - method:
       type: string
-      description: Harmonization strategy to use clinic (non-linear) or pairwise
+      description: Harmonization strategy to use clinical (non-linear) or pairwise
         (linear)
-      default: clinic
+      default: clinical
   - bundles:
       type: list
       description: |
         List of bundles subset used to plot. By default all bundles
         in the csv input file were used to compute model harmonization.
+        A list or a space-separated string.
       default: all
   - limit_age_range:
       type: boolean
@@ -43,41 +44,39 @@ args:
         Remove handedness variable when estimating the model.
         If all subjects have the same value, it will be automatically applied.
       default: false
-  - no_empiral_bayes:
+  - no_empirical_bayes:
       type: boolean
       description: |
         Ignore the empirical Bayesian estimate
       default: false
   - regul_ref:
-      type: integer
+      type: float
       description: |
         Ridge penalty applied to reference regression.
-        Parameter use for clinic method only.
+        Parameter use for clinical method only.
       default: 0
   - regul_mov:
-      type: string
+      type: float
       description: |
-        Moving site penalty or auto-tuning.
-        Parameter use for clinic method only.
-      default: -1
+        Moving site penalty, or -1 for auto-tuning.
+        If not set, the tool uses 0 for pairwise and -1 for clinical.
   - degree:
       type: integer
       description: |
         Polynomial degree used for age.
-        It depends on method used (1 for pairwise, 2 for clinic)
-      default: None
+        If not set, the tool uses 1 for pairwise and 2 for clinical.
       choices: "1,2"
   - nu:
-      type: integer
+      type: float
       description: |
         Variance hyperparameter for the moving site.
-        Parameter use for clinic method only.
+        Parameter use for clinical method only.
       default: 5
   - tau:
-      type: integer
+      type: float
       description: |
         Covariate hyperparameter for the moving site.
-        Parameter use for clinic method only.
+        Parameter use for clinical method only.
       default: 2
   - degree_qc:
       type: integer
