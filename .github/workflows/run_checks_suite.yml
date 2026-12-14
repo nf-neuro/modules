@@ -220,6 +220,8 @@ jobs:
           - runner: nf-neuro-docker-large
             path: modules/nf-neuro/segmentation/synthseg
           - runner: nf-neuro-docker-large
+            path: modules/nf-neuro/segmentation/samseg
+          - runner: nf-neuro-docker-large
             path: modules/nf-neuro/segmentation/lstai
           - runner: nf-neuro-docker-large
             path: modules/nf-neuro/betcrop/synthstrip
