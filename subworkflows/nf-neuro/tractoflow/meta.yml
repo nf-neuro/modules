@@ -67,26 +67,9 @@ args:
       type: float
       description: Tolerance for b-value shell extraction and processing.
       default: 20
-  - dwi_signal_sh_fit:
+  - dwi_keep_skull:
       type: boolean
-      description: Enable spherical harmonics fitting of the DWI signal.
-      default: true
-  - dwi_signal_sh_fit_order:
-      type: integer
-      description: Spherical harmonics order for DWI signal fitting.
-      default: 6
-  - dwi_signal_sh_fit_basis:
-      type: string
-      description: Spherical harmonics basis for DWI signal fitting.
-      choices:
-        - descoteaux07
-        - descoteaux07_legacy
-        - tournier07
-        - tournier07_legacy
-      default: "descoteaux07"
-  - dwi_signal_sh_fit_shell:
-      type: boolean
-      description: Fit spherical harmonics on specific shell instead of all shells.
+      description: If true, keep the DWI with skull (brain extraction still computes the mask).
       default: false
   - dwi_denoise_patch_size:
       type: integer
@@ -107,30 +90,6 @@ args:
       type: boolean
       description: Enable slice-wise outlier detection and replacement in EDDY.
       default: true
-  - preproc_t1_run_denoising:
-      type: boolean
-      description: Enable NL-Means denoising of the T1 image.
-      default: true
-  - preproc_t1_run_N4:
-      type: boolean
-      description: Enable N4 bias field correction for T1 image.
-      default: true
-  - preproc_t1_run_synthstrip:
-      type: boolean
-      description: Enable SynthStrip brain extraction for T1 image.
-      default: false
-  - preproc_t1_run_ants_bet:
-      type: boolean
-      description: Enable ANTs-based brain extraction for T1 image.
-      default: true
-  - preproc_t1_run_crop:
-      type: boolean
-      description: Enable cropping of the T1 image to remove padding.
-      default: true
-  - preproc_t1_run_resampling:
-      type: boolean
-      description: Enable resampling of the T1 image to isotropic resolution.
-      default: true
   - t1_resample_resolution_mm_iso:
       type: integer
       description: Isotropic resolution in mm for T1 resampling.
@@ -147,7 +106,7 @@ args:
   - dwi_n4_knot_interval:
       type: integer
       description: Number of voxels between splines' knots for DWI N4 bias correction.
-      default: 1
+      default: 8
   - dwi_n4_subsampling:
       type: integer
       description: Subsampling factor for DWI N4 bias correction.

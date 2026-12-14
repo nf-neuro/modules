@@ -1,5 +1,5 @@
 // ** Importing modules from nf-neuro ** //
-include { PYDEFACE } from '../../../modules/nf-neuro/anonymization/pydeface/main'
+include { ANONYMIZATION_PYDEFACE } from '../../../modules/nf-neuro/anonymization/pydeface/main'
 include { DENOISING_NLMEANS } from '../../../modules/nf-neuro/denoising/nlmeans/main'
 include { PREPROC_N4 } from '../../../modules/nf-neuro/preproc/n4/main'
 include { IMAGE_RESAMPLE } from '../../../modules/nf-neuro/image/resample/main'
@@ -41,10 +41,10 @@ workflow PREPROC_T1 {
         ch_mask = channel.empty()
 
         if ( options.preproc_t1_run_defacing ) {
-            PYDEFACE ( ch_image )
-            ch_versions = ch_versions.mix(PYDEFACE.out.versions.first())
-            image_defaced = PYDEFACE.out.defaced
-            ch_image = PYDEFACE.out.defaced
+            ANONYMIZATION_PYDEFACE ( ch_image )
+            ch_versions = ch_versions.mix(ANONYMIZATION_PYDEFACE.out.versions.first())
+            image_defaced = ANONYMIZATION_PYDEFACE.out.defaced
+            ch_image = ANONYMIZATION_PYDEFACE.out.defaced
         }
 
         if ( options.preproc_t1_run_denoising ) {

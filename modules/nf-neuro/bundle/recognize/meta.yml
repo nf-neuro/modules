@@ -51,7 +51,7 @@ args:
   - scilpy_rng_seed:
       type: int
       description: Seed for random number generator
-      default: 0
+      default: 1234
   - outlier_alpha:
       type: float
       description: Percent of the length of the tree that clusters of individual streamlines

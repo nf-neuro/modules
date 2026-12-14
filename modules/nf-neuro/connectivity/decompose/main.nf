@@ -20,13 +20,14 @@ process CONNECTIVITY_DECOMPOSE {
     def no_pruning = task.ext.no_pruning ? "--no_pruning" : ""
     def no_remove_loops = task.ext.no_remove_loops ? "--no_remove_loops" : ""
     def no_remove_outliers = task.ext.no_remove_outliers ? "--no_remove_outliers" : ""
-    def no_remove_curv = task.ext.no_remove_curv ? "--no_remove_curv" : ""
+    def no_remove_curv = task.ext.no_remove_curv ? "--no_remove_curv_dev" : ""
 
-    def min_len = task.ext.min_len ? "--min_len " + task.ext.min_len : ""
-    def max_len = task.ext.max_len ? "--max_len " + task.ext.max_len : ""
-    def outlier_threshold = task.ext.outlier_threshold ? "--outlier_threshold " + task.ext.outlier_threshold : ""
-    def max_angle = task.ext.max_angle ? "--loop_max_angle " + task.ext.max_angle : ""
-    def max_curv = task.ext.max_curv ? "--curv_qb_distance " + task.ext.max_curv : ""
+    // Test against null (not truthiness) so that 0 is passed to scilpy instead of being ignored.
+    def min_len = task.ext.min_len != null ? "--min_length " + task.ext.min_len : ""
+    def max_len = task.ext.max_len != null ? "--max_length " + task.ext.max_len : ""
+    def outlier_threshold = task.ext.outlier_threshold != null ? "--outlier_threshold " + task.ext.outlier_threshold : ""
+    def max_angle = task.ext.max_angle != null ? "--loop_max_angle " + task.ext.max_angle : ""
+    def max_curv = task.ext.max_curv != null ? "--curv_qb_distance " + task.ext.max_curv : ""
     def nthreads = task.ext.single_thread ? 1 : task.cpus
 
     """

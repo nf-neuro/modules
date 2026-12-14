@@ -1,4 +1,4 @@
-process PYDEFACE {
+process ANONYMIZATION_PYDEFACE {
     tag "${meta.id}"
     label "process_medium"
 
