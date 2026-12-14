@@ -31,6 +31,21 @@ input:
         ontologies:
           - edam: http://edamontology.org/format_3989 # GZIP format
 args:
+  - length_weighting:
+      type: boolean
+      description: If true, weigh the AFD values according to the segment lengths.
+      default: false
+  - sh_basis:
+      type: string
+      description: |
+        Spherical harmonics basis of the input fODF. It must match the basis used to compute the fODF
+        (e.g. params.fodf_sh_basis from the tractoflow subworkflow, which defaults to "descoteaux07").
+      choices:
+        - descoteaux07
+        - descoteaux07_legacy
+        - tournier07
+        - tournier07_legacy
+      default: "descoteaux07_legacy"
   - single_thread:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.

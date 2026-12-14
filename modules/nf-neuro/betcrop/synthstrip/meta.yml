@@ -47,12 +47,6 @@ args:
       type: boolean
       description: Exclude CSF from brain border
       default: false
-  - model:
-      type: string
-      description: |
-        Alternative model weights
-        (see [https://surfer.nmr.mgh.harvard.edu/docs/synthstrip/](https://surfer.nmr.mgh.harvard.edu/docs/synthstrip/) for a list of available models.
-      default: None
   - single_thread:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.
