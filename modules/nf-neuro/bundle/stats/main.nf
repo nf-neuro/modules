@@ -41,7 +41,7 @@ process BUNDLE_STATS {
     def mean_std = task.ext.mean_std ?: ""
     def volume = task.ext.volume ?: ""
     def lesions_stats = task.ext.lesions_stats ?: ""
-    def min_lesion_vol = task.ext.min_lesion_vol ?: ""
+    def min_lesion_vol = task.ext.min_lesion_vol != null ? "--min_lesion_vol ${task.ext.min_lesion_vol}" : ""
     def streamline_count = task.ext.streamline_count ?: ""
     def volume_per_labels = task.ext.volume_per_labels ?: ""
     def mean_std_per_point = task.ext.mean_std_per_point ?: ""
@@ -111,7 +111,7 @@ process BUNDLE_STATS {
                 scil_lesions_info $lesions \${bname}_volume_lesions_stat.json \
                     --bundle \${bundles[index]} --out_lesion_stats ${prefix}__lesion_stats.json \
                     --out_streamlines_stats \${bname}__streamline_count_lesions_stat.json \
-                    --min_lesion_vol $min_lesion_vol -f
+                    $min_lesion_vol -f
             fi
         fi
 
@@ -130,7 +130,7 @@ process BUNDLE_STATS {
                 scil_lesions_info $lesions ${prefix}__\${bname}_volume_per_label_lesions_stat.json \
                     --bundle_labels_map \${label_map[index]} \
                     --out_lesion_atlas "${prefix}__\${bname}_lesion_map.nii.gz" \
-                    --min_lesion_vol $min_lesion_vol
+                    $min_lesion_vol
             fi
         fi
 
