@@ -56,23 +56,31 @@ args:
       type: bool
       description: |
         Estimate sigma using Use dipy's basic estimation of sigma.
+        One of sigma, basic_sigma or piesno is required by scilpy. If several are set,
+        the module uses sigma, then piesno, then basic_sigma.
+      default: true
   - piesno:
       type: bool
       description: |
         Estimate sigma using Piesno's method.
         If data is 4D, the noise is estimated for each slice (3rd dimension).
+      default: false
   - gaussian:
       type: bool
       description: |
         If your data contains gaussian noise, set this option.
         Otherwise, Rician is assumed.
+      default: false
   - sigma_from_all_voxels:
       type: bool
       description: |
         If set, all voxels are used for the --basic_sigma estimation, even zeros.
+        Only with basic_sigma, and not with the mask_sigma input.
+      default: false
   - save_piesno_mask:
       type: bool
       description: If set with piesno option, it will save the piesno mask.
+      default: false
   - number_of_coils:
       type: int
       description: Number of coils used for the acquisition
