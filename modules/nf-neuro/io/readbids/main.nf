@@ -19,7 +19,7 @@ process IO_READBIDS {
     script:
     fs_folder = fs_folder ? "--fs $fs_folder" : ''
     bids_ignore = bids_ignore ? "--bids_ignore $bids_ignore" : ''
-    def readout = task.ext.readout ? "--readout " + task.ext.readout : "--readout 0.062"
+    def readout = "--readout " + (task.ext.readout != null ? task.ext.readout : 0.062)
     def clean_flag = task.ext.clean_bids ? "--clean " : ''
     def relative = task.ext.relative_paths as Boolean
     def match_t1_run = task.ext.match_t1_run ? "--match_t1_run " : ''

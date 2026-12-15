@@ -64,14 +64,14 @@ nextflow_process {
                 ch_b0 = ch_split_test_data.b0.map{
                     test_data_directory -> [
                         [ id:'test' ],
-                        file("\${test_data_directory}/b0.nii.gz"),
-                        []
+                        file("\${test_data_directory}/b0.nii.gz")
                     ]
                 }
                 ch_dcm = ch_split_test_data.dicom.map{
                     test_data_directory -> [
                         [ id:'test' ],
-                        file("\${test_data_directory}/IM_0001.dcm")
+                        // dicom.zip extracts to a "dcm" folder, not "dicom"
+                        file("\${test_data_directory.parent}/dcm/IM_0001.dcm")
                     ]
                 }
                 input[0] = ch_b0

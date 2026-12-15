@@ -2,7 +2,7 @@ process IO_NII2DCM {
     tag "$meta.id"
     label 'process_single'
 
-    container "onsetlab/nii2dcm:0.1.0"
+    container "onsetlab/nii2dcm:0.2.2"
 
     input:
     tuple val(meta), path(niftis), path(dicom)
@@ -16,19 +16,23 @@ process IO_NII2DCM {
 
     script:
     def nthreads_mrtrix = task.ext.single_thread ? "-nthreads 0" : "-nthreads ${task.cpus}"
-    String nifti_list = niftis.join(", ").replace(',', '')
+    def mrtrix_rng_seed = task.ext.mrtrix_rng_seed != null ? task.ext.mrtrix_rng_seed : 1234
+    String nifti_list = niftis.join(" ")
 
-    if ( task.ext.study_description ) args += " --study_description " + task.ext.study_description
-    if ( task.ext.reference_dicom ) args += " -r ${dicom}"
+    def study_description = task.ext.study_description ? "--study_description \"${task.ext.study_description}\"" : ""
+    def protocol_name = task.ext.protocol_name ? "--protocol_name \"${task.ext.protocol_name}\"" : ""
+    def reference_dicom = dicom ? "-r ${dicom}" : ""
 
     """
-    export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed ? task.ext.mrtrix_rng_seed : "1234"}
+    export MRTRIX_RNG_SEED=${mrtrix_rng_seed}
 
     for n in ${nifti_list};
     do
         mrconvert \${n} \${n} -stride -2,-1,3 -force ${nthreads_mrtrix}
     done
-    convert_nii2dcm.py *.nii.gz DICOM/ -d MR --series_description ${nifti_list}
+    convert_nii2dcm.py ${nifti_list} DICOM/ -d MR \
+        --series_description ${nifti_list} \
+        $study_description $protocol_name $reference_dicom
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
