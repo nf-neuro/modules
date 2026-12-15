@@ -370,12 +370,30 @@ def is_subworkflow(component):
     return "subworkflows" in component.parts
 
 
+def strip_triple_quoted(text):
+    """Blank out the content of triple-quoted strings (the shell scripts of a process), keeping the
+    line count, so that shell comments and commands are not read as Groovy."""
+    return re.sub(r'"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'', lambda m: "\n" * m.group(0).count("\n"), text)
+
+
 def stops_on(main_text, name):
-    """True if a line of main.nf calls `error` or `assert` and names the option."""
-    for line in strip_block_comments(main_text).splitlines():
+    """True if main.nf calls `error` or `assert` on a line naming the option, or inside an
+    `if (...) {` block whose condition names it. Only the Groovy code is read, not the shell scripts."""
+    word = re.compile(rf"\b{re.escape(name)}\b")
+    stop = re.compile(r"\b(error|assert)\b")
+    opened = []  # (depth before the block, condition) of the enclosing `if (...) {` blocks
+    depth = 0
+    text = strip_block_comments(strip_triple_quoted(main_text))
+    for line in text.splitlines():
         code, _ = split_comment(line)
-        if re.search(r"\b(error|assert)\b", code) and re.search(rf"\b{re.escape(name)}\b", code):
+        if stop.search(code) and (word.search(code) or any(word.search(c) for _, c in opened)):
             return True
+        new_depth = depth + nesting(code)[0]
+        if re.search(r"\bif\s*\(", code) and code.rstrip().endswith("{"):
+            opened.append((depth, code))
+        while opened and new_depth <= opened[-1][0]:
+            opened.pop()
+        depth = new_depth
     return False
 
 
@@ -386,7 +404,8 @@ def lint_mandatory(name, mandatory, meta_default, config_default, state, main_te
     if mandatory is False:
         return [("warning", f"{name}: `mandatory: false` is implied when the key is omitted, remove it")]
     if mandatory is not True:
-        return [("error", f"{name}: `mandatory` must be `true` (or omitted), got {show(mandatory)}")]
+        got = "null" if mandatory is None else show(mandatory)
+        return [("error", f"{name}: `mandatory` must be `true` (or omitted), got {got}")]
     issues = []
     if not unset(meta_default):
         issues.append(("error", f"{name}: mandatory, but meta.yml gives a default: {show(meta_default)}"))

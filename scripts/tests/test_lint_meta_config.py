@@ -96,6 +96,49 @@ class LintComponentTest(unittest.TestCase):
 
         self.assertEqual([], lint_meta_config.lint_component(self.component, set()))
 
+    def test_mandatory_option_checked_in_a_multi_line_if_block_is_accepted(self):
+        (self.component / "main.nf").write_text(
+            "process TEST {\n"
+            "    if ( !task.ext.datatype ) {\n"
+            '        error "missing required option"\n'
+            "    }\n"
+            "}\n"
+        )
+        self.write_component(
+            "ext.datatype = null\n",
+            "args:\n  - datatype:\n      type: string\n      mandatory: true\n",
+        )
+
+        self.assertEqual([], lint_meta_config.lint_component(self.component, set()))
+
+    def test_error_in_a_closed_if_block_does_not_count_for_a_later_option(self):
+        main = (
+            "process TEST {\n"
+            "    if ( !task.ext.other ) {\n"
+            "        x = 1\n"
+            "    }\n"
+            '    error "missing required option"\n'
+            "}\n"
+        )
+        self.assertFalse(lint_meta_config.stops_on(main, "other"))
+
+    def test_shell_script_comment_does_not_count_as_a_check(self):
+        (self.component / "main.nf").write_text(
+            "process TEST {\n"
+            "    script:\n"
+            '    """\n'
+            "    # error if datatype is wrong\n"
+            '    """\n'
+            "}\n"
+        )
+        self.write_component(
+            "ext.datatype = null\n",
+            "args:\n  - datatype:\n      type: string\n      mandatory: true\n",
+        )
+
+        issues = lint_meta_config.lint_component(self.component, set())
+        self.assertEqual(["warning"], [level for level, _ in issues])
+
     def test_mandatory_option_with_a_default_is_an_error(self):
         (self.component / "main.nf").write_text('process TEST {\n    error "Set ext.datatype"\n}\n')
         self.write_component(
@@ -137,6 +180,16 @@ class LintComponentTest(unittest.TestCase):
         issues = lint_meta_config.lint_component(self.component, set())
         self.assertEqual(["error"], [level for level, _ in issues])
         self.assertIn("`mandatory` must be `true`", issues[0][1])
+
+    def test_empty_mandatory_is_reported_as_null(self):
+        self.write_component(
+            "ext.count = null\n",
+            "args:\n  - count:\n      type: integer\n      mandatory:\n",
+        )
+
+        issues = lint_meta_config.lint_component(self.component, set())
+        self.assertEqual(["error"], [level for level, _ in issues])
+        self.assertIn("got null", issues[0][1])
 
     def test_non_mapping_meta_is_reported(self):
         self.write_component("ext.value = 1\n", "- not-a-mapping\n")
