@@ -20,6 +20,7 @@ args:
       type: string
       description: Harmonization strategy to use clinical (non-linear) or pairwise
         (linear)
+      choices: ["clinical", "pairwise"]
       default: clinical
   - bundles:
       type: list
@@ -65,7 +66,7 @@ args:
       description: |
         Polynomial degree used for age.
         If not set, the tool uses 1 for pairwise and 2 for clinical.
-      choices: "1,2"
+      choices: [1, 2]
   - nu:
       type: float
       description: |
