@@ -3,10 +3,10 @@ name: denoising_nlmeans
 description: |
   Denoise a dataset with the Non Local Means algorithm.
 
-  In order to denoise, we have three methods to estimate the noise available with their requirements:
-  - Sigma (needs: sigma)
-  - Basic sigma (needs: number_of_coils, optional: mask_sigma or sigma_from_all_voxels)
-  - Piesno (needs: number_of_coils)
+  The noise is estimated with one of three methods, chosen with noise_method:
+  - basic_sigma (needs: number_of_coils, optional: mask_sigma or sigma_from_all_voxels)
+  - piesno (needs: number_of_coils, optional: save_piesno_mask)
+  - sigma (needs: sigma)
 keywords:
   - nifti
   - denoising
@@ -48,23 +48,20 @@ input:
         ontologies:
           - edam: http://edamontology.org/format_4001 # NIFTI format
 args:
+  - noise_method:
+      type: string
+      description: |
+        Method used to estimate the noise standard deviation.
+        basic_sigma uses dipy's basic estimation. piesno uses Piesno's method; if the
+        data is 4D, the noise is estimated for each slice (3rd dimension). sigma uses
+        the value given in the sigma option.
+      choices: ["basic_sigma", "piesno", "sigma"]
+      default: "basic_sigma"
   - sigma:
       type: float
       description: |
-        Provide your own standard deviation of the noise.
-  - basic_sigma:
-      type: bool
-      description: |
-        Estimate sigma using Use dipy's basic estimation of sigma.
-        One of sigma, basic_sigma or piesno is required by scilpy. If several are set,
-        the module uses sigma, then piesno, then basic_sigma.
-      default: true
-  - piesno:
-      type: bool
-      description: |
-        Estimate sigma using Piesno's method.
-        If data is 4D, the noise is estimated for each slice (3rd dimension).
-      default: false
+        Your own standard deviation of the noise. Required with noise_method sigma,
+        and only allowed with it.
   - gaussian:
       type: bool
       description: |

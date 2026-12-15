@@ -19,25 +19,31 @@ process DENOISING_NLMEANS {
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
     def gaussian = task.ext.gaussian ? "--gaussian" : ""
-    // scil_denoising_nlmeans: --sigma, --piesno and --basic_sigma are mutually
-    // exclusive and one is required. Pass only one, by precedence.
-    def noise_method = ""
-    if ( task.ext.sigma != null ) noise_method = "--sigma $task.ext.sigma"
-    else if ( task.ext.piesno ) noise_method = "--piesno"
-    else if ( task.ext.basic_sigma ) noise_method = "--basic_sigma"
-    else error "[DENOISING_NLMEANS] Set one noise estimation method: ext.sigma, ext.piesno or ext.basic_sigma."
-    // Options that scilpy only accepts with one noise estimation method.
-    if ( task.ext.sigma_from_all_voxels && noise_method != "--basic_sigma" ) {
-        error "[DENOISING_NLMEANS] ext.sigma_from_all_voxels only applies to ext.basic_sigma, but ${noise_method} is used."
+    // scil_denoising_nlmeans needs exactly one of --sigma, --piesno or --basic_sigma.
+    def method = task.ext.noise_method ?: "basic_sigma"
+    def methods = ["basic_sigma", "piesno", "sigma"]
+    if ( !(method in methods) ) {
+        error "[DENOISING_NLMEANS] ext.noise_method must be one of ${methods}, got: ${method}."
     }
-    if ( mask_sigma && noise_method != "--basic_sigma" ) {
-        error "[DENOISING_NLMEANS] The mask_sigma input only applies to ext.basic_sigma, but ${noise_method} is used."
+    if ( method == "sigma" && task.ext.sigma == null ) {
+        error "[DENOISING_NLMEANS] ext.noise_method = 'sigma' needs ext.sigma (the noise standard deviation)."
+    }
+    if ( method != "sigma" && task.ext.sigma != null ) {
+        error "[DENOISING_NLMEANS] ext.sigma is only used with ext.noise_method = 'sigma', but noise_method is '${method}'."
+    }
+    def noise_method = method == "sigma" ? "--sigma ${task.ext.sigma}" : "--${method}"
+    // Options that scilpy only accepts with one noise estimation method.
+    if ( task.ext.sigma_from_all_voxels && method != "basic_sigma" ) {
+        error "[DENOISING_NLMEANS] ext.sigma_from_all_voxels only applies to ext.noise_method = 'basic_sigma', but noise_method is '${method}'."
+    }
+    if ( mask_sigma && method != "basic_sigma" ) {
+        error "[DENOISING_NLMEANS] The mask_sigma input only applies to ext.noise_method = 'basic_sigma', but noise_method is '${method}'."
     }
     if ( mask_sigma && task.ext.sigma_from_all_voxels ) {
         error "[DENOISING_NLMEANS] The mask_sigma input and ext.sigma_from_all_voxels cannot both be used: choose one."
     }
-    if ( task.ext.save_piesno_mask && noise_method != "--piesno" ) {
-        error "[DENOISING_NLMEANS] ext.save_piesno_mask only applies to ext.piesno, but ${noise_method} is used."
+    if ( task.ext.save_piesno_mask && method != "piesno" ) {
+        error "[DENOISING_NLMEANS] ext.save_piesno_mask only applies to ext.noise_method = 'piesno', but noise_method is '${method}'."
     }
     def ncoils = task.ext.number_of_coils != null ? "--number_coils $task.ext.number_of_coils" : ""
     def sigma_from_all_voxels = task.ext.sigma_from_all_voxels ? "--sigma_from_all_voxels" : ""
