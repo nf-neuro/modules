@@ -44,7 +44,8 @@ args:
       description: |
         Target voxel size in millimeters. Supply one value for isotropic voxels
         or three values for the x, y, and z dimensions. Use instead of volume_size,
-        iso_min, or the reference image.
+        iso_min, or the reference image. If several are set, the module uses the
+        reference image, then voxel_size, then volume_size, then iso_min.
   - volume_size:
       type: list
       description: |

@@ -33,7 +33,7 @@ args:
       type: string
       description:
         Data type to convert the image to. This should be a valid data type supported by MRtrix3, such as "float32", "int16", etc.
-        If not specified, the module will fail.
+        It is required, the module stops with an error if it is not set.
   - first_suffix:
       type: string
       description: Optional suffix to add to the output filename before the datatype.

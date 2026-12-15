@@ -18,17 +18,21 @@ process IMAGE_RESAMPLE {
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
     def suffix = task.ext.first_suffix ? "${task.ext.first_suffix}_resampled" : "resampled"
-    def reference = "$ref" ? "--ref $ref" : ""
-    def voxel_size = task.ext.voxel_size ? "--voxel_size " + task.ext.voxel_size : ""
-    def volume_size = task.ext.volume_size ? "--volume_size " + task.ext.volume_size : ""
-    def iso_min = task.ext.iso_min ? "--iso_min" : ""
+    // scil_volume_resample: --ref, --voxel_size, --volume_size and --iso_min are
+    // mutually exclusive and one is required. Pass only one, by precedence.
+    def resolution = ""
+    if ( ref ) resolution = "--ref $ref"
+    else if ( task.ext.voxel_size ) resolution = "--voxel_size " + [task.ext.voxel_size].flatten().join(" ")
+    else if ( task.ext.volume_size ) resolution = "--volume_size " + [task.ext.volume_size].flatten().join(" ")
+    else if ( task.ext.iso_min ) resolution = "--iso_min"
+    else error "[IMAGE_RESAMPLE] Set a target resolution: a reference image input, ext.voxel_size, ext.volume_size or ext.iso_min."
     def interp = task.ext.interp ? "--interp " + task.ext.interp : ""
     def f = task.ext.f ? "-f" : ""
     def enforce_dimensions = task.ext.enforce_dimensions ? "--enforce_dimensions" : ""
 
     """
     scil_volume_resample $image ${prefix}_${suffix}.nii.gz \
-        $voxel_size $volume_size $reference $iso_min \
+        $resolution \
         $f $enforce_dimensions $interp
 
     cat <<-END_VERSIONS > versions.yml
