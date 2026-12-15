@@ -93,7 +93,7 @@ args:
   - length_stats:
       type: boolean
       description: If set, compute the length stats of the streamlines.
-      default: true
+      default: false
   - endpoints:
       type: boolean
       description: If set, compute the endpoint map of the bundle.

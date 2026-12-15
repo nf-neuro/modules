@@ -1,18 +1,16 @@
 nextflow_process {
 
-    name "Test Process PYDEFACE"
+    name "Test Process ANONYMIZATION_PYDEFACE"
     script "../main.nf"
-    process "PYDEFACE"
+    process "ANONYMIZATION_PYDEFACE"
 
     tag "modules"
     tag "modules_nfneuro"
-    tag "pydeface"
     tag "anonymization"
     tag "anonymization/pydeface"
 
     tag "subworkflows"
     tag "subworkflows/load_test_data"
-
 
     test("single T1w nifti creates defaces image and logs") {
         setup {
@@ -26,8 +24,6 @@ nextflow_process {
                 }
             }
         }
-
-
         when {
             process {
                 """
@@ -39,10 +35,8 @@ nextflow_process {
 
                 input[0] = ch_t1w
                 """
-
             }
         }
-
         then {
             assertAll(
                 { assert process.success },

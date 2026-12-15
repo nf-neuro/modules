@@ -37,6 +37,27 @@ input:
           than coordinates.
         pattern: "*.txt"
         ontologies: []
+args:
+  - name_axis:
+      type: boolean
+      description: Use the labels names (from the lookup table or labels list) as axis labels.
+      default: false
+  - display_legend:
+      type: boolean
+      description: Display the colorbar next to the matrix.
+      default: false
+  - exclude_zeros:
+      type: boolean
+      description: Exclude the zero values from the histogram.
+      default: false
+  - nb_bins:
+      type: integer
+      description: Number of bins of the histogram.
+      default: 50
+  - axis_text_size:
+      type: integer
+      description: Font size of the axis labels, applied to both the X and Y axes.
+      default: 5
 output:
   figure:
     - - meta:
