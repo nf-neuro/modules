@@ -61,10 +61,6 @@ args:
       description: Interpolation mode used during resampling.
       choices: ["nn", "lin", "quad", "cubic"]
       default: "lin"
-  - f:
-      type: boolean
-      description: Overwrite existing output files.
-      default: false
   - enforce_dimensions:
       type: boolean
       description: Enforce the reference image dimensions. Requires a reference image.

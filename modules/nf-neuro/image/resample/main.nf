@@ -27,13 +27,12 @@ process IMAGE_RESAMPLE {
     else if ( task.ext.iso_min ) resolution = "--iso_min"
     else error "[IMAGE_RESAMPLE] Set a target resolution: a reference image input, ext.voxel_size, ext.volume_size or ext.iso_min."
     def interp = task.ext.interp ? "--interp " + task.ext.interp : ""
-    def f = task.ext.f ? "-f" : ""
     def enforce_dimensions = task.ext.enforce_dimensions ? "--enforce_dimensions" : ""
 
     """
     scil_volume_resample $image ${prefix}_${suffix}.nii.gz \
         $resolution \
-        $f $enforce_dimensions $interp
+        $enforce_dimensions $interp -f
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
