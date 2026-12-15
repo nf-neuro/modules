@@ -1,9 +1,9 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: image_convert
 description: |
-  Small utility module to perform data type conversion on images. The new
-  datatype has to be specified using the task.ext.datatype parameter, otherwise,
-  the module will fail.
+  Small utility module to convert images with mrconvert: change the data type
+  (task.ext.datatype) and/or the strides (task.ext.strides). Without a datatype,
+  the input data type is kept.
 keywords:
   - image
   - convert
@@ -33,11 +33,11 @@ args:
       type: string
       description:
         Data type to convert the image to. This should be a valid data type supported by MRtrix3, such as "float32", "int16", etc.
-        It is required, the module stops with an error if it is not set.
+        If not set, the input data type is kept and the output suffix is "converted".
   - first_suffix:
       type: string
       description: Optional suffix to add to the output filename before the datatype.
-        If not specified, the output filename will only include the datatype as a suffix.
+        If not specified, the output suffix is "<datatype>_converted" (or "converted" without a datatype).
   - strides:
       type: string
       description: |

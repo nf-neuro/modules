@@ -16,10 +16,11 @@ process IMAGE_CONVERT {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    if ( !task.ext.datatype ) error "[IMAGE_CONVERT] Set ext.datatype (e.g. uint8, float32): it has no default."
-    def datatype = "-datatype ${task.ext.datatype}"
+    def datatype = task.ext.datatype ? "-datatype ${task.ext.datatype}" : ""
     def strides = task.ext.strides ? "-strides \"${task.ext.strides}\"" : ''
-    def suffix = task.ext.first_suffix ? "${task.ext.first_suffix}_${task.ext.datatype}_converted" : "${task.ext.datatype}_converted"
+    // Without ext.datatype, mrconvert keeps the input data type (e.g. only ext.strides is applied).
+    def converted = task.ext.datatype ? "${task.ext.datatype}_converted" : "converted"
+    def suffix = task.ext.first_suffix ? "${task.ext.first_suffix}_${converted}" : converted
 
     """
     mrconvert $image ${prefix}_${suffix}.nii.gz $datatype $strides -nthreads 0
@@ -32,7 +33,9 @@ process IMAGE_CONVERT {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def suffix = task.ext.first_suffix ? "${task.ext.first_suffix}_${task.ext.datatype}_converted" : "${task.ext.datatype}_converted"
+    // Without ext.datatype, mrconvert keeps the input data type (e.g. only ext.strides is applied).
+    def converted = task.ext.datatype ? "${task.ext.datatype}_converted" : "converted"
+    def suffix = task.ext.first_suffix ? "${task.ext.first_suffix}_${converted}" : converted
 
     """
     touch ${prefix}_${suffix}.nii.gz

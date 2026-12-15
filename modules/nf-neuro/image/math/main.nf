@@ -58,8 +58,10 @@ process IMAGE_MATH {
         'upper_threshold_otsu',
     ]
 
-    assert task.ext.operation in operations : "Invalid operation: ${task.ext.operation}. " +
-        "Must be one of ${operations}"
+    if ( !task.ext.operation ) error "[IMAGE_MATH] Set ext.operation (one of ${operations}): it has no default."
+    if ( !(task.ext.operation in operations) ) {
+        error "[IMAGE_MATH] ext.operation must be one of ${operations}, got: ${task.ext.operation}."
+    }
 
     """
     scil_volume_math ${task.ext.operation} $images $used_value \
@@ -72,6 +74,7 @@ process IMAGE_MATH {
     """
 
     stub:
+    if ( !task.ext.operation ) error "[IMAGE_MATH] Set ext.operation: it has no default."
     def prefix = task.ext.prefix ?: "${meta.id}"
     def suffix = task.ext.suffix ?: "output"
 
