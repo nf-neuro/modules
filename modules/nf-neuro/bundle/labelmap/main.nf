@@ -21,12 +21,12 @@ process BUNDLE_LABELMAP {
     def prefix = task.ext.prefix ?: "${meta.id}"
     def nb_points = task.ext.nb_points ? "--nb_pts ${task.ext.nb_points} ": ""
     def colormap = task.ext.colormap ? "--colormap ${task.ext.colormap} ": ""
-    def threshold = task.ext.threshold ? "--threshold ${task.ext.threshold} ": ""
+    def threshold = task.ext.threshold != null ? "--threshold ${task.ext.threshold} ": ""
     def streamline_threshold = task.ext.streamline_threshold ? "--streamlines_thr ${task.ext.streamline_threshold} ": ""
     def use_hyperplane = task.ext.use_hyperplane ? "--hyperplane": ""
     def use_manhattan = task.ext.use_manhattan ? "--use_manhattan": ""
     def skip_uniformize = task.ext.skip_uniformize ? "--skip_uniformize": ""
-    def correlation_threshold = task.ext.correlation_threshold ? "--correlation_thr ${task.ext.correlation_threshold} ": ""
+    def correlation_threshold = task.ext.correlation_threshold != null ? "--correlation_thr ${task.ext.correlation_threshold} ": ""
 
     """
     bundles=(${bundles.join(" ")})

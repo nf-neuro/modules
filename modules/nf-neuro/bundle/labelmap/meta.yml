@@ -37,8 +37,8 @@ input:
 args:
   - nb_points:
       type: int
-      description: Number of divisions for the bundles.
-      default: Number of points of the centroid
+      description: Number of divisions for the bundles. If not set, the number of points of the centroid is used.
+      default: null
   - colormap:
       type: string
       description: Select the colormap for colored trk (data_per_point).
@@ -48,9 +48,9 @@ args:
       description: Maximum distance between two points to be considered overlapping.
       default: 0.001
   - streamline_threshold:
-      type: float
-      description: Threshold for the minimum number of streamlines in a voxel to be included.
-      default: 2
+      type: int
+      description: Threshold for the minimum number of streamlines in a voxel to be included. If not set, no threshold is applied.
+      default: null
   - use_hyperplane:
       type: boolean
       description: Use hyperplane method (multi-centroids) instead of the euclidean method (single-centroid).
