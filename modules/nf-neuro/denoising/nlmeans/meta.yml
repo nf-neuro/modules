@@ -6,7 +6,7 @@ description: |
   In order to denoise, we have three methods to estimate the noise available with their requirements:
   - Sigma (needs: sigma)
   - Basic sigma (needs: number_of_coils, optional: mask_sigma or sigma_from_all_voxels)
-  - Piesno (needs: ncoils)
+  - Piesno (needs: number_of_coils)
 keywords:
   - nifti
   - denoising
