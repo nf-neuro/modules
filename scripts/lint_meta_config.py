@@ -25,7 +25,11 @@ Rules
     - a truncated `// default:` note in a module config is an error;
     - an option documented in the meta.yml but only commented in the nextflow.config is a warning (an
         error if its default also differs, with the line marked as commented); --no-commented-warning
-        turns this warning off.
+        turns this warning off;
+    - `mandatory: true` marks an option the component cannot run without: it has no default in the
+        meta.yml nor in the nextflow.config (an error otherwise), and a module main.nf stops with an
+        `error` or `assert` naming it when it is unset (a warning otherwise, the check is textual);
+        omitting the key means optional, so `mandatory: false` is a warning and any other value an error.
 
 usage
     nf-neuro-lint-meta-config [PATH ...]      components or folders to scan (default: modules subworkflows)
@@ -280,7 +284,8 @@ NO_DEFAULT = object()
 
 
 def meta_entries(meta, sections):
-    """{name: (type, default)} from the first section of `sections` present in the meta.yml."""
+    """{name: (type, default, mandatory)} from the first section of `sections` present in the meta.yml.
+    `mandatory` is the raw value of the key, NO_DEFAULT when the key is absent."""
     for section in sections:
         if section in meta:
             entries = meta.get(section) or []
@@ -292,11 +297,11 @@ def meta_entries(meta, sections):
     out = {}
     for entry in entries:
         if isinstance(entry, str):
-            out[entry] = (None, NO_DEFAULT)
+            out[entry] = (None, NO_DEFAULT, NO_DEFAULT)
             continue
         for name, spec in (entry or {}).items():
             spec = spec if isinstance(spec, dict) else {}
-            out[name] = (spec.get("type"), spec.get("default", NO_DEFAULT))
+            out[name] = (spec.get("type"), spec.get("default", NO_DEFAULT), spec.get("mandatory", NO_DEFAULT))
     return out, section
 
 
@@ -365,6 +370,55 @@ def is_subworkflow(component):
     return "subworkflows" in component.parts
 
 
+def strip_triple_quoted(text):
+    """Blank out the content of triple-quoted strings (the shell scripts of a process), keeping the
+    line count, so that shell comments and commands are not read as Groovy."""
+    return re.sub(r'"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'', lambda m: "\n" * m.group(0).count("\n"), text)
+
+
+def stops_on(main_text, name):
+    """True if main.nf calls `error` or `assert` on a line naming the option, or inside an
+    `if (...) {` block whose condition names it. Only the Groovy code is read, not the shell scripts."""
+    word = re.compile(rf"\b{re.escape(name)}\b")
+    stop = re.compile(r"\b(error|assert)\b")
+    opened = []  # (depth before the block, condition) of the enclosing `if (...) {` blocks
+    depth = 0
+    text = strip_block_comments(strip_triple_quoted(main_text))
+    for line in text.splitlines():
+        code, _ = split_comment(line)
+        if stop.search(code) and (word.search(code) or any(word.search(c) for _, c in opened)):
+            return True
+        new_depth = depth + nesting(code)[0]
+        if re.search(r"\bif\s*\(", code) and code.rstrip().endswith("{"):
+            opened.append((depth, code))
+        while opened and new_depth <= opened[-1][0]:
+            opened.pop()
+        depth = new_depth
+    return False
+
+
+def lint_mandatory(name, mandatory, meta_default, config_default, state, main_text):
+    """List of (level, message) for the `mandatory` key of one option."""
+    if mandatory is NO_DEFAULT:
+        return []
+    if mandatory is False:
+        return [("warning", f"{name}: `mandatory: false` is implied when the key is omitted, remove it")]
+    if mandatory is not True:
+        got = "null" if mandatory is None else show(mandatory)
+        return [("error", f"{name}: `mandatory` must be `true` (or omitted), got {got}")]
+    issues = []
+    if not unset(meta_default):
+        issues.append(("error", f"{name}: mandatory, but meta.yml gives a default: {show(meta_default)}"))
+    if not unset(config_default):
+        issues.append((
+            "error",
+            f"{name}: mandatory, but nextflow.config gives a default: {show(config_default)}{state}",
+        ))
+    if main_text is not None and not stops_on(main_text, name):
+        issues.append(("warning", f"{name}: mandatory, but main.nf has no `error` or `assert` naming it"))
+    return issues
+
+
 def lint_component(component, ignore, warn_commented=True, require_config=False):
     """List of (level, message) for one component folder."""
     issues = []
@@ -415,10 +469,12 @@ def lint_component(component, ignore, warn_commented=True, require_config=False)
         issues.append(("error", f"{name}: {kind} in nextflow.config, missing from meta.yml `{section}:`"))
     for name in sorted(set(documented) - set(defaults)):
         issues.append(("error", f"{name}: documented in meta.yml `{section}:`, missing from nextflow.config"))
+    main_text = None if kind == "param" else main_path.read_text()
     for name in sorted(set(defaults) & set(documented)):
-        meta_type, meta_default = documented[name]
+        meta_type, meta_default, mandatory = documented[name]
         level = compare(meta_type, meta_default, defaults[name])
         state = " (commented)" if name in inactive else ""
+        issues.extend(lint_mandatory(name, mandatory, meta_default, defaults[name], state, main_text))
         if level:
             issues.append((
                 level,
