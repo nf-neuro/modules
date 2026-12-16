@@ -33,90 +33,112 @@ nextflow_workflow {
         }
     }
 
-    test("atlas_roimetrics - IIT atlas - binary") {
-        when {
-            workflow {
-                """
-                ch_split_test_data = LOAD_DATA.out.test_data_directory
-
-                input[0] = ch_split_test_data
-                    .map{ test_data_directory -> [
-                    [ id:'test', single_end:false ], // meta map
-                    file("\${test_data_directory}/b0.nii.gz")
-                    ]}
-                input[1] = ch_split_test_data
-                    .map{ test_data_directory -> [
-                        [ id:'test', single_end:false ], // meta map
-                        [file("\${test_data_directory}/fa.nii.gz"),
-                        file("\${test_data_directory}/ad.nii.gz"),
-                        file("\${test_data_directory}/rd.nii.gz"),
-                        file("\${test_data_directory}/md.nii.gz")]
-                    ]}
-                input[2] = [use_atlas_iit: true, use_binary_masks: true]
-                """
-            }
+    // NITRC answers automated downloads with an HTML anti-bot page (HTTP 200).
+    // Run the IIT atlas download tests only when the atlas can actually be fetched.
+    def nitrc_available = {
+        try {
+            def connection = new URL("https://www.nitrc.org/frs/download.php/11266/IITmean_b0.nii.gz").openConnection()
+            connection.setRequestProperty("User-Agent", "nf-neuro/atlas_iit (subworkflow)")
+            connection.setConnectTimeout(15000)
+            connection.setReadTimeout(15000)
+            def available = connection.responseCode == 200 && !connection.contentType?.startsWith("text/html")
+            connection.disconnect()
+            return available
         }
-        then {
-            assertAll(
-                { assert workflow.success },
-                { assert snapshot(
-                    workflow.out
-                        .findAll{ channel -> !channel.key.isInteger() && channel.value  }
-                        .collectEntries{ channel ->
-                            [(channel.key): ["versions"].contains(channel.key)
-                                ? channel.value
-                                : channel.value.collect{ subject ->
-                                    [ subject[0] ] + subject[1..-1].flatten().collect{ entry -> entry
-                                        ? file(entry).name
-                                        : "" }
-                            } ]
-                        }
-                ).match() }
-            )
+        catch (Exception _e) {
+            return false
         }
+    }()
+    if (!nitrc_available) {
+        println "NITRC does not serve the IIT atlas to scripts: skipping the IIT atlas download tests."
     }
 
-    test("atlas_roimetrics - IIT atlas - weighted") {
-        when {
-            workflow {
-                """
-                ch_split_test_data = LOAD_DATA.out.test_data_directory
+    if (nitrc_available) {
+        test("atlas_roimetrics - IIT atlas - binary") {
+            when {
+                workflow {
+                    """
+                    ch_split_test_data = LOAD_DATA.out.test_data_directory
 
-                input[0] = ch_split_test_data
-                    .map{ test_data_directory -> [
-                    [ id:'test', single_end:false ], // meta map
-                    file("\${test_data_directory}/b0.nii.gz")
-                    ]}
-                input[1] = ch_split_test_data
-                    .map{ test_data_directory -> [
+                    input[0] = ch_split_test_data
+                        .map{ test_data_directory -> [
                         [ id:'test', single_end:false ], // meta map
-                        [file("\${test_data_directory}/fa.nii.gz"),
-                        file("\${test_data_directory}/ad.nii.gz"),
-                        file("\${test_data_directory}/rd.nii.gz"),
-                        file("\${test_data_directory}/md.nii.gz")]
-                    ]}
-                input[2] = [use_atlas_iit: true] // use_binary_mask: false
-                """
+                        file("\${test_data_directory}/b0.nii.gz")
+                        ]}
+                    input[1] = ch_split_test_data
+                        .map{ test_data_directory -> [
+                            [ id:'test', single_end:false ], // meta map
+                            [file("\${test_data_directory}/fa.nii.gz"),
+                            file("\${test_data_directory}/ad.nii.gz"),
+                            file("\${test_data_directory}/rd.nii.gz"),
+                            file("\${test_data_directory}/md.nii.gz")]
+                        ]}
+                    input[2] = [use_atlas_iit: true, use_binary_masks: true]
+                    """
+                }
+            }
+            then {
+                assertAll(
+                    { assert workflow.success },
+                    { assert snapshot(
+                        workflow.out
+                            .findAll{ channel -> !channel.key.isInteger() && channel.value  }
+                            .collectEntries{ channel ->
+                                [(channel.key): ["versions"].contains(channel.key)
+                                    ? channel.value
+                                    : channel.value.collect{ subject ->
+                                        [ subject[0] ] + subject[1..-1].flatten().collect{ entry -> entry
+                                            ? file(entry).name
+                                            : "" }
+                                } ]
+                            }
+                    ).match() }
+                )
             }
         }
 
-        then {
-            assertAll(
-                { assert workflow.success },
-                { assert snapshot(
-                    workflow.out
-                        .findAll{ channel -> !channel.key.isInteger() && channel.value  }
-                        .collectEntries{ channel ->
-                            [(channel.key): ["versions"].contains(channel.key)
-                                ? channel.value
-                                : channel.value.collect{ subject ->
-                                    [ subject[0] ] + subject[1..-1].flatten().collect{ entry -> entry
-                                        ? file(entry).name
-                                        : "" }
-                            } ]
-                        }
-                ).match() }
-            )
+        test("atlas_roimetrics - IIT atlas - weighted") {
+            when {
+                workflow {
+                    """
+                    ch_split_test_data = LOAD_DATA.out.test_data_directory
+
+                    input[0] = ch_split_test_data
+                        .map{ test_data_directory -> [
+                        [ id:'test', single_end:false ], // meta map
+                        file("\${test_data_directory}/b0.nii.gz")
+                        ]}
+                    input[1] = ch_split_test_data
+                        .map{ test_data_directory -> [
+                            [ id:'test', single_end:false ], // meta map
+                            [file("\${test_data_directory}/fa.nii.gz"),
+                            file("\${test_data_directory}/ad.nii.gz"),
+                            file("\${test_data_directory}/rd.nii.gz"),
+                            file("\${test_data_directory}/md.nii.gz")]
+                        ]}
+                    input[2] = [use_atlas_iit: true] // use_binary_mask: false
+                    """
+                }
+            }
+
+            then {
+                assertAll(
+                    { assert workflow.success },
+                    { assert snapshot(
+                        workflow.out
+                            .findAll{ channel -> !channel.key.isInteger() && channel.value  }
+                            .collectEntries{ channel ->
+                                [(channel.key): ["versions"].contains(channel.key)
+                                    ? channel.value
+                                    : channel.value.collect{ subject ->
+                                        [ subject[0] ] + subject[1..-1].flatten().collect{ entry -> entry
+                                            ? file(entry).name
+                                            : "" }
+                                } ]
+                            }
+                    ).match() }
+                )
+            }
         }
     }
 
