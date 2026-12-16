@@ -42,7 +42,8 @@ input:
         type: file
         description: |
           Nifti binary image file used to mask the input image for --basic_sigma estimation.
-          Only the data inside the mask will be used to estimate sigma
+          Only the data inside the mask will be used to estimate sigma. Ignored (with a
+          warning) with another noise_method.
         pattern: "*.{nii,nii.gz}"
         mandatory: false
         ontologies:
@@ -61,7 +62,7 @@ args:
       type: float
       description: |
         Your own standard deviation of the noise. Required with noise_method sigma,
-        and only allowed with it.
+        and ignored (with a warning) with another noise_method.
   - gaussian:
       type: bool
       description: |
@@ -72,15 +73,16 @@ args:
       type: bool
       description: |
         If set, all voxels are used for the --basic_sigma estimation, even zeros.
-        Only with basic_sigma, and not with the mask_sigma input.
+        Ignored (with a warning) with another noise_method. Cannot be used with the
+        mask_sigma input.
       default: false
   - save_piesno_mask:
       type: bool
-      description: If set with piesno option, it will save the piesno mask.
+      description: If set with noise_method piesno, saves the piesno mask. Ignored (with a warning) with another noise_method.
       default: false
   - number_of_coils:
       type: int
-      description: Number of coils used for the acquisition
+      description: Number of coils used for the acquisition. Required with noise_method basic_sigma or piesno (at least 1 for piesno).
       default: 1
   - single_thread:
       type: boolean
