@@ -13,42 +13,64 @@ nextflow_workflow {
 
     tag "image/math"
 
-    test("atlas_iit - download no thresholding") {
-        tag "atlas_iit_test"
-        when {
-            workflow {
-                """
-                input[0] = [ : ] // threshold_bundles: false
-                """
-            }
+    // NITRC answers automated downloads with an HTML anti-bot page (HTTP 200).
+    // Run the IIT atlas download tests only when the atlas can actually be fetched.
+    def nitrc_available = {
+        try {
+            def connection = new URL("https://www.nitrc.org/frs/download.php/11266/IITmean_b0.nii.gz").openConnection()
+            connection.setRequestProperty("User-Agent", "nf-neuro/atlas_iit (subworkflow)")
+            connection.setConnectTimeout(15000)
+            connection.setReadTimeout(15000)
+            def available = connection.responseCode == 200 && !connection.contentType?.startsWith("text/html")
+            connection.disconnect()
+            return available
         }
-        then {
-            assertAll(
-                { assert workflow.success},
-                { assert snapshot(
-                    workflow.out.b0,
-                    workflow.out.bundles,
-                    workflow.out.versions).match() }
-            )
+        catch (Exception _e) {
+            return false
         }
+    }()
+    if (!nitrc_available) {
+        println "NITRC does not serve the IIT atlas to scripts: skipping the IIT atlas download tests."
     }
 
-    test("atlas_iit - download with thresholding") {
-        when {
-            workflow {
-                """
-                input[0] = [ threshold_bundles: true ]
-                """
+    if (nitrc_available) {
+        test("atlas_iit - download no thresholding") {
+            tag "atlas_iit_test"
+            when {
+                workflow {
+                    """
+                    input[0] = [ : ] // threshold_bundles: false
+                    """
+                }
+            }
+            then {
+                assertAll(
+                    { assert workflow.success},
+                    { assert snapshot(
+                        workflow.out.b0,
+                        workflow.out.bundles,
+                        workflow.out.versions).match() }
+                )
             }
         }
-        then {
-            assertAll(
-                { assert workflow.success},
-                { assert snapshot(
-                    workflow.out.b0,
-                    workflow.out.bundles,
-                    workflow.out.versions).match() }
-            )
+
+        test("atlas_iit - download with thresholding") {
+            when {
+                workflow {
+                    """
+                    input[0] = [ threshold_bundles: true ]
+                    """
+                }
+            }
+            then {
+                assertAll(
+                    { assert workflow.success},
+                    { assert snapshot(
+                        workflow.out.b0,
+                        workflow.out.bundles,
+                        workflow.out.versions).match() }
+                )
+            }
         }
     }
 }
