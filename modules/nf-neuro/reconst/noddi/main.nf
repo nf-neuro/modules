@@ -22,12 +22,28 @@ process RECONST_NODDI {
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
 
-    def para_diff_str = task.ext.para_diff ? "--para_diff " + task.ext.para_diff : para_diff ? "--para_diff " + para_diff : ""
-    def iso_diff_str = task.ext.iso_diff ? "--iso_diff " + task.ext.iso_diff : iso_diff ? "--iso_diff " + iso_diff : ""
-    def lambda1 = task.ext.noddi_lambda1 ? "--lambda1 " + task.ext.noddi_lambda1 : ""
-    def lambda2 = task.ext.noddi_lambda2 ? "--lambda2 " + task.ext.noddi_lambda2 : ""
+    // scil_NODDI_maps --tolerance only accepts integers; the shell check needs a value >= 0.
+    if ( task.ext.b_thr != null && !( "${task.ext.b_thr}".isInteger() && (task.ext.b_thr as int) >= 0 ) ) {
+        error "[RECONST_NODDI] ext.b_thr must be an integer >= 0 (b-value tolerance in s/mm2), got: ${task.ext.b_thr}."
+    }
+    // ext.para_diff and ext.iso_diff take precedence over the para_diff and iso_diff inputs.
+    if ( task.ext.para_diff != null && para_diff ) {
+        log.warn "[RECONST_NODDI] ext.para_diff (${task.ext.para_diff}) is set: the para_diff input (${para_diff}) is ignored."
+    }
+    if ( task.ext.iso_diff != null && iso_diff ) {
+        log.warn "[RECONST_NODDI] ext.iso_diff (${task.ext.iso_diff}) is set: the iso_diff input (${iso_diff}) is ignored."
+    }
+    if ( task.ext.compute_only && kernels ) {
+        log.warn "[RECONST_NODDI] ext.compute_only is ignored: the kernels input is given, so the kernels are loaded and the maps are fitted."
+    }
+    def para_diff_str = task.ext.para_diff != null ? "--para_diff " + task.ext.para_diff : para_diff ? "--para_diff " + para_diff : ""
+    def iso_diff_str = task.ext.iso_diff != null ? "--iso_diff " + task.ext.iso_diff : iso_diff ? "--iso_diff " + iso_diff : ""
+    def lambda1 = task.ext.noddi_lambda1 != null ? "--lambda1 " + task.ext.noddi_lambda1 : ""
+    def lambda2 = task.ext.noddi_lambda2 != null ? "--lambda2 " + task.ext.noddi_lambda2 : ""
     def nthreads = task.ext.single_thread ? 1 : task.cpus
-    def b_thr = task.ext.b_thr ? "--tolerance " + task.ext.b_thr : ""
+    // Same b-value tolerance for the shell check below and for scil_NODDI_maps (scilpy default: 20).
+    def b_threshold = task.ext.b_thr != null ? task.ext.b_thr : 20
+    def b_thr = "--tolerance " + b_threshold
     def set_kernels = kernels ? "--load_kernels $kernels" : "--save_kernels kernels/"
     def set_mask = mask ? "--mask $mask" : ""
     def compute_only = task.ext.compute_only && !kernels ? "--compute_only" : ""
@@ -37,8 +53,8 @@ process RECONST_NODDI {
     export OPENBLAS_NUM_THREADS=1
 
     # Check if data are multi-shell based on b-values and set number of clusters accordingly
-    # Set tolerance threshold (default 40 if not specified)
-    b_threshold=${task.ext.b_thr ?: 40}
+    # Same tolerance as scil_NODDI_maps --tolerance (ext.b_thr, default 20)
+    b_threshold=${b_threshold}
 
     # Load sorted values - handle both space and newline separated b-values
     vals=(\$(cat "$bval" | tr ' ' '\\n' | awk '{print int(\$1 + 0.5)}' | sort -n | uniq))
@@ -88,6 +104,10 @@ process RECONST_NODDI {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    // scil_NODDI_maps --tolerance only accepts integers; the shell check needs a value >= 0.
+    if ( task.ext.b_thr != null && !( "${task.ext.b_thr}".isInteger() && (task.ext.b_thr as int) >= 0 ) ) {
+        error "[RECONST_NODDI] ext.b_thr must be an integer >= 0 (b-value tolerance in s/mm2), got: ${task.ext.b_thr}."
+    }
 
     """
     # Set home directory. This is problematic if the container is run

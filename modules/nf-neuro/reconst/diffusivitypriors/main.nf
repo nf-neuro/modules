@@ -33,10 +33,21 @@ process RECONST_DIFFUSIVITYPRIORS {
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
 
-    def fa_min = task.ext.fa_min ? "--fa_min " + task.ext.fa_min : ""
-    def fa_max = task.ext.fa_max ? "--fa_max " + task.ext.fa_max : ""
-    def md_min = task.ext.md_min ? "--md_min " + task.ext.md_min : ""
-    def roi_radius = task.ext.roi_radius ? "--roi_radius " + task.ext.roi_radius : ""
+    // scil_NODDI_priors keeps single fiber voxels with FA in ]fa_min, 0.95[ and ventricle
+    // voxels with FA < fa_max, inside a cube of roi_radius voxels: an empty selection crashes it.
+    if ( task.ext.fa_min != null && task.ext.fa_min >= 0.95 ) {
+        error "[RECONST_DIFFUSIVITYPRIORS] ext.fa_min must be below 0.95 (single fiber voxels have FA in ]fa_min, 0.95[), got: ${task.ext.fa_min}."
+    }
+    if ( task.ext.fa_max != null && task.ext.fa_max <= 0 ) {
+        error "[RECONST_DIFFUSIVITYPRIORS] ext.fa_max must be above 0 (ventricle voxels have FA < fa_max), got: ${task.ext.fa_max}."
+    }
+    if ( task.ext.roi_radius != null && !( "${task.ext.roi_radius}".isInteger() && (task.ext.roi_radius as int) >= 1 ) ) {
+        error "[RECONST_DIFFUSIVITYPRIORS] ext.roi_radius must be an integer >= 1 (in voxels), got: ${task.ext.roi_radius}."
+    }
+    def fa_min = task.ext.fa_min != null ? "--fa_min_single_fiber " + task.ext.fa_min : ""
+    def fa_max = task.ext.fa_max != null ? "--fa_max_ventricles " + task.ext.fa_max : ""
+    def md_min = task.ext.md_min != null ? "--md_min_ventricles " + task.ext.md_min : ""
+    def roi_radius = task.ext.roi_radius != null ? "--roi_radius " + task.ext.roi_radius : ""
 
     """
     scil_NODDI_priors $fa $ad $rd $md $fa_min $fa_max $md_min $roi_radius \
@@ -64,6 +75,17 @@ process RECONST_DIFFUSIVITYPRIORS {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    // scil_NODDI_priors keeps single fiber voxels with FA in ]fa_min, 0.95[ and ventricle
+    // voxels with FA < fa_max, inside a cube of roi_radius voxels: an empty selection crashes it.
+    if ( task.ext.fa_min != null && task.ext.fa_min >= 0.95 ) {
+        error "[RECONST_DIFFUSIVITYPRIORS] ext.fa_min must be below 0.95 (single fiber voxels have FA in ]fa_min, 0.95[), got: ${task.ext.fa_min}."
+    }
+    if ( task.ext.fa_max != null && task.ext.fa_max <= 0 ) {
+        error "[RECONST_DIFFUSIVITYPRIORS] ext.fa_max must be above 0 (ventricle voxels have FA < fa_max), got: ${task.ext.fa_max}."
+    }
+    if ( task.ext.roi_radius != null && !( "${task.ext.roi_radius}".isInteger() && (task.ext.roi_radius as int) >= 1 ) ) {
+        error "[RECONST_DIFFUSIVITYPRIORS] ext.roi_radius must be an integer >= 1 (in voxels), got: ${task.ext.roi_radius}."
+    }
 
     """
     scil_NODDI_priors -h

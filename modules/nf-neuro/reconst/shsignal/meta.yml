@@ -43,22 +43,21 @@ input:
         description: "Dummy entry for lint to run succesfully. Refer to nf-core/tools#3483"
         pattern: "remove-me"
 args:
-  - dwi_shell_tolerance:
+  - max_shell_bvalue:
       type: integer
-      description: Volumes with b-values that differ by this tolerance are considered
-        of same weighting.
-      default: 20
+      description: Maximum b-value of the shells used for the SH fit. Only used when shell_to_fit is not set.
+      default: 1500
   - b0_thr_extract_b0:
       type: integer
-      description: Volumes with b-values up to this threshold are considered b0 (unweighted).
-      default: 10
+      description: Volumes with b-values up to this threshold are considered b0 (unweighted) (scil_dwi_to_sh --b0_threshold). Also used to select the b0 volumes when shell_to_fit is not set.
+      default: 20
   - shell_to_fit:
-      type: integer
-      description: Only use volumes with this b-value. Required if input is multi-shell.
+      type: string
+      description: Space-separated list of b-values to use for the SH fit (e.g. "0 1000"). If not set, all shells up to max_shell_bvalue are used.
       default: null
   - sh_order:
       type: integer
-      description: Truncate spherical harmonics coefficients to this order.
+      description: Spherical harmonics order of the fit. Must be an even integer >= 0.
       default: 4
   - sh_basis:
       type: string
@@ -73,7 +72,7 @@ args:
       type: float
       description: Regularization coefficient used for the spherical harmonics fit.
       default: 0.006
-  - attenuation_only:
+  - fit_attenuation_only:
       type: boolean
       description: If enabled, divide the weighted volumes by the b0 before fitting.
       default: false

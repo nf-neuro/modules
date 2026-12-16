@@ -67,6 +67,145 @@ input:
         ontologies:
           - edam: http://edamontology.org/format_4001 # NIFTI format
 args:
+  - method:
+      type: string
+      description: |
+        FRF estimation method. ssst (single-shell single-tissue) outputs one WM FRF
+        (frf). msmt (multi-shell multi-tissue) outputs a WM, a GM and a CSF FRF.
+      choices: ["ssst", "msmt"]
+      default: "ssst"
+  - b0_thr_extract_b0:
+      type: integer
+      description: |
+        B-values at or below this value are considered b0s when selecting the shells
+        to extract. With method ssst, it is also given to scil_frf_ssst as --b0_threshold.
+      default: 10
+  - dwi_shell_tolerance:
+      type: integer
+      description: |
+        Tolerance in s/mm2 for grouping b-values into shells, given to
+        scil_dwi_extract_shell and, with method msmt, to scil_frf_msmt (--tolerance).
+        If not set, scilpy's default is used (20).
+      default: null
+  - max_dti_shell_value:
+      type: integer
+      description: |
+        Highest b-value used for the DTI fit. With method ssst, the shells at or below
+        this value are extracted (unless dti_shells is set). With method msmt, it is
+        given to scil_frf_msmt as --dti_bval_limit.
+      default: 1500
+  - min_fodf_shell_value:
+      type: integer
+      description: |
+        Method msmt only. Shells at or above this b-value (and the b0s) are extracted,
+        unless fodf_shells is set.
+      default: 100
+  - dti_shells:
+      type: string
+      description: |
+        Method ssst only. Space separated list of b-values to extract, including the b0
+        shell (e.g. "0 1000"). If not set, the shells are selected with
+        max_dti_shell_value and b0_thr_extract_b0.
+      default: null
+  - fodf_shells:
+      type: string
+      description: |
+        Method msmt only. Space separated list of b-values to extract (e.g. "1000 2000"),
+        the b0 shell is added automatically. If not set, the shells are selected with
+        min_fodf_shell_value and b0_thr_extract_b0.
+      default: null
+  - fa:
+      type: float
+      description: |
+        Method ssst only. Initial FA threshold to select single fiber voxels
+        (--fa_thresh). If not set, scilpy's default is used (0.7).
+      default: null
+  - fa_min:
+      type: float
+      description: |
+        Method ssst only. Minimal FA threshold tried when looking for single fiber
+        voxels (--min_fa_thresh). If not set, scilpy's default is used (0.5).
+      default: null
+  - nvox_min:
+      type: integer
+      description: |
+        Minimal number of voxels needed to estimate the FRF (--min_nvox). If not set,
+        scilpy's default is used (300 for ssst, 100 for msmt).
+      default: null
+  - roi_radius:
+      type: string
+      description: |
+        Radii of the cuboid ROI, centered in the volume, used to estimate the FRF
+        (--roi_radii). Either one integer (e.g. 20) or three space separated
+        integers (e.g. "20 30 10"). If not set, scilpy's default is used (20).
+      default: null
+  - fa_thr_wm:
+      type: float
+      description: |
+        Method msmt only. FA threshold above which voxels are selected as single fiber
+        WM voxels. If not set, scilpy's default is used (0.7).
+      default: null
+  - fa_thr_gm:
+      type: float
+      description: |
+        Method msmt only. FA threshold below which voxels are selected as GM. If not
+        set, scilpy's default is used (0.2).
+      default: null
+  - fa_thr_csf:
+      type: float
+      description: |
+        Method msmt only. FA threshold below which voxels are selected as CSF. If not
+        set, scilpy's default is used (0.1).
+      default: null
+  - md_thr_gm:
+      type: float
+      description: |
+        Method msmt only. MD threshold below which voxels are selected as GM. If not
+        set, scilpy's default is used (0.0007).
+      default: null
+  - md_thr_csf:
+      type: float
+      description: |
+        Method msmt only. MD threshold below which voxels are selected as CSF. If not
+        set, scilpy's default is used (0.003).
+      default: null
+  - precision:
+      type: integer
+      description: |
+        Number of decimals written in the FRF files (at least 1). If not set,
+        scilpy's default is used (12).
+      default: null
+  - set_frf:
+      type: boolean
+      description: |
+        If true, replace the estimated FRF diffusivities with fixed values (keeping
+        the estimated mean b0): manual_frf with method ssst, manual_wm_frf,
+        manual_gm_frf and manual_csf_frf with method msmt.
+      default: false
+  - manual_frf:
+      type: string
+      description: |
+        Method ssst with set_frf only. FRF diffusivities x 10**-4, as a comma
+        separated list (e.g. "15,4,4").
+      default: null
+  - manual_wm_frf:
+      type: string
+      description: |
+        Method msmt with set_frf only. WM FRF diffusivities x 10**-4 for each shell,
+        as a comma separated list (e.g. "15,4,4,12,3,3,9,3,3").
+      default: null
+  - manual_gm_frf:
+      type: string
+      description: |
+        Method msmt with set_frf only. GM FRF diffusivities x 10**-4 for each shell,
+        as a comma separated list (e.g. "8,7,7,7,6,6,5,5,5").
+      default: null
+  - manual_csf_frf:
+      type: string
+      description: |
+        Method msmt with set_frf only. CSF FRF diffusivities x 10**-4 for each shell,
+        as a comma separated list (e.g. "17,17,17,10,10,10,8,8,8").
+      default: null
   - single_thread:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.

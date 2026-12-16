@@ -22,22 +22,36 @@ process RECONST_QBALL {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def b0_threshold = task.ext.b0_threshold ? " --b0_threshold " + task.ext.b0_threshold : ""
-    def sh_order =  task.ext.sh_order ? " --sh_order " + task.ext.sh_order : ""
+    // Numeric options use `!= null`: 0 is a valid value for scilpy.
+    def b0_threshold = task.ext.b0_threshold != null ? task.ext.b0_threshold : 20
+    def sh_order = task.ext.sh_order != null ? task.ext.sh_order : 4
+    if ( !(sh_order.toString().isInteger() && sh_order.toString().toInteger() >= 0 && sh_order.toString().toInteger() % 2 == 0) ) {
+        error "[RECONST_QBALL] ext.sh_order must be an even integer >= 0, got: ${sh_order}."
+    }
+    def use_qball = task.ext.use_qball ? "--use_qball" : ""
     def nthreads = task.ext.single_thread ? 1 : task.cpus
 
+    // Metrics: unset means computed, set false to skip it.
+    def metrics = [
+        gfa          : [task.ext.gfa, "--gfa"],
+        peaks        : [task.ext.peaks, "--peaks"],
+        peak_indices : [task.ext.peak_indices, "--peak_indices"],
+        qball        : [task.ext.qball, "--sh"],
+        nufo         : [task.ext.nufo, "--nufo"],
+        a_power      : [task.ext.a_power, "--a_power"]
+    ].findAll { _name, opt -> opt[0] == null || opt[0] }
+    if ( !metrics ) {
+        error "[RECONST_QBALL] All metrics are disabled: set at least one of ext.qball, ext.gfa, ext.peaks, ext.peak_indices, ext.nufo or ext.a_power to true."
+    }
+
     if ( mask ) args += " --mask $mask"
-    if ( task.ext.gfa ) args += " --gfa ${prefix}__gfa.nii.gz"
-    if ( task.ext.peaks ) args += " --peaks ${prefix}__peaks.nii.gz"
-    if ( task.ext.peak_indices ) args += " --peak_indices ${prefix}__peak_indices.nii.gz"
-    if ( task.ext.qball) args += " --sh ${prefix}__qball.nii.gz"
-    if ( task.ext.nufo) args += " --nufo ${prefix}__nufo.nii.gz"
-    if ( task.ext.a_power) args += " --a_power ${prefix}__a_power.nii.gz"
+    metrics.each { name, opt -> args += " ${opt[1]} ${prefix}__${name}.nii.gz" }
 
     """
     export OMP_NUM_THREADS=${task.ext.single_thread ? 1 : task.cpus}
 
-    scil_qball_metrics $dwi $bval $bvec --not_all $args $b0_threshold $sh_order --processes $nthreads
+    scil_qball_metrics $dwi $bval $bvec --not_all $args $use_qball \
+        --b0_threshold $b0_threshold --sh_order $sh_order --processes $nthreads
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
@@ -47,6 +61,16 @@ process RECONST_QBALL {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def sh_order = task.ext.sh_order != null ? task.ext.sh_order : 4
+    if ( !(sh_order.toString().isInteger() && sh_order.toString().toInteger() >= 0 && sh_order.toString().toInteger() % 2 == 0) ) {
+        error "[RECONST_QBALL] ext.sh_order must be an even integer >= 0, got: ${sh_order}."
+    }
+    def metrics = [
+        task.ext.gfa, task.ext.peaks, task.ext.peak_indices, task.ext.qball, task.ext.nufo, task.ext.a_power
+    ].findAll { it == null || it }
+    if ( !metrics ) {
+        error "[RECONST_QBALL] All metrics are disabled: set at least one of ext.qball, ext.gfa, ext.peaks, ext.peak_indices, ext.nufo or ext.a_power to true."
+    }
 
     """
     scil_qball_metrics -h
@@ -54,7 +78,7 @@ process RECONST_QBALL {
     touch ${prefix}__gfa.nii.gz
     touch ${prefix}__peaks.nii.gz
     touch ${prefix}__peak_indices.nii.gz
-    touch ${prefix}__sh.nii.gz
+    touch ${prefix}__qball.nii.gz
     touch ${prefix}__nufo.nii.gz
     touch ${prefix}__a_power.nii.gz
 
