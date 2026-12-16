@@ -19,18 +19,20 @@ process HARMONIZATION_CLINICALCOMBAT {
 
     script:
     def method = task.ext.method ? "--method " + task.ext.method : ""
-    def bundles_list = task.ext.bundles ? "--bundles " + task.ext.bundles : "--bundles all"
-    def regul_ref = task.ext.regul_ref ? "--regul_ref " + task.ext.regul_ref : ""
-    def regul_mov = task.ext.regul_mov ? "--regul_mov " + task.ext.regul_mov : ""
+    // --bundles takes several values: accept a list or a space-separated string.
+    def bundles = task.ext.bundles ?: "all"
+    def bundles_list = "--bundles " + (bundles instanceof List ? bundles.join(" ") : bundles)
+    def regul_ref = task.ext.regul_ref != null ? "--regul_ref " + task.ext.regul_ref : ""
+    def regul_mov = task.ext.regul_mov != null ? "--regul_mov " + task.ext.regul_mov : ""
     def degree = task.ext.degree ? "--degree " + task.ext.degree : ""
-    def nu = task.ext.nu ? "--nu " + task.ext.nu : ""
-    def tau = task.ext.tau ? "--tau " + task.ext.tau : ""
-    def degree_qc = task.ext.degree_qc ? "--degree_qc " + task.ext.degree_qc : ""
+    def nu = task.ext.nu != null ? "--nu " + task.ext.nu : ""
+    def tau = task.ext.tau != null ? "--tau " + task.ext.tau : ""
+    def degree_qc = task.ext.degree_qc != null ? "--degree_qc " + task.ext.degree_qc : ""
 
     def limit_age = task.ext.limit_age_range ? "--limit_age_range " : ""
     def ignore_sex = task.ext.ignore_sex ? "--ignore_sex " : ""
     def ignore_handedness = task.ext.ignore_handedness ? "--ignore_handedness " : ""
-    def no_eb = task.ext.no_empiral_bayes ? "--no_empiral_bayes " : ""
+    def no_eb = task.ext.no_empirical_bayes ? "--no_empirical_bayes " : ""
 
     """
     combat_pipeline $ref_site $move_site $method $bundles_list \

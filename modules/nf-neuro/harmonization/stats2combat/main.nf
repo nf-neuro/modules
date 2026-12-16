@@ -56,8 +56,8 @@ process HARMONIZATION_STATS2COMBAT {
     # This is the format the harmonization tool expects as input
 
     for site, group in full_df.groupby("site"):
-        for metric in group["metric"].unique():
-            metric_group = group[group["metric"] == metric]
+        for metric in group["${metric_col_name}"].unique():
+            metric_group = group[group["${metric_col_name}"] == metric]
             output_file = f"{site}.{metric}.${suffix}.csv"
             metric_group.to_csv(output_file, index=False)
 
