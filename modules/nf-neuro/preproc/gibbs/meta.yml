@@ -32,7 +32,7 @@ args:
       default: false
   - mrtrix_rng_seed:
       type: integer
-      description: Random seed for MRtrix3. Setting a fixed seed can help with reproducibility of results.
+      description: Random seed for MRtrix3 (MRTRIX_RNG_SEED). Set it to null for no fixed seed (results are then not reproducible).
       default: 1234
 output:
   dwi:

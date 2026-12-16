@@ -22,6 +22,7 @@ process PREPROC_TOPUP {
     task.ext.when == null || task.ext.when
 
     script:
+    if ( task.ext.ants_rng_seed == 0 ) log.warn "[PREPROC_TOPUP] ext.ants_rng_seed = 0 does not fix the seed (ANTs treats 0 as no fixed seed). Use a non-zero value, or leave it unset."
     def prefix = task.ext.prefix ?: "${meta.id}"
 
     def prefix_topup = task.ext.prefix_topup ?: ""
@@ -35,7 +36,7 @@ process PREPROC_TOPUP {
     """
     export ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=${task.ext.single_thread ? 1 : task.cpus}
     export OMP_NUM_THREADS=${task.ext.single_thread ? 1 : task.cpus}
-    export ANTS_RANDOM_SEED=${task.ext.ants_rng_seed ?: 1234}
+    ${task.ext.ants_rng_seed != null ? "export ANTS_RANDOM_SEED=${task.ext.ants_rng_seed}" : ""}
 
     if [[ -f "$b0" ]];
     then
@@ -124,6 +125,7 @@ process PREPROC_TOPUP {
     """
 
     stub:
+    if ( task.ext.ants_rng_seed == 0 ) log.warn "[PREPROC_TOPUP] ext.ants_rng_seed = 0 does not fix the seed (ANTs treats 0 as no fixed seed). Use a non-zero value, or leave it unset."
     def prefix = task.ext.prefix ?: "${meta.id}"
     def prefix_topup = task.ext.prefix_topup ? task.ext.prefix_topup : ""
 

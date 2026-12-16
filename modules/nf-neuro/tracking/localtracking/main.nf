@@ -32,7 +32,7 @@ process TRACKING_LOCALTRACKING {
 
     def local_step = task.ext.local_step ? "--step " + task.ext.local_step : ""
     def local_step_pct = task.ext.local_step_pct ? task.ext.local_step_pct : ""
-    def local_random_seed = task.ext.local_random_seed ? "--seed " + task.ext.local_random_seed : ""
+    def local_rng_seed = task.ext.local_rng_seed != null ? "--seed " + task.ext.local_rng_seed : ""
     def local_seeding = task.ext.local_seeding ? "--" + task.ext.local_seeding : ""
     def local_nbr_seeds = task.ext.local_nbr_seeds ? "" + task.ext.local_nbr_seeds : ""
     def local_min_len = task.ext.local_min_len ? "--min_length " + task.ext.local_min_len : ""
@@ -98,7 +98,7 @@ process TRACKING_LOCALTRACKING {
     scil_tracking_local $fodf ${prefix}__local_seeding_mask.nii.gz \
             ${prefix}__local_tracking_mask.nii.gz tmp.trk $enable_gpu\
             $local_algo $local_seeding $local_nbr_seeds\
-            $local_random_seed \$local_step_size $local_theta\
+            $local_rng_seed \$local_step_size $local_theta\
             $local_sfthres $local_min_len\
             $local_max_len $compress $basis -f
 
@@ -114,7 +114,7 @@ process TRACKING_LOCALTRACKING {
     "tracking_mask": "${task.ext.local_tracking_mask_type}",
     "nb_seed": $task.ext.local_nbr_seeds,
     "seeding_mask": "${task.ext.local_seeding_mask_type}",
-    "random_seed": $task.ext.local_random_seed,
+    "random_seed": $task.ext.local_rng_seed,
     "is_compress": "${task.ext.local_compress_streamlines}",
     "compress_value": $task.ext.local_compress_value,
     "step": \${local_step_size/--step /},

@@ -125,8 +125,8 @@ args:
       description: "Collapse output transformations into a single file."
       default: false
   - ants_rng_seed:
-      type: int
-      description: "Random seed for reproducibility."
+      type: integer
+      description: Random seed for ANTs (ANTS_RANDOM_SEED). Set it to null for no fixed seed (results are then not reproducible). With 0, ANTs also uses no fixed seed (a warning is printed), so use a non-zero value to fix it.
       default: 1234
   - single_thread:
       type: boolean

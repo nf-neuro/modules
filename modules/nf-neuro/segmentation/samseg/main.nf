@@ -22,7 +22,7 @@ process SEGMENTATION_SAMSEG {
     def nthreads = task.ext.single_thread ? 1 : task.cpus
     def lesion_mask_pattern = task.ext.lesion_mask_pattern ?: "0 1"
     def threshold = task.ext.threshold != null ? "--threshold ${task.ext.threshold}" : ""
-    def random_seed = task.ext.random_seed != null ? "--random-seed ${task.ext.random_seed}" : ""
+    def samseg_rng_seed = task.ext.samseg_rng_seed != null ? "--random-seed ${task.ext.samseg_rng_seed}" : ""
 
     """
     export OMP_NUM_THREADS=$nthreads
@@ -46,7 +46,7 @@ process SEGMENTATION_SAMSEG {
         --save-posteriors Lesions \
         --threads $nthreads \
         $threshold \
-        $random_seed
+        $samseg_rng_seed
 
     if [[ ! -f samseg_out/seg.mgz ]]; then
         echo "Error: SAMSEG output seg.mgz is missing." >&2

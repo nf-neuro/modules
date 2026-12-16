@@ -20,7 +20,7 @@ process BETCROP_DWI2MASK {
     def nthreads_mrtrix = task.ext.single_thread ? "-nthreads 0" : "-nthreads ${task.cpus}"
 
     """
-    export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed ? task.ext.mrtrix_rng_seed : "1234"}
+    ${task.ext.mrtrix_rng_seed != null ? "export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed}" : ""}
     export OMP_NUM_THREADS=${task.ext.single_thread ? 1 : task.cpus}
 
     dwi2mask $dwi ${prefix}_dwi_mask.nii.gz -fslgrad ${bvec} ${bval} ${nthreads_mrtrix}
@@ -35,7 +35,7 @@ process BETCROP_DWI2MASK {
     def prefix = task.ext.prefix ?: "${meta.id}"
 
     """
-    export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed ? task.ext.mrtrix_rng_seed : "1234"}
+    ${task.ext.mrtrix_rng_seed != null ? "export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed}" : ""}
     export OMP_NUM_THREADS=${task.ext.single_thread ? 1 : task.cpus}
 
     dwi2mask -h

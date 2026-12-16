@@ -78,10 +78,10 @@ args:
       type: float
       default: None
       description: Define the step size as a percentage of the minimum voxel dimension.
-  - pft_random_seed:
-      type: int
-      default: 0
-      description: Seed for random number generators.
+  - pft_rng_seed:
+      type: integer
+      description: Random seed for the tracking. Set it to null for no fixed seed (results are then not reproducible).
+      default: 1234
   - pft_seeding:
       type: string
       default: "npv"

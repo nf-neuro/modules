@@ -49,8 +49,8 @@ args:
         Ex: If you have 5 input model directories and a minimal_vote_ratio of 0.5, you will need at least 3 votes.
       default: 0.5
   - scilpy_rng_seed:
-      type: int
-      description: Seed for random number generator
+      type: integer
+      description: Random seed for scil_tractogram_segment_with_bundleseg. If set to null, scilpy uses its own default seed (0).
       default: 1234
   - outlier_alpha:
       type: float

@@ -23,7 +23,7 @@ process DENOISING_MPPCA {
 
     """
     export OMP_NUM_THREADS=${task.ext.single_thread ? 1 : task.cpus}
-    export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed ? task.ext.mrtrix_rng_seed : "1234"}
+    ${task.ext.mrtrix_rng_seed != null ? "export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed}" : ""}
 
     dwidenoise $dwi ${prefix}_dwi_denoised.nii.gz $extent ${nthreads_mrtrix} ${mask_opt}
     mrcalc ${prefix}_dwi_denoised.nii.gz 0 -gt ${prefix}_dwi_denoised.nii.gz 0 \
