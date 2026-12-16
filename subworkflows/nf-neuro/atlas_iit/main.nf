@@ -16,6 +16,14 @@ def download_file(url, output_path) {
         error "Failed to download file: HTTP ${connection.responseCode}"
     }
 
+    // NITRC answers automated downloads with an HTML anti-bot page (HTTP 200)
+    // instead of the file: fail clearly rather than saving the page as the atlas.
+    if (connection.contentType?.startsWith("text/html")) {
+        error "[ATLAS_IIT] ${url} returned an HTML page instead of the atlas file " +
+            "(NITRC blocks automated downloads). Download the IIT atlas files manually and set " +
+            "options.atlas_iit_b0 (IITmean_b0.nii.gz) and options.atlas_iit_bundle_masks_dir."
+    }
+
     new File(output_path).withOutputStream { out ->
         out << connection.inputStream
     }
