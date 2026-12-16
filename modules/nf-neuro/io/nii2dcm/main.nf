@@ -16,7 +16,6 @@ process IO_NII2DCM {
 
     script:
     def nthreads_mrtrix = task.ext.single_thread ? "-nthreads 0" : "-nthreads ${task.cpus}"
-    def mrtrix_rng_seed = task.ext.mrtrix_rng_seed != null ? task.ext.mrtrix_rng_seed : 1234
     String nifti_list = niftis.join(" ")
 
     def study_description = task.ext.study_description ? "--study_description \"${task.ext.study_description}\"" : ""
@@ -24,7 +23,7 @@ process IO_NII2DCM {
     def reference_dicom = dicom ? "-r ${dicom}" : ""
 
     """
-    export MRTRIX_RNG_SEED=${mrtrix_rng_seed}
+    ${task.ext.mrtrix_rng_seed != null ? "export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed}" : ""}
 
     for n in ${nifti_list};
     do
