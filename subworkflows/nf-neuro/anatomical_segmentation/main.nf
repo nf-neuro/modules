@@ -50,18 +50,26 @@ workflow ANATOMICAL_SEGMENTATION {
 
         else {
             // ** FSL fast segmentation ** //
-            ch_image_type = ch_image.map{ it ->
-                if ( it[1].name.toLowerCase().contains("t1") ) {
-                    return [it[0], 1]
-                } else if ( it[1].name.toLowerCase().contains("t2") ) {
-                    return [it[0], 2]
-                } else if ( it[1].name.toLowerCase().contains("pd") ) {
-                    return [it[0], 3]
-                } else {
-                    log.info "Image type not found, defaulting to T1w."
-                    return [it[0], 1]
+            if ( options.image_type != null ) {
+                ch_image_type = ch_image
+                    .combine(options.image_type)
+                    .map{ meta, _image, type -> [meta, type] }
+            } else {
+                ch_image_type = ch_image.map{ it ->
+                    def fname = it[1].name.toLowerCase()
+                    if ( fname =~ /(^|[_\-.])t1w?([_\-.]|$)/ ) {
+                        return [it[0], 1]
+                    } else if ( fname =~ /(^|[_\-.])t2w?([_\-.]|$)/ ) {
+                        return [it[0], 2]
+                    } else if ( fname =~ /(^|[_\-.])pdw?([_\-.]|$)/ ) {
+                        return [it[0], 3]
+                    } else {
+                        log.info "Image type not found, defaulting to T1w."
+                        return [it[0], 1]
+                    }
                 }
             }
+
             SEGMENTATION_FASTSEG (
                 ch_image
                     .join(ch_lesion, remainder: true)
