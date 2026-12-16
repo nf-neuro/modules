@@ -29,9 +29,6 @@ nextflow_workflow {
             return false
         }
     }()
-    if (!nitrc_available) {
-        println "NITRC does not serve the IIT atlas to scripts: skipping the IIT atlas download tests."
-    }
 
     if (nitrc_available) {
         test("atlas_iit - download no thresholding") {
@@ -69,6 +66,25 @@ nextflow_workflow {
                         workflow.out.b0,
                         workflow.out.bundles,
                         workflow.out.versions).match() }
+                )
+            }
+        }
+    }
+    else {
+        println "NITRC does not serve the IIT atlas to scripts: skipping the IIT atlas download tests."
+
+        test("atlas_iit - download blocked by NITRC") {
+            when {
+                workflow {
+                    """
+                    input[0] = [ : ]
+                    """
+                }
+            }
+            then {
+                assertAll(
+                    { assert workflow.failed },
+                    { assert workflow.stdout.any { line -> line.contains("[ATLAS_IIT]") && line.contains("returned an HTML page") } }
                 )
             }
         }
