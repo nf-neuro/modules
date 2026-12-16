@@ -8,10 +8,10 @@ process IMAGE_CONVERTDWI {
     tuple val(meta), path(image), path(bval), path(bvec)
 
     output:
-    tuple val(meta), path("*.nii.gz") , emit: image
-    tuple val(meta), path("*.bval")   , emit: bval
-    tuple val(meta), path("*.bvec")   , emit: bvec
-    path "versions.yml"               , emit: versions
+    tuple val(meta), path("*_{converted,restrided}.nii.gz") , emit: image
+    tuple val(meta), path("*_{converted,restrided}.bval")   , emit: bval
+    tuple val(meta), path("*_{converted,restrided}.bvec")   , emit: bvec
+    path "versions.yml"                                     , emit: versions
 
     when:
     task.ext.when == null || task.ext.when
@@ -19,8 +19,16 @@ process IMAGE_CONVERTDWI {
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
     def datatype = task.ext.datatype ? "-datatype ${task.ext.datatype}" : ''
-    def suffix = task.ext.suffix ? "${task.ext.suffix}" : (task.ext.datatype ? "${task.ext.datatype}_converted" : "converted")
     def strides = task.ext.strides ? "-strides \"${task.ext.strides}\"" : ''
+    if ( !task.ext.datatype && !task.ext.strides ) {
+        error "[IMAGE_CONVERTDWI] Set ext.datatype, ext.strides or both: without them there is nothing to convert."
+    }
+    // The suffix tells what was done: "<datatype>_converted", "restrided", or both.
+    def changes = []
+    if ( task.ext.datatype ) changes += "${task.ext.datatype}_converted"
+    if ( task.ext.strides ) changes += "restrided"
+    def converted = changes.join("_")
+    def suffix = task.ext.first_suffix ? "${task.ext.first_suffix}_${converted}" : converted
 
     """
     mrconvert $image ${prefix}_${suffix}.nii.gz $datatype $strides -nthreads 0 \
@@ -35,7 +43,15 @@ process IMAGE_CONVERTDWI {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def suffix = task.ext.suffix ? "${task.ext.suffix}" : (task.ext.datatype ? "${task.ext.datatype}_converted" : "converted")
+    if ( !task.ext.datatype && !task.ext.strides ) {
+        error "[IMAGE_CONVERTDWI] Set ext.datatype, ext.strides or both: without them there is nothing to convert."
+    }
+    // The suffix tells what was done: "<datatype>_converted", "restrided", or both.
+    def changes = []
+    if ( task.ext.datatype ) changes += "${task.ext.datatype}_converted"
+    if ( task.ext.strides ) changes += "restrided"
+    def converted = changes.join("_")
+    def suffix = task.ext.first_suffix ? "${task.ext.first_suffix}_${converted}" : converted
 
     """
     touch ${prefix}_${suffix}.nii.gz

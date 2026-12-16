@@ -20,7 +20,7 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test_converted.nii.gz:md5,478a4c899c86bd4a9839ee9fe30250f4"
+                        "test_float32_converted_restrided.nii.gz:md5,58c46af28b8d3894753a5513d72a5da3"
                     ]
                 ],
                 "1": [
@@ -29,7 +29,7 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test_converted.bval:md5,170bfc9c94b4328d0a64525e48c268c0"
+                        "test_float32_converted_restrided.bval:md5,170bfc9c94b4328d0a64525e48c268c0"
                     ]
                 ],
                 "2": [
@@ -38,7 +38,7 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test_converted.bvec:md5,7bfcccaa736485dbebd44d498709e8fb"
+                        "test_float32_converted_restrided.bvec:md5,cbaa503a22495e7aea31b28e3b317611"
                     ]
                 ],
                 "3": [
@@ -50,7 +50,7 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test_converted.bval:md5,170bfc9c94b4328d0a64525e48c268c0"
+                        "test_float32_converted_restrided.bval:md5,170bfc9c94b4328d0a64525e48c268c0"
                     ]
                 ],
                 "bvec": [
@@ -59,7 +59,7 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test_converted.bvec:md5,7bfcccaa736485dbebd44d498709e8fb"
+                        "test_float32_converted_restrided.bvec:md5,cbaa503a22495e7aea31b28e3b317611"
                     ]
                 ],
                 "image": [
@@ -68,7 +68,7 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test_converted.nii.gz:md5,478a4c899c86bd4a9839ee9fe30250f4"
+                        "test_float32_converted_restrided.nii.gz:md5,58c46af28b8d3894753a5513d72a5da3"
                     ]
                 ],
                 "versions": [
@@ -80,6 +80,6 @@
             "nf-test": "0.9.3",
             "nextflow": "25.10.2"
         },
-        "timestamp": "2026-04-21T20:50:40.369430177"
+        "timestamp": "2026-12-16T16:08:56.766534392"
     }
 }

@@ -25,9 +25,19 @@ input:
           - edam: http://edamontology.org/format_4001 # NIFTI format
     - bounding_box:
         type: file
-        description: Input bounding box to use to crop the image
+        description: Optional input bounding box to use when cropping the image
         pattern: "*.{pkl}"
+        mandatory: false
         ontologies: []
+args:
+  - first_suffix:
+      type: string
+      description: Optional prefix for the output suffix, before "_cropped".
+      default: ""
+  - output_bbox:
+      type: boolean
+      description: Write the computed crop bounding box to a file.
+      default: false
 output:
   image:
     - - meta:

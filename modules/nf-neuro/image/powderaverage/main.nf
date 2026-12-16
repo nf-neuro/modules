@@ -18,11 +18,11 @@ process IMAGE_POWDERAVERAGE {
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
 
-    def b0_thr = task.ext.b0_thr ? "--b0_thr ${task.ext.b0_thr}" : ''
-    def shells = task.ext.shells ? "--shells ${task.ext.shells}" : ''
-    def shell_thr = task.ext.shell_thr ? "--shell_thr ${task.ext.shell_thr}" : ''
+    def b0_thr = task.ext.b0_thr != null ? "--b0_thr ${task.ext.b0_thr}" : ''
+    def shells = task.ext.shells ? "--shells " + [task.ext.shells].flatten().join(" ") : ''
+    def shell_thr = task.ext.shell_thr != null ? "--shell_thr ${task.ext.shell_thr}" : ''
 
-    if ( mask ) args += "--mask ${mask}"
+    if ( mask ) args += " --mask ${mask}"
 
     """
     scil_dwi_powder_average $dwi $bval ${prefix}_pwd_avg.nii.gz \

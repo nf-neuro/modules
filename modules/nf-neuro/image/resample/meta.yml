@@ -2,8 +2,10 @@
 name: image_resample
 description: |
   Resample image to match the resolution of a reference or to the resolution specified
-  in argument. Needs either one of voxel_size, volume_size, iso_min or reference as
-  parameter/input. Uses linear interpolation by default.
+  in argument. Needs one of the reference image input, voxel_size, volume_size or
+  iso_min. If several are set, only the first one in this order is used (reference
+  image, then voxel_size, then volume_size, then iso_min) and the others are ignored
+  with a warning. Uses linear interpolation by default.
 keywords:
   - resample
   - nifti
@@ -23,16 +25,47 @@ input:
           e.g. `[ id:'test', single_end:false ]`
     - image:
         type: file
-        description: Nifti image file to resample to
+        description: Nifti image file to resample
         pattern: "*.{nii,nii.gz}"
         ontologies:
           - edam: http://edamontology.org/format_4001 # NIFTI format
     - ref:
         type: file
-        description: Nifti reference image file
+        description: Nifti reference image file. Takes precedence over voxel_size, volume_size and iso_min.
         pattern: "*.{nii,nii.gz}"
+        mandatory: false
         ontologies:
           - edam: http://edamontology.org/format_4001 # NIFTI format
+args:
+  - first_suffix:
+      type: string
+      description: Optional prefix for the output suffix, before "_resampled".
+      default: ""
+  - voxel_size:
+      type: list
+      description: |
+        Target voxel size in millimeters. Supply one value for isotropic voxels
+        or three values for the x, y, and z dimensions. Ignored if the reference
+        image is given; takes precedence over volume_size and iso_min.
+  - volume_size:
+      type: list
+      description: |
+        Target volume dimensions. Supply one value for a cubic volume or three
+        values for the x, y, and z dimensions. Ignored if the reference image or
+        voxel_size is given; takes precedence over iso_min.
+  - iso_min:
+      type: boolean
+      description: Resample to isotropic voxels using the smallest input voxel dimension. Ignored if the reference image, voxel_size or volume_size is given.
+      default: false
+  - interp:
+      type: string
+      description: Interpolation mode used during resampling.
+      choices: ["nn", "lin", "quad", "cubic"]
+      default: "lin"
+  - enforce_dimensions:
+      type: boolean
+      description: Enforce the reference image dimensions. Requires a reference image.
+      default: false
 output:
   image:
     - - meta:

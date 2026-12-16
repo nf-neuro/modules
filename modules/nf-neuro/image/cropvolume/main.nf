@@ -34,16 +34,13 @@ process IMAGE_CROPVOLUME {
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     def suffix = task.ext.first_suffix ? "${task.ext.first_suffix}_cropped" : "cropped"
+    def touch_bbox = task.ext.output_bbox ? "touch ${prefix}_${suffix}_bbox.pkl" : ""
 
     """
     scil_volume_crop -h
 
     touch ${prefix}_${suffix}.nii.gz
-
-    if $task.ext.output_bbox;
-    then
-        touch ${prefix}_${suffix}_bbox.pkl
-    fi
+    $touch_bbox
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

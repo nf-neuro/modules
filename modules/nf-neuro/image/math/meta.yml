@@ -112,6 +112,7 @@ input:
 args:
   - operation:
       type: string
+      mandatory: true
       description: |
         The mathematical operation to perform on the image(s). The inputs
         required depend on the operation chosen. Some operations require only

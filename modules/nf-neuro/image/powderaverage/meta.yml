@@ -32,8 +32,26 @@ input:
         type: file
         description: Binary mask to apply on the DWI volume.
         pattern: "*.nii.gz"
+        mandatory: false
         ontologies:
           - edam: http://edamontology.org/format_3989 # GZIP format
+args:
+  - b0_thr:
+      type: integer
+      description: Exclude volumes with b-values below this threshold from the powder average.
+      default: 50
+  - shells:
+      type: list
+      description: |
+        B-value shells to include in the powder average. When unset, include all
+        volumes with non-zero b-values.
+  - shell_thr:
+      type: integer
+      description: Tolerance around each requested shell b-value.
+      default: 50
+  - args:
+      type: string
+      description: Additional command-line arguments passed to scil_dwi_powder_average.
 output:
   pwd_avg:
     - - meta:

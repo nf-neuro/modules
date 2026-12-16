@@ -16,8 +16,10 @@ process IMAGE_ANTSMATH {
 
     script:
     def operations = ['MajorityVoting', 'm']
-    assert task.ext.operation in operations : "Invalid operation: ${task.ext.operation}. " +
-        "Must be one of ${operations}"
+    if ( !task.ext.operation ) error "[IMAGE_ANTSMATH] Set ext.operation (one of ${operations}): it has no default."
+    if ( !(task.ext.operation in operations) ) {
+        error "[IMAGE_ANTSMATH] ext.operation must be one of ${operations}, got: ${task.ext.operation}."
+    }
 
     def prefix = task.ext.prefix ?: "${meta.id}"
     def suffix = task.ext.suffix ?: task.ext.operation
@@ -35,6 +37,7 @@ process IMAGE_ANTSMATH {
     """
 
     stub:
+    if ( !task.ext.operation ) error "[IMAGE_ANTSMATH] Set ext.operation: it has no default."
     def prefix = task.ext.prefix ?: "${meta.id}"
     def suffix = task.ext.suffix ?: task.ext.operation
 

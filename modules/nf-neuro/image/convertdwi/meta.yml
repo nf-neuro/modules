@@ -1,8 +1,10 @@
 name: image_convertdwi
 description: |
-  Small utility module to perform data type conversion on dwi images. The new
-  datatype can be specified using the task.ext.datatype parameter. Using strides parameters,
-  it will convert the dwi as well as the bval and bvec files to ensure they remain consistent with the converted image.
+  Small utility module to convert dwi images with mrconvert: change the data type
+  (task.ext.datatype) and/or the strides (task.ext.strides). Set at least one of them.
+  The bval and bvec files are converted too, so they stay consistent with the image.
+  The output suffix tells what was done: "<datatype>_converted", "restrided", or
+  "<datatype>_converted_restrided".
 keywords:
   - image
   - dwi
@@ -43,16 +45,16 @@ args:
       type: string
       description:
         Data type to convert the image to. This should be a valid data type supported by MRtrix3, such as "float32", "int16", etc.
-        If not specified, the module will fail.
-  - suffix:
+        If not specified, the input data type is kept. Set datatype, strides or both.
+  - first_suffix:
       type: string
-      description: Optional suffix to add to the output filename before the datatype.
-        If not specified, the output filename will only include the datatype as a suffix.
+      description: Optional suffix to add to the output filenames before the rest of the suffix
+        ("<datatype>_converted", "restrided", or both).
   - strides:
       type: string
       description: Optional strides to specify the memory layout of the output image.
         This should be a space-separated string of integers, such as "1 2 3 4".
-        If not specified, the default memory layout will be used.
+        Adds "restrided" to the output suffix. Set datatype, strides or both.
 output:
   image:
     - - meta:
@@ -60,10 +62,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*.nii.gz":
+      - "*_{converted,restrided}.nii.gz":
           type: file
-          description: Image converted into the specified datatype.
-          pattern: "*.nii.gz"
+          description: Image converted to the specified datatype and/or strides.
+          pattern: "*_{converted,restrided}.nii.gz"
           ontologies:
             - edam: http://edamontology.org/format_3989 # GZIP format
   bval:
@@ -72,10 +74,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'test', single_end:false ]`
-      - "*.bval":
+      - "*_{converted,restrided}.bval":
           type: file
           description: B-values corrected in FSL format
-          pattern: "*.bval"
+          pattern: "*_{converted,restrided}.bval"
           ontologies: []
   bvec:
     - - meta:
@@ -83,10 +85,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'test', single_end:false ]`
-      - "*.bvec":
+      - "*_{converted,restrided}.bvec":
           type: file
           description: B-vectors corrected in FSL format
-          pattern: "*.bvec"
+          pattern: "*_{converted,restrided}.bvec"
           ontologies: []
   versions:
     - versions.yml:
