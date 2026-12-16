@@ -19,7 +19,7 @@
                         {
                             "id": "test"
                         },
-                        "test_dwi_denoised.nii.gz:md5,fbfdd71a4198c278a49b59b43b15d153"
+                        "test_dwi_denoised.nii.gz:md5,89ea3e1f62f668d76118f82e977a7fc4"
                     ]
                 ],
                 "1": [
@@ -30,7 +30,7 @@
                         {
                             "id": "test"
                         },
-                        "test_dwi_denoised.nii.gz:md5,fbfdd71a4198c278a49b59b43b15d153"
+                        "test_dwi_denoised.nii.gz:md5,89ea3e1f62f668d76118f82e977a7fc4"
                     ]
                 ],
                 "versions": [
@@ -42,6 +42,6 @@
             "nf-test": "0.9.3",
             "nextflow": "25.10.2"
         },
-        "timestamp": "2026-03-30T11:56:36.88548949"
+        "timestamp": "2026-12-14T16:19:51.947005417"
     }
 }

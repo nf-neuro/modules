@@ -3,10 +3,10 @@ name: denoising_nlmeans
 description: |
   Denoise a dataset with the Non Local Means algorithm.
 
-  In order to denoise, we have three methods to estimate the noise available with their requirements:
-  - Sigma (needs: sigma)
-  - Basic sigma (needs: ncoils, optional: mask_sigma or sigma_from_all_voxels)
-  - Piesno (needs: ncoils)
+  The noise is estimated with one of three methods, chosen with noise_method:
+  - basic_sigma (needs: number_of_coils, optional: mask_sigma or sigma_from_all_voxels)
+  - piesno (needs: number_of_coils, optional: save_piesno_mask)
+  - sigma (needs: sigma)
 keywords:
   - nifti
   - denoising
@@ -42,40 +42,47 @@ input:
         type: file
         description: |
           Nifti binary image file used to mask the input image for --basic_sigma estimation.
-          Only the data inside the mask will be used to estimate sigma
+          Only the data inside the mask will be used to estimate sigma. Ignored (with a
+          warning) with another noise_method.
         pattern: "*.{nii,nii.gz}"
         mandatory: false
         ontologies:
           - edam: http://edamontology.org/format_4001 # NIFTI format
 args:
+  - noise_method:
+      type: string
+      description: |
+        Method used to estimate the noise standard deviation.
+        basic_sigma uses dipy's basic estimation. piesno uses Piesno's method; if the
+        data is 4D, the noise is estimated for each slice (3rd dimension). sigma uses
+        the value given in the sigma option.
+      choices: ["basic_sigma", "piesno", "sigma"]
+      default: "basic_sigma"
   - sigma:
       type: float
       description: |
-        Provide your own standard deviation of the noise.
-  - basic_sigma:
-      type: bool
-      description: |
-        Estimate sigma using Use dipy's basic estimation of sigma.
-  - piesno:
-      type: bool
-      description: |
-        Estimate sigma using Piesno's method.
-        If data is 4D, the noise is estimated for each slice (3rd dimension).
+        Your own standard deviation of the noise. Required with noise_method sigma,
+        and ignored (with a warning) with another noise_method.
   - gaussian:
       type: bool
       description: |
         If your data contains gaussian noise, set this option.
         Otherwise, Rician is assumed.
+      default: false
   - sigma_from_all_voxels:
       type: bool
       description: |
         If set, all voxels are used for the --basic_sigma estimation, even zeros.
+        Ignored (with a warning) with another noise_method. Cannot be used with the
+        mask_sigma input.
+      default: false
   - save_piesno_mask:
       type: bool
-      description: If set with piesno option, it will save the piesno mask.
-  - ncoils:
+      description: If set with noise_method piesno, saves the piesno mask. Ignored (with a warning) with another noise_method.
+      default: false
+  - number_of_coils:
       type: int
-      description: Number of coils used for the acquisition
+      description: Number of coils used for the acquisition. Required with noise_method basic_sigma or piesno (at least 1 for piesno).
       default: 1
   - single_thread:
       type: boolean
