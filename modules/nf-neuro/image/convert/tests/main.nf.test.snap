@@ -55,7 +55,7 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test_float32_converted.nii.gz:md5,ff17eba4a7cc26abdccfbab1d389c783"
+                        "test_float32_converted_restrided.nii.gz:md5,ff17eba4a7cc26abdccfbab1d389c783"
                     ]
                 ],
                 "1": [
@@ -67,7 +67,7 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test_float32_converted.nii.gz:md5,ff17eba4a7cc26abdccfbab1d389c783"
+                        "test_float32_converted_restrided.nii.gz:md5,ff17eba4a7cc26abdccfbab1d389c783"
                     ]
                 ],
                 "versions": [
@@ -79,6 +79,6 @@
             "nf-test": "0.9.3",
             "nextflow": "25.10.2"
         },
-        "timestamp": "2026-04-22T15:13:04.210464013"
+        "timestamp": "2026-12-16T15:22:53.363095321"
     }
 }

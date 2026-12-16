@@ -2,8 +2,9 @@
 name: image_convert
 description: |
   Small utility module to convert images with mrconvert: change the data type
-  (task.ext.datatype) and/or the strides (task.ext.strides). Without a datatype,
-  the input data type is kept.
+  (task.ext.datatype) and/or the strides (task.ext.strides). Set at least one of
+  them. Without a datatype, the input data type is kept. The output suffix tells
+  what was done: "<datatype>_converted", "restrided", or "<datatype>_converted_restrided".
 keywords:
   - image
   - convert
@@ -33,16 +34,17 @@ args:
       type: string
       description:
         Data type to convert the image to. This should be a valid data type supported by MRtrix3, such as "float32", "int16", etc.
-        If not set, the input data type is kept and the output suffix is "converted".
+        If not set, the input data type is kept. Set datatype, strides or both.
   - first_suffix:
       type: string
-      description: Optional suffix to add to the output filename before the datatype.
-        If not specified, the output suffix is "<datatype>_converted" (or "converted" without a datatype).
+      description: Optional suffix to add to the output filename before the rest of the suffix
+        ("<datatype>_converted", "restrided", or both).
   - strides:
       type: string
       description: |
-        Optional strides to apply to the output image.
-        This should be a string of four integers separated by spaces, such as "-1 2 3" for 3D images.
+        Strides to apply to the output image (adds "restrided" to the output suffix).
+        This should be a string of integers separated by spaces, such as "-1 2 3" for 3D images.
+        Set datatype, strides or both.
 output:
   image:
     - - meta:
@@ -50,10 +52,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*_converted.nii.gz":
+      - "*_{converted,restrided}.nii.gz":
           type: file
-          description: Image converted into the specified datatype.
-          pattern: "*_converted.nii.gz"
+          description: Image converted to the specified datatype and/or strides.
+          pattern: "*_{converted,restrided}.nii.gz"
           ontologies:
             - edam: http://edamontology.org/format_3989 # GZIP format
   versions:
