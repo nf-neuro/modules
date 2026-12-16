@@ -20,6 +20,11 @@ process IO_NII2DCM {
 
     def study_description = task.ext.study_description ? "--study_description \"${task.ext.study_description}\"" : ""
     def protocol_name = task.ext.protocol_name ? "--protocol_name \"${task.ext.protocol_name}\"" : ""
+    // nii2dcm -r takes a single reference DICOM file.
+    def dicom_files = dicom instanceof List ? dicom : (dicom ? [dicom] : [])
+    if ( dicom_files.size() > 1 ) {
+        error "[IO_NII2DCM] The dicom input takes a single reference DICOM file, got ${dicom_files.size()}: ${dicom_files.collect { it.name }.join(", ")}."
+    }
     def reference_dicom = dicom ? "-r ${dicom}" : ""
 
     """
@@ -41,6 +46,11 @@ process IO_NII2DCM {
     """
 
     stub:
+    // nii2dcm -r takes a single reference DICOM file.
+    def dicom_files = dicom instanceof List ? dicom : (dicom ? [dicom] : [])
+    if ( dicom_files.size() > 1 ) {
+        error "[IO_NII2DCM] The dicom input takes a single reference DICOM file, got ${dicom_files.size()}: ${dicom_files.collect { it.name }.join(", ")}."
+    }
     """
     convert_nii2dcm.py -h
     mkdir DICOM

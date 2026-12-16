@@ -29,7 +29,7 @@ input:
         pattern: "*.{nii,nii.gz}"
     - dicom:
         type: file
-        description: Reference DICOM file (optional)
+        description: Single reference DICOM file to copy metadata from (optional). More than one file stops with an error.
         pattern: "*.dcm"
         ontologies: []
 args:
