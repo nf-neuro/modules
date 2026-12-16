@@ -25,7 +25,7 @@ process PREPROC_NORMALIZE {
 
     """
     export OMP_NUM_THREADS=${task.ext.single_thread ? 1 : task.cpus}
-    export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed ? task.ext.mrtrix_rng_seed : "1234"}
+    ${task.ext.mrtrix_rng_seed != null ? "export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed}" : ""}
 
     scil_dwi_extract_shell $dwi $bval $bvec $dti_info dwi_dti.nii.gz \
         bval_dti bvec_dti $dwi_shell_tolerance

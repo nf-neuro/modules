@@ -16,6 +16,7 @@ process PREPROC_N4 {
     task.ext.when == null || task.ext.when
 
     script:
+    if ( task.ext.ants_rng_seed == 0 ) log.warn "[PREPROC_N4] ext.ants_rng_seed = 0 does not fix the seed (ANTs treats 0 as no fixed seed). Use a non-zero value, or leave it unset."
     def prefix = task.ext.prefix ?: "${meta.id}"
     def b0threshold = task.ext.b0threshold ? "-config BZeroThreshold $task.ext.b0threshold": ""
     def nb_voxels_between_knots = task.ext.nb_voxels_between_knots ?: "8"
@@ -30,8 +31,8 @@ process PREPROC_N4 {
     """
     export ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=${task.ext.single_thread ? 1 : task.cpus}
     export OMP_NUM_THREADS=${task.ext.single_thread ? 1 : task.cpus}
-    export ANTS_RANDOM_SEED=${task.ext.ants_rng_seed ? task.ext.ants_rng_seed : "1234"}
-    export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed ? task.ext.mrtrix_rng_seed : "1234"}
+    ${task.ext.ants_rng_seed != null ? "export ANTS_RANDOM_SEED=${task.ext.ants_rng_seed}" : ""}
+    ${task.ext.mrtrix_rng_seed != null ? "export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed}" : ""}
 
     # Checking if the input image is a DWI volume, if so, extract the b0 volume
     # as the reference volume to use in the parameters calculation. Final N4 will
@@ -127,6 +128,7 @@ process PREPROC_N4 {
     """
 
     stub:
+    if ( task.ext.ants_rng_seed == 0 ) log.warn "[PREPROC_N4] ext.ants_rng_seed = 0 does not fix the seed (ANTs treats 0 as no fixed seed). Use a non-zero value, or leave it unset."
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     N4BiasFieldCorrection -h

@@ -18,6 +18,7 @@ process BETCROP_FSLBETCROP {
     task.ext.when == null || task.ext.when
 
     script:
+    if ( task.ext.ants_rng_seed == 0 ) log.warn "[BETCROP_FSLBETCROP] ext.ants_rng_seed = 0 does not fix the seed (ANTs treats 0 as no fixed seed). Use a non-zero value, or leave it unset."
     def prefix = task.ext.prefix ?: "${meta.id}"
 
     def b0_thr = task.ext.b0_thr ? "--b0_threshold " + task.ext.b0_thr : ""
@@ -40,8 +41,8 @@ process BETCROP_FSLBETCROP {
     """
     export ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=${task.ext.single_thread ? 1 : task.cpus}
     export OMP_NUM_THREADS=${task.ext.single_thread ? 1 : task.cpus}
-    export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed ?: "1234"}
-    export ANTS_RANDOM_SEED=${task.ext.ants_rng_seed ?: "1234"}
+    ${task.ext.mrtrix_rng_seed != null ? "export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed}" : ""}
+    ${task.ext.ants_rng_seed != null ? "export ANTS_RANDOM_SEED=${task.ext.ants_rng_seed}" : ""}
 
     if [[ -f "$bval" ]]
     then
@@ -86,6 +87,7 @@ process BETCROP_FSLBETCROP {
     """
 
     stub:
+    if ( task.ext.ants_rng_seed == 0 ) log.warn "[BETCROP_FSLBETCROP] ext.ants_rng_seed = 0 does not fix the seed (ANTs treats 0 as no fixed seed). Use a non-zero value, or leave it unset."
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     set +e

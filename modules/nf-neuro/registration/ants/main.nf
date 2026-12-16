@@ -26,6 +26,7 @@ process REGISTRATION_ANTS {
         task.ext.when == null || task.ext.when
 
     script:
+    if ( task.ext.ants_rng_seed == 0 ) log.warn "[REGISTRATION_ANTS] ext.ants_rng_seed = 0 does not fix the seed (ANTs treats 0 as no fixed seed). Use a non-zero value, or leave it unset."
     def initialization_types = ["geometric center": 0, "intensities": 1, "origin": 2]
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
@@ -50,10 +51,10 @@ process REGISTRATION_ANTS {
 
     """
     export ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=${task.ext.single_thread ? 1 : task.cpus}
-    export ANTS_RANDOM_SEED=${task.ext.ants_rng_seed ?: 1234}
+    ${task.ext.ants_rng_seed != null ? "export ANTS_RANDOM_SEED=${task.ext.ants_rng_seed}" : ""}
     export OMP_NUM_THREADS=${task.ext.single_thread ? 1 : task.cpus}
 
-    $ants $dimension -f $fixed_image -m $moving_image -o output -t $transform $args -e \$ANTS_RANDOM_SEED
+    $ants $dimension -f $fixed_image -m $moving_image -o output -t $transform $args${task.ext.ants_rng_seed != null ? " -e ${task.ext.ants_rng_seed}" : ""}
 
     moving_base=\$(basename "${moving_image}")
     ext=\${moving_base#*.}
@@ -136,6 +137,7 @@ process REGISTRATION_ANTS {
     """
 
     stub:
+    if ( task.ext.ants_rng_seed == 0 ) log.warn "[REGISTRATION_ANTS] ext.ants_rng_seed = 0 does not fix the seed (ANTs treats 0 as no fixed seed). Use a non-zero value, or leave it unset."
     def prefix = task.ext.prefix ?: "${meta.id}"
     def suffix = task.ext.suffix ? "${task.ext.suffix}_warped" : "warped"
     def suffix_qc = task.ext.suffix_qc ? "${task.ext.suffix_qc}_" : ""

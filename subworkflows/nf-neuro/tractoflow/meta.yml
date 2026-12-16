@@ -189,7 +189,7 @@ args:
       type: float
       description: Minimum MD value for ventricle mask creation.
       default: 0.003
-  - pft_random_seed:
+  - pft_rng_seed:
       type: integer
       description: Random seed for PFT tractography reproducibility.
       default: 0
@@ -266,7 +266,7 @@ args:
       type: integer
       description: Batch size for GPU-based local tracking.
       default: 10000
-  - lt_random_seed:
+  - lt_rng_seed:
       type: integer
       description: Random seed for local tracking reproducibility.
       default: 0

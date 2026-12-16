@@ -27,8 +27,8 @@ args:
       default:
   - scilpy_rng_seed:
       type: integer
-      description: Use a specific random seed for the resampling.
-      default: None
+      description: Random seed for the resampling. Set it to null for no fixed seed (results are then not reproducible).
+      default: 1234
   - point_wise_std:
       type: float
       description: Noise to add to existing streamlines points to generate new ones. Value is in mm.

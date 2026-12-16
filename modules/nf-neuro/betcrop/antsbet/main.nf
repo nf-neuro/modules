@@ -17,6 +17,7 @@ process BETCROP_ANTSBET {
     task.ext.when == null || task.ext.when
 
     script:
+    if ( task.ext.ants_rng_seed == 0 ) log.warn "[BETCROP_ANTSBET] ext.ants_rng_seed = 0 does not fix the seed (ANTs treats 0 as no fixed seed). Use a non-zero value, or leave it unset."
     def prefix = task.ext.prefix ?: "${meta.id}"
     def args = []
     if (mask) args += ["-f $mask"]
@@ -25,7 +26,7 @@ process BETCROP_ANTSBET {
     """
     export ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=${task.ext.single_thread ? 1 : task.cpus}
     export OMP_NUM_THREADS=${task.ext.single_thread ? 1 : task.cpus}
-    export ANTS_RANDOM_SEED=${task.ext.ants_rng_seed ?: "1234"}
+    ${task.ext.ants_rng_seed != null ? "export ANTS_RANDOM_SEED=${task.ext.ants_rng_seed}" : ""}
 
     antsBrainExtraction.sh -d 3 -a $t1 -o bet/ -u 0 \
         -e $template -m $tissues_probabilities ${args.join(' ')}
@@ -42,6 +43,7 @@ process BETCROP_ANTSBET {
     """
 
     stub:
+    if ( task.ext.ants_rng_seed == 0 ) log.warn "[BETCROP_ANTSBET] ext.ants_rng_seed = 0 does not fix the seed (ANTs treats 0 as no fixed seed). Use a non-zero value, or leave it unset."
     def prefix = task.ext.prefix ?: "${meta.id}"
 
     """

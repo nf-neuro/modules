@@ -22,6 +22,7 @@ process PREPROC_EDDY {
     task.ext.when == null || task.ext.when
 
     script:
+    if ( task.ext.ants_rng_seed == 0 ) log.warn "[PREPROC_EDDY] ext.ants_rng_seed = 0 does not fix the seed (ANTs treats 0 as no fixed seed). Use a non-zero value, or leave it unset."
     def prefix = task.ext.prefix ?: "${meta.id}"
     def slice_drop_flag = task.ext.slice_drop_correction ? "--slice_drop_correction " : ""
     def bet_topup_before_eddy_f = task.ext.bet_topup_before_eddy_f ?: ""
@@ -43,8 +44,8 @@ process PREPROC_EDDY {
     """
     export ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=${task.ext.single_thread ? 1 : task.cpus}
     export OMP_NUM_THREADS=${task.ext.single_thread ? 1 : task.cpus}
-    export ANTS_RANDOM_SEED=${task.ext.ants_rng_seed ? task.ext.ants_rng_seed : "1234"}
-    export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed ? task.ext.mrtrix_rng_seed : "1234"}
+    ${task.ext.ants_rng_seed != null ? "export ANTS_RANDOM_SEED=${task.ext.ants_rng_seed}" : ""}
+    ${task.ext.mrtrix_rng_seed != null ? "export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed}" : ""}
 
     nan_percentage=0
 
@@ -195,6 +196,7 @@ process PREPROC_EDDY {
     """
 
     stub:
+    if ( task.ext.ants_rng_seed == 0 ) log.warn "[PREPROC_EDDY] ext.ants_rng_seed = 0 does not fix the seed (ANTs treats 0 as no fixed seed). Use a non-zero value, or leave it unset."
     def prefix = task.ext.prefix ?: "${meta.id}"
     def values = meta.values() as List
     prefix = values.size() > 1 ? "${meta.id}_${values[1]}" : meta.id

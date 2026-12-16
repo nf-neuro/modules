@@ -28,7 +28,7 @@ process TRACKING_PFTTRACKING {
     def pft_wm_threshold = task.ext.pft_wm_seeding_mask_threshold ?: 0.5
     def pft_seeding_mask = task.ext.pft_seeding_mask_type ?: "wm"
 
-    def pft_random_seed = task.ext.pft_random_seed ? "--seed " + task.ext.pft_random_seed : ""
+    def pft_rng_seed = task.ext.pft_rng_seed != null ? "--seed " + task.ext.pft_rng_seed : ""
     def compress = task.ext.pft_compress_value ? "--compress " + task.ext.pft_compress_value : ""
     def pft_algo = task.ext.pft_algo ? "--algo " + task.ext.pft_algo: ""
     def pft_seeding_type = task.ext.pft_seeding ? "--"  + task.ext.pft_seeding : "--npv"
@@ -85,7 +85,7 @@ process TRACKING_PFTTRACKING {
         ${prefix}__map_include.nii.gz ${prefix}__map_exclude.nii.gz \
         ${prefix}__pft_tracking.trk \
         $pft_algo $pft_seeding_type $pft_nbr_seeds \
-        $pft_random_seed \$pft_step_size $pft_theta \
+        $pft_rng_seed \$pft_step_size $pft_theta \
         $pft_sfthres $pft_sfthres_init $pft_min_len $pft_max_len \
         $pft_particles $pft_back $pft_front $compress $basis -f
 
@@ -98,7 +98,7 @@ process TRACKING_PFTTRACKING {
     "seeding_type": "${task.ext.pft_seeding}",
     "nb_seed": $task.ext.pft_nbr_seeds,
     "seeding_mask": "${pft_seeding_mask}",
-    "random_seed": $task.ext.pft_random_seed,
+    "random_seed": $task.ext.pft_rng_seed,
     "is_compress": "${task.ext.pft_compress_streamlines}",
     "compress_value": $task.ext.pft_compress_value,
     "step": \${pft_step_size/--step /},

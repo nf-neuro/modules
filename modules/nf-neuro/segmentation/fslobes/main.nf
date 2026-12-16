@@ -21,7 +21,7 @@ process SEGMENTATION_FSLOBES {
 
     """
     export OMP_NUM_THREADS=${task.ext.single_thread ? 1 : task.cpus}
-    export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed ? task.ext.mrtrix_rng_seed : "1234"}
+    ${task.ext.mrtrix_rng_seed != null ? "export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed}" : ""}
     export MPLCONFIGDIR=./
 
     mrconvert ${fs_folder}/mri/rawavg.mgz rawavg.nii.gz ${nthreads_mrtrix}
