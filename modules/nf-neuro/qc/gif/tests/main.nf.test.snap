@@ -90,7 +90,7 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test__screenshots_merged_mqc.gif:md5,1f4084b86a2704364d7124b6305dd566"
+                        "test_screenshots_merged_mqc.gif:md5,1f4084b86a2704364d7124b6305dd566"
                     ]
                 ],
                 "1": [
@@ -102,7 +102,7 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test__screenshots_merged_mqc.gif:md5,1f4084b86a2704364d7124b6305dd566"
+                        "test_screenshots_merged_mqc.gif:md5,1f4084b86a2704364d7124b6305dd566"
                     ]
                 ],
                 "versions": [
@@ -114,6 +114,6 @@
             "nf-test": "0.9.3",
             "nextflow": "25.10.2"
         },
-        "timestamp": "2026-02-26T15:39:58.796733124"
+        "timestamp": "2026-12-16T17:13:51.57059586"
     }
 }

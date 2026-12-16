@@ -29,20 +29,19 @@ args:
       description: |
         If true, generates a subject-specific MultiQC report. If false, generates a global report.
         This will change which module are run within MultiQC.
-      mandatory: false
   - atlas_name:
       type: string
       description: |
         Name of the atlas to use for cortical ROIs. This will be used to fetch the
         freesurfer annotation file from the `freesurfer` output folder.
-      mandatory: false
+      default: null
   - subcortical_rois:
       type: string
       description: |
         Range of ROIs to consider as subcortical. Can be supplied either as
         a hyphenated range (e.g., "1-100") or multiple hyphenated ranges
         separated by commas (e.g., "1-100,101-200").
-      mandatory: false
+      default: null
 
 input:
   - - meta:
