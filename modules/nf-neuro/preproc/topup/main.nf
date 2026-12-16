@@ -24,12 +24,14 @@ process PREPROC_TOPUP {
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
 
-    def prefix_topup = task.ext.prefix_topup ?: ""
-    config_topup = config_topup ?: task.ext.default_config_topup
-    def encoding = meta.dir ?: (task.ext.encoding ?: "")
-    def readout = meta.readout ?: (task.ext.readout ?: "")
-    def b0_thr_extract_b0 = task.ext.b0_thr_extract_b0 ?: ""
-    def run_qc = task.ext.run_qc
+    def prefix_topup = task.ext.prefix_topup ?: "topup_results"
+    config_topup = config_topup ?: (task.ext.default_config_topup ?: "b02b0.cnf")
+    def encoding = meta.dir ?: (task.ext.encoding ?: "y")
+    def readout = meta.readout ?: (task.ext.readout ?: 0.062)
+    def b0_thr_extract_b0 = task.ext.b0_thr_extract_b0 != null ? task.ext.b0_thr_extract_b0 : 10
+    def run_qc = task.ext.run_qc ? true : false
+    def encodings = ["x", "y", "z"]
+    if ( !(encoding in encodings) ) error "[PREPROC_TOPUP] The encoding direction (meta.dir, or ext.encoding) must be one of ${encodings}, got: ${encoding}."
     def nthreads = task.ext.single_thread ? 1 : task.cpus
 
     """
@@ -125,7 +127,10 @@ process PREPROC_TOPUP {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def prefix_topup = task.ext.prefix_topup ? task.ext.prefix_topup : ""
+    def prefix_topup = task.ext.prefix_topup ?: "topup_results"
+    def encoding = meta.dir ?: (task.ext.encoding ?: "y")
+    def encodings = ["x", "y", "z"]
+    if ( !(encoding in encodings) ) error "[PREPROC_TOPUP] The encoding direction (meta.dir, or ext.encoding) must be one of ${encodings}, got: ${encoding}."
 
     """
     set +e

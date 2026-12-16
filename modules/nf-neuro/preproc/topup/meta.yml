@@ -84,12 +84,12 @@ input:
 args:
   - encoding:
       type: string
-      description: Encoding direction of the forward DWI.
-      choices: "x, y, z"
+      description: Encoding direction of the forward DWI. meta.dir, when set, takes precedence.
+      choices: ["x", "y", "z"]
       default: "y"
   - readout:
       type: float
-      description: Total readout time from the DICOM metadata.
+      description: Total readout time from the DICOM metadata. meta.readout, when set, takes precedence.
       default: 0.062
   - b0_thr_extract_b0:
       type: integer
@@ -97,16 +97,19 @@ args:
       default: 10
   - prefix_topup:
       type: string
-      description: Prefix to prepend to Topup output files.
+      description: Prefix of the TOPUP output files. Must match ext.prefix_topup of PREPROC_EDDY.
+      default: "topup_results"
   - default_config_topup:
       type: string
-      description: Default Topup configuration to use.
-      choices: "b02b0.cnf, b02b0_1.cnf, b02b0_2.cnf, b02b0_4.cnf, b02b0_7T.cnf"
+      description: |
+        TOPUP configuration used when the config_topup input is empty. Either an FSL
+        configuration (b02b0.cnf, b02b0_1.cnf, b02b0_2.cnf, b02b0_4.cnf, b02b0_7T.cnf)
+        or the path to a custom configuration file.
       default: "b02b0.cnf"
   - run_qc:
       type: boolean
       description: Run quality control.
-      default: true
+      default: false
   - single_thread:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.

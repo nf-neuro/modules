@@ -23,16 +23,20 @@ process PREPROC_EDDY {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def slice_drop_flag = task.ext.slice_drop_correction ? "--slice_drop_correction " : ""
-    def bet_topup_before_eddy_f = task.ext.bet_topup_before_eddy_f ?: ""
-    def prefix_topup = task.ext.prefix_topup ? task.ext.prefix_topup : ""
-    def b0_thr_extract_b0 = task.ext.b0_thr_extract_b0 ? task.ext.b0_thr_extract_b0 : ""
-    def encoding = meta.dir ?: (task.ext.encoding ?: "")
-    def readout = meta.readout ?: (task.ext.readout ?: "")
-    def dilate_b0_mask_prelim_brain_extraction = task.ext.dilate_b0_mask_prelim_brain_extraction ? task.ext.dilate_b0_mask_prelim_brain_extraction : ""
-    def eddy_cmd = task.ext.eddy_cmd ? task.ext.eddy_cmd : "eddy_cpu"
-    def bet_prelim_f = task.ext.bet_prelim_f ? task.ext.bet_prelim_f : ""
-    def run_qc = task.ext.run_qc ? task.ext.run_qc : false
+    def slice_drop_flag = task.ext.slice_drop_flag ? "--slice_drop_correction " : ""
+    def bet_topup_before_eddy_f = task.ext.bet_topup_before_eddy_f != null ? task.ext.bet_topup_before_eddy_f : 0.16
+    def prefix_topup = task.ext.prefix_topup ?: "topup_results"
+    def b0_thr_extract_b0 = task.ext.b0_thr_extract_b0 != null ? task.ext.b0_thr_extract_b0 : 10
+    def encoding = meta.dir ?: (task.ext.encoding ?: "y")
+    def readout = meta.readout ?: (task.ext.readout ?: 0.062)
+    def dilate_b0_mask_prelim_brain_extraction = task.ext.dilate_b0_mask_prelim_brain_extraction != null ? task.ext.dilate_b0_mask_prelim_brain_extraction : 5
+    def eddy_cmd = task.ext.eddy_cmd ?: "eddy_cpu"
+    def bet_prelim_f = task.ext.bet_prelim_f != null ? task.ext.bet_prelim_f : 0.16
+    def run_qc = task.ext.run_qc ? true : false
+    def encodings = ["x", "y", "z"]
+    def eddy_cmds = ["eddy_cpu", "eddy_openmp", "eddy_cuda", "eddy_cuda8.0", "eddy_cuda9.1", "eddy_cuda10.2", "eddy"]
+    if ( !(encoding in encodings) ) error "[PREPROC_EDDY] The encoding direction (meta.dir, or ext.encoding) must be one of ${encodings}, got: ${encoding}."
+    if ( !(eddy_cmd in eddy_cmds) ) error "[PREPROC_EDDY] ext.eddy_cmd must be one of ${eddy_cmds}, got: ${eddy_cmd}."
     def nthreads_mrtrix = task.ext.single_thread ? "-nthreads 0" : "-nthreads ${task.cpus}"
     def nthreads = task.ext.single_thread ? 1 : task.cpus
     def extra_args = task.ext.extra_args ?: ""
@@ -196,6 +200,12 @@ process PREPROC_EDDY {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def encoding = meta.dir ?: (task.ext.encoding ?: "y")
+    def eddy_cmd = task.ext.eddy_cmd ?: "eddy_cpu"
+    def encodings = ["x", "y", "z"]
+    def eddy_cmds = ["eddy_cpu", "eddy_openmp", "eddy_cuda", "eddy_cuda8.0", "eddy_cuda9.1", "eddy_cuda10.2", "eddy"]
+    if ( !(encoding in encodings) ) error "[PREPROC_EDDY] The encoding direction (meta.dir, or ext.encoding) must be one of ${encodings}, got: ${encoding}."
+    if ( !(eddy_cmd in eddy_cmds) ) error "[PREPROC_EDDY] ext.eddy_cmd must be one of ${eddy_cmds}, got: ${eddy_cmd}."
     def values = meta.values() as List
     prefix = values.size() > 1 ? "${meta.id}_${values[1]}" : meta.id
 
