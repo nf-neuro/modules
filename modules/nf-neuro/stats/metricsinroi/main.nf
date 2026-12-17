@@ -18,19 +18,28 @@ process STATS_METRICSINROI {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def suffix = task.ext.first_suffix ? "${task.ext.first_suffix}_stats" : "stats"
+    def suffix = task.ext.suffix ? "${task.ext.suffix}_stats" : "stats"
+    def output_format = task.ext.output_format ?: 'tsv'
+    if ( !(output_format in ['csv', 'tsv']) ) error "[STATS_METRICSINROI] ext.output_format must be one of [csv, tsv], got: ${output_format}."
+    def use_label = task.ext.use_label ? true : false
+    if ( use_label && !rois_lut ) error "[STATS_METRICSINROI] ext.use_label needs the rois_lut input (the labels LUT), but it is empty."
+
     def bin = task.ext.bin ? "--bin " : ""
     def normalize_weights = task.ext.normalize_weights ? "--normalize_weights " : ""
-    def use_label = task.ext.use_label ? true : false
-    def key_substrs_to_remove = task.ext.key_substrs_to_remove ?: []
-    def value_substrs_to_remove = task.ext.value_substrs_to_remove ?: []
+    if ( use_label ) {
+        def ignored = ['bin', 'normalize_weights'].findAll{ task.ext[it] }
+        if ( ignored ) log.warn "[STATS_METRICSINROI] ext.${ignored.join(', ext.')} ignored because ext.use_label is set."
+    }
+    else if ( bin && normalize_weights ) {
+        // scilpy applies normalize_weights and silently ignores bin.
+        log.warn "[STATS_METRICSINROI] ext.bin is ignored because ext.normalize_weights is set."
+        bin = ""
+    }
+    def key_substrs_to_remove = [task.ext.key_substrs_to_remove ?: []].flatten()
+    def value_substrs_to_remove = [task.ext.value_substrs_to_remove ?: []].flatten()
 
-    def meta_columns = task.ext.meta_columns ?: []
+    def meta_columns = [task.ext.meta_columns ?: []].flatten()
     def meta_columns_values  = meta_columns.collect { col -> meta.containsKey(col) && meta[col] ? meta[col] : "null" }
-
-    def output_format = task.ext.output_format ?: 'tsv'  // 'csv' or 'tsv'
-
-    assert output_format in ['csv', 'tsv'] : "output_format must be either 'csv' or 'tsv'"
 
     def sep = output_format == 'tsv' ? '\t' : ','
     """
@@ -38,11 +47,6 @@ process STATS_METRICSINROI {
 
     if $use_label;
     then
-        if [[ ! -f "$rois_lut" ]];
-        then
-            echo "ROI LUT is missing. Will fail."
-        fi
-
         scil_volume_stats_in_labels $rois $rois_lut \
             --metrics $metrics \
             --sort_keys > ${prefix}_${suffix}.json
@@ -183,9 +187,10 @@ process STATS_METRICSINROI {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def suffix = task.ext.first_suffix ? "${task.ext.first_suffix}_stats" : "stats"
-    def output_format = task.ext.output_format ?: 'tsv'  // 'csv' or 'tsv'
-    assert output_format in ['csv', 'tsv'] : "output_format must be either 'csv' or 'tsv'"
+    def suffix = task.ext.suffix ? "${task.ext.suffix}_stats" : "stats"
+    def output_format = task.ext.output_format ?: 'tsv'
+    if ( !(output_format in ['csv', 'tsv']) ) error "[STATS_METRICSINROI] ext.output_format must be one of [csv, tsv], got: ${output_format}."
+    if ( task.ext.use_label && !rois_lut ) error "[STATS_METRICSINROI] ext.use_label needs the rois_lut input (the labels LUT), but it is empty."
     """
     scil_volume_stats_in_ROI -h
     scil_volume_stats_in_labels -h

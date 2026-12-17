@@ -1,5 +1,3 @@
-
-
 process STATS_MERGEJSON {
     tag "$meta.id"
     label 'process_single'
@@ -18,13 +16,21 @@ process STATS_MERGEJSON {
     task.ext.when == null || task.ext.when
 
     script:
-    def prefix = task.ext.prefix ?: "${task.ext.prefix}"
+    def prefix = task.ext.prefix ?: "${meta.id}"
     def suffix = task.ext.suffix ? "${task.ext.suffix}_stats" : "stats"
     def per_point = task.ext.per_point ? true : false
     def average_last_layer = task.ext.average_last_layer ? "--average_last_layer" : ""
     def recursive = task.ext.recursive ? "--recursive" : ""
     def no_list = task.ext.no_list ? "--no_list" : ""
     def stats_over_population = task.ext.stats_over_population ? "--stats_over_population" : ""
+    if ( per_point ) {
+        // per_point merges with --remove_parent_key --recursive, then --recursive.
+        def ignored = ['no_list', 'recursive'].findAll{ task.ext[it] }
+        if ( ignored ) log.warn "[STATS_MERGEJSON] ext.${ignored.join(', ext.')} ignored because ext.per_point is set."
+    }
+    else if ( average_last_layer ) {
+        log.warn "[STATS_MERGEJSON] ext.average_last_layer is ignored because ext.per_point is not set."
+    }
 
     """
     if $per_point;
@@ -47,8 +53,8 @@ process STATS_MERGEJSON {
     """
 
     stub:
-    def suffix = task.ext.first_suffix ? "${task.ext.first_suffix}_stats" : "_stats"
-    def prefix = task.ext.prefix ?: "${task.ext.prefix}"
+    def prefix = task.ext.prefix ?: "${meta.id}"
+    def suffix = task.ext.suffix ? "${task.ext.suffix}_stats" : "stats"
 
     """
     scil_json_merge_entries -h
