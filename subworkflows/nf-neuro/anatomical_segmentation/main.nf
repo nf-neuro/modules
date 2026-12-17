@@ -65,11 +65,11 @@ workflow ANATOMICAL_SEGMENTATION {
                         type = bids[0][1]
                     }
                     // Otherwise, try to extract from filename
-                    else if (fname =~ /(^|[_\-.])t1?([_\-.]|$)/) {
+                    else if (fname =~ /(^|[_\-.])t1w?([_\-.]|$)/) {
                         type = 't1'
-                    } else if (fname =~ /(^|[_\-.])t2?([_\-.]|$)/) {
+                    } else if (fname =~ /(^|[_\-.])t2w?([_\-.]|$)/) {
                         type = 't2'
-                    } else if (fname =~ /(^|[_\-.])pd?([_\-.]|$)/) {
+                    } else if (fname =~ /(^|[_\-.])pdw?([_\-.]|$)/) {
                         type = 'pd'
                     }
 

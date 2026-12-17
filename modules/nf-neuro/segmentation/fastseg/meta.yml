@@ -70,7 +70,7 @@ args:
         CSF. n=4 uses class 2 for WM, class 1 for GM and class 0 for CSF. The
         class 3 is not mapped and not outputted.
 
-        T2 (image_type 2): n=2 uses class 1 for both WM and GM and class 1 for
+        T2 (image_type 2): n=2 uses class 1 for both WM and GM and class 0 for
         CSF. n=3 uses class 2 for WM, class 1 for GM, and class 0 for CSF.
         n=4 uses class 2 for WM, class 1 for GM, and class 0 for CSF. Class 3
         is dark non-brain tissue that is not outputted.
