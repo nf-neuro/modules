@@ -87,7 +87,8 @@ args:
       type: boolean
       description: |
         Save the streamline indices to `<prefix>__<suffix>_indices.json`
-        (emitted on the `indices` channel).
+        (emitted on the `indices` channel). Ignored (with a warning) with
+        lazy_concatenate, for which scilpy does not save indices.
       default: false
   - save_empty:
       type: boolean

@@ -9,7 +9,8 @@ process TRACTOGRAM_MATH {
         tuple val(meta), path(trks), path(reference)
 
     output:
-        tuple val(meta), path("*.trk")                        , emit: trk
+        // includeInputs: the output can have the name of an input (removed below).
+        tuple val(meta), path("*.trk", includeInputs: true)   , emit: trk
         tuple val(meta), path("*_indices.json"), optional: true, emit: indices
         path "versions.yml"                                     , emit: versions
 
@@ -23,18 +24,25 @@ process TRACTOGRAM_MATH {
 
     def prefix = task.ext.prefix ?: "${meta.id}"
     def suffix = task.ext.suffix ?: task.ext.operation
-    def precision = task.ext.precision != null ? "--precision ${task.ext.precision}" : ""
+    def precision = !(task.ext.precision in [null, ""]) ? "--precision ${task.ext.precision}" : ""
     def robust = task.ext.robust ? "--robust" : ""
     def no_metadata = task.ext.no_metadata ? "--no_metadata" : ""
     def fake_metadata = task.ext.fake_metadata ? "--fake_metadata" : ""
     def save_indices = task.ext.save_indices ? "--save_indices ${prefix}__${suffix}_indices.json" : ""
+    if ( save_indices && task.ext.operation == 'lazy_concatenate' ) {
+        log.warn "[TRACTOGRAM_MATH] ext.save_indices is ignored with lazy_concatenate (scilpy does not save indices for it)."
+        save_indices = ""
+    }
     def save_empty = task.ext.save_empty ? "--save_empty" : ""
     def no_bbox_check = task.ext.no_bbox_check ? "--no_bbox_check" : ""
     reference = reference ? "--reference ${reference}" : ""
 
     """
+    # The output name can be an input's name (e.g. ${prefix}__${suffix}.trk):
+    # write to a temporary file, then remove the staged input links (never
+    # their targets, the upstream tasks' files) before renaming.
     scil_tractogram_math $task.ext.operation $trks \
-        ${prefix}__${suffix}.trk \
+        .tmp_math.trk \
         $precision \
         $robust \
         $no_metadata \
@@ -45,10 +53,12 @@ process TRACTOGRAM_MATH {
         $reference \
         -v -f
 
-    if [[ ! -f ${prefix}__${suffix}.trk ]]; then
+    rm -f $trks
+    if [[ ! -f .tmp_math.trk ]]; then
         echo "ERROR: the result of ${task.ext.operation} is empty and was not saved; set ext.save_empty = true to keep an empty ${prefix}__${suffix}.trk." >&2
         exit 1
     fi
+    mv .tmp_math.trk ${prefix}__${suffix}.trk
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
@@ -63,8 +73,12 @@ process TRACTOGRAM_MATH {
 
     def prefix = task.ext.prefix ?: "${meta.id}"
     def suffix = task.ext.suffix ?: task.ext.operation
-    def save_indices = task.ext.save_indices ? "touch ${prefix}__${suffix}_indices.json" : ""
+    if ( task.ext.save_indices && task.ext.operation == 'lazy_concatenate' ) {
+        log.warn "[TRACTOGRAM_MATH] ext.save_indices is ignored with lazy_concatenate (scilpy does not save indices for it)."
+    }
+    def save_indices = task.ext.save_indices && task.ext.operation != 'lazy_concatenate' ? "touch ${prefix}__${suffix}_indices.json" : ""
     """
+    rm -f $trks
     touch ${prefix}__${suffix}.trk
     $save_indices
 

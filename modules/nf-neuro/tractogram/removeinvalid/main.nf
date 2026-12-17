@@ -22,9 +22,9 @@ process TRACTOGRAM_REMOVEINVALID {
     def cut_invalid = task.ext.cut_invalid ? "--cut_invalid" : ""
     def remove_single_point = task.ext.remove_single_point ? "--remove_single_point" : ""
     def remove_overlapping_points = task.ext.remove_overlapping_points ? "--remove_overlapping_points" : ""
-    def threshold = task.ext.threshold != null ? "--threshold ${task.ext.threshold}" : ""
+    def threshold = !(task.ext.threshold in [null, ""]) ? "--threshold ${task.ext.threshold}" : ""
     def no_empty = task.ext.no_empty ? "--no_empty" : ""
-    def min_streamline_count = task.ext.min_streamline_count != null ? task.ext.min_streamline_count : 3
+    def min_streamline_count = !(task.ext.min_streamline_count in [null, ""]) ? task.ext.min_streamline_count : 3
 
     """
     for tractogram in ${tractogram};

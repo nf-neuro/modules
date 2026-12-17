@@ -17,9 +17,9 @@ process TRACTOGRAM_RESAMPLE {
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
 
-    def nb_points = task.ext.nb_points
+    def nb_points = task.ext.nb_points in [null, ""] ? null : task.ext.nb_points
     if ( nb_points != null && nb_points < 2 ) error "[TRACTOGRAM_RESAMPLE] ext.nb_points must be >= 2 (or null to resample the number of streamlines), got: ${nb_points}."
-    def nb_streamlines = task.ext.nb_streamlines != null ? task.ext.nb_streamlines : 1000
+    def nb_streamlines = !(task.ext.nb_streamlines in [null, ""]) ? task.ext.nb_streamlines : 1000
     def never_upsample = task.ext.never_upsample ? "--never_upsample " : ""
     def seed = task.ext.scilpy_rng_seed != null ? "--seed ${task.ext.scilpy_rng_seed} " : ""
     def point_wise_std = task.ext.point_wise_std ? "--point_wise_std ${task.ext.point_wise_std} " : ""
@@ -28,7 +28,8 @@ process TRACTOGRAM_RESAMPLE {
     def compress = task.ext.compress ? "--compress ${task.ext.compress} " : ""
     def keep_invalid = task.ext.keep_invalid ? "--keep_invalid_streamlines " : ""
     def downsample_per_cluster = task.ext.downsample_per_cluster ? "--downsample_per_cluster " : ""
-    def qbx_threshold = task.ext.qbx_threshold != null ? "--qbx_thresholds ${[task.ext.qbx_threshold].flatten().join(' ')} " : ""
+    def qbx_thresholds = [task.ext.qbx_threshold].flatten().findAll { !(it in [null, ""]) }
+    def qbx_threshold = qbx_thresholds ? "--qbx_thresholds ${qbx_thresholds.join(' ')} " : ""
     if ( nb_points == null && qbx_threshold && !downsample_per_cluster ) {
         log.warn "[TRACTOGRAM_RESAMPLE] ext.qbx_threshold is ignored because ext.downsample_per_cluster is not set."
         qbx_threshold = ""
@@ -75,7 +76,7 @@ process TRACTOGRAM_RESAMPLE {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def nb_points = task.ext.nb_points
+    def nb_points = task.ext.nb_points in [null, ""] ? null : task.ext.nb_points
     if ( nb_points != null && nb_points < 2 ) error "[TRACTOGRAM_RESAMPLE] ext.nb_points must be >= 2 (or null to resample the number of streamlines), got: ${nb_points}."
 
     """

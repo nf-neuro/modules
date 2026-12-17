@@ -18,9 +18,9 @@ process TRACTOGRAM_DENSITYMAP {
     def prefix = task.ext.prefix ?: "${meta.id}"
     def binary = ""
     if ( task.ext.binary ) {
-        binary = task.ext.binary_fixed_value != null ? "--binary ${task.ext.binary_fixed_value}" : "--binary"
+        binary = !(task.ext.binary_fixed_value in [null, ""]) ? "--binary ${task.ext.binary_fixed_value}" : "--binary"
     }
-    else if ( task.ext.binary_fixed_value != null ) {
+    else if ( !(task.ext.binary_fixed_value in [null, ""]) ) {
         log.warn "[TRACTOGRAM_DENSITYMAP] ext.binary_fixed_value is ignored because ext.binary is not set."
     }
     def endpoints_only = task.ext.endpoints_only ? "--endpoints_only" : ""
