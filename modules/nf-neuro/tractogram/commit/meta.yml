@@ -213,14 +213,14 @@ args:
       type: float
       description: |
         Parallel diffusivity prior to use for the COMMIT model. Values provided as input will override this parameter.
-      default: 0.0017
+      default: null
   - perp_diff:
       type: float
       description: |
         Perpendicular diffusivity prior to use for the COMMIT model. Values provided as input will override this parameter.
-      default: 0.00051
+      default: null
   - iso_diff:
       type: float
       description: |
         Isotropic diffusivity prior to use for the COMMIT model. Values provided as input will override this parameter.
-      default: 0.002
+      default: null

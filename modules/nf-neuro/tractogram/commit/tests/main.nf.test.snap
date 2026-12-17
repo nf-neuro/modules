@@ -32,16 +32,16 @@
     "tractogram - commit - priors as parameters": {
         "content": [
             "test_tract-wholebrain_desc-filtered_tractogram.trk",
-            "test_model-COMMIT_param-ecvf_map.nii.gz:md5:header,c833c4d022ec195852914e5c3d52205d,data,9d12741be5247c39ada78559673c2a4c",
-            "test_model-COMMIT_param-icvf_map.nii.gz:md5:header,c833c4d022ec195852914e5c3d52205d,data,1972713e935b1740dcc684bc467d46f7",
-            "test_model-COMMIT_param-isovf_map.nii.gz:md5:header,c833c4d022ec195852914e5c3d52205d,data,22786996da76381e300cf046c73261a2",
-            "test_model-COMMIT_param-nrmse_map.nii.gz:md5:header,c833c4d022ec195852914e5c3d52205d,data,10c7164aecea86e2024bcbef735614d7",
-            "test_model-COMMIT_param-rmse_map.nii.gz:md5:header,23bb101bee7bdb9bf7fbd7b535217429,data,b18c2c4dff699a83b435ee796af7fc55",
+            "test_model-COMMIT_param-ecvf_map.nii.gz:md5:header,c833c4d022ec195852914e5c3d52205d,data,39c3c4196bd3affa5ac1a89a19739f35",
+            "test_model-COMMIT_param-icvf_map.nii.gz:md5:header,c833c4d022ec195852914e5c3d52205d,data,5d1b5afaae6914474aad22595b394238",
+            "test_model-COMMIT_param-isovf_map.nii.gz:md5:header,c833c4d022ec195852914e5c3d52205d,data,6783955d4b45d5c5ee49d3041b7f6c18",
+            "test_model-COMMIT_param-nrmse_map.nii.gz:md5:header,c833c4d022ec195852914e5c3d52205d,data,d882d4dbad13ac262857d2e4fcf2df51",
+            "test_model-COMMIT_param-rmse_map.nii.gz:md5:header,72131e155367b3749c738db67027d2db,data,159daf23e3d785b4b93b2b28d6730198",
             [
                 "versions.yml:md5,c89ad93c101b76a0fd4543a9121b1957"
             ]
         ],
-        "timestamp": "2026-12-17T13:50:39.974767",
+        "timestamp": "2026-12-17T14:35:36.897551",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.5"
