@@ -1,2 +1,2 @@
-image/property:
-  - "modules/nf-neuro/image/property/**"
+image/info:
+  - "modules/nf-neuro/image/info/**"

@@ -18,7 +18,7 @@ process QC_GIF {
     def prefix = task.ext.prefix ?: "${meta.id}"
     def title_image1 = task.ext.title_image1 ? task.ext.title_image1 : "image1"
     def title_image2 = task.ext.title_image2 ? task.ext.title_image2 : "image2"
-    def suffix_qc = task.ext.suffix_qc ? "${task.ext.suffix_qc}" : ""
+    def suffix_qc = task.ext.suffix_qc ? "_${task.ext.suffix_qc}" : ""
     def nthreads_mrtrix = task.ext.single_thread ? "-nthreads 0" : "-nthreads ${task.cpus}"
 
     """
@@ -70,7 +70,7 @@ process QC_GIF {
         image2=\$(basename $image2 .nii.gz)
         convert -delay 10 -loop 0 -morph 10 \
             \${image1}_mosaic.png \${image2}_mosaic.png \
-            ${prefix}_${suffix_qc}_screenshots_merged_mqc.gif
+            ${prefix}${suffix_qc}_screenshots_merged_mqc.gif
         # Clean up.
         rm *_mosaic.png
 
@@ -118,7 +118,7 @@ process QC_GIF {
             done
 
             convert -delay 10 -loop 0 -morph 10 \${basename}*_mosaic.png \
-                ${prefix}_${suffix_qc}_screenshots_merged_mqc.gif
+                ${prefix}${suffix_qc}_screenshots_merged_mqc.gif
         fi
     fi
 
@@ -132,7 +132,7 @@ process QC_GIF {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def suffix_qc = task.ext.suffix_qc ? "${task.ext.suffix_qc}" : ""
+    def suffix_qc = task.ext.suffix_qc ? "_${task.ext.suffix_qc}" : ""
     """
     set +e
     function handle_code () {
@@ -147,7 +147,7 @@ process QC_GIF {
     scil_viz_volume_screenshot -h
     convert -h
 
-    touch ${prefix}_${suffix_qc}_screenshots_merged_mqc.gif
+    touch ${prefix}${suffix_qc}_screenshots_merged_mqc.gif
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

@@ -1,2 +1,2 @@
-image/convert:
-  - "modules/nf-neuro/image/convert/**"
+image/convertdwi:
+  - "modules/nf-neuro/image/convertdwi/**"
