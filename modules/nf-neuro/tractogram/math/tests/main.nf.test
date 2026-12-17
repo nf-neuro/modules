@@ -79,6 +79,7 @@ nextflow_process {
 
     test("tractogram - stub") {
         options "-stub"
+        config "./nextflow.config"
         when {
             process {
                 """
@@ -107,6 +108,7 @@ nextflow_process {
     test("tractogram - math - stub-run") {
         tag "stub"
         options "-stub-run"
+        config "./nextflow.config"
         when {
             process {
                 """

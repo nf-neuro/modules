@@ -21,9 +21,9 @@ process TRACTOGRAM_REMOVEINVALID {
     def cut_invalid = task.ext.cut_invalid ? "--cut_invalid" : ""
     def remove_single_point = task.ext.remove_single_point ? "--remove_single_point" : ""
     def remove_overlapping_points = task.ext.remove_overlapping_points ? "--remove_overlapping_points" : ""
-    def threshold = task.ext.threshold ? "--threshold " + task.ext.threshold : ""
+    def threshold = task.ext.threshold != null ? "--threshold ${task.ext.threshold}" : ""
     def no_empty = task.ext.no_empty ? "--no_empty" : ""
-    def min_streamline_count = task.ext.min_streamline_count ?: 3
+    def min_streamline_count = task.ext.min_streamline_count != null ? task.ext.min_streamline_count : 3
 
     """
     for tractogram in ${tractogram};
@@ -43,6 +43,11 @@ process TRACTOGRAM_REMOVEINVALID {
                         $remove_overlapping_points\
                         $threshold\
                         $no_empty -f
+
+        if [[ ! -f ${prefix}__\${bname}${suffix}.\${ext} ]]; then
+            echo "Warning: ${prefix}__\${bname}${suffix}.\${ext} is empty and was not saved (ext.no_empty)."
+            continue
+        fi
 
         nb_streamlines=\$(scil_tractogram_count_streamlines ${prefix}__\${bname}${suffix}.\${ext} --print_count_alone)
 
