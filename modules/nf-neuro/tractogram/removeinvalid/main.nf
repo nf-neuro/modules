@@ -8,7 +8,8 @@ process TRACTOGRAM_REMOVEINVALID {
         tuple val(meta), path(tractogram)
 
     output:
-        tuple val(meta), path("*.{trk,tck}"), emit: tractograms
+        // includeInputs: an output can have the name of an input (removed below).
+        tuple val(meta), path("*.{trk,tck}", includeInputs: true), emit: tractograms
         path "versions.yml"                 , emit: versions
 
     when:
@@ -37,17 +38,23 @@ process TRACTOGRAM_REMOVEINVALID {
             bname=\$(basename \${tractogram} .\${ext} | sed 's/${prefix}_\\+//')
         fi
 
-        scil_tractogram_remove_invalid \$tractogram ${prefix}__\${bname}${suffix}.\${ext}\
+        # The output name can be the input's name (e.g. ${prefix}__AF_L.trk):
+        # write to a temporary file, then remove the staged input link (never
+        # its target, the upstream task's file) before renaming.
+        tmp_out=.tmp_removeinvalid.\${ext}
+        scil_tractogram_remove_invalid \$tractogram \$tmp_out\
                         $cut_invalid\
                         $remove_single_point\
                         $remove_overlapping_points\
                         $threshold\
                         $no_empty -f
+        rm -f \$tractogram
 
-        if [[ ! -f ${prefix}__\${bname}${suffix}.\${ext} ]]; then
+        if [[ ! -f \$tmp_out ]]; then
             echo "Warning: ${prefix}__\${bname}${suffix}.\${ext} is empty and was not saved (ext.no_empty)."
             continue
         fi
+        mv \$tmp_out ${prefix}__\${bname}${suffix}.\${ext}
 
         nb_streamlines=\$(scil_tractogram_count_streamlines ${prefix}__\${bname}${suffix}.\${ext} --print_count_alone)
 
@@ -81,6 +88,7 @@ process TRACTOGRAM_REMOVEINVALID {
             bname=\$(basename \${tractogram} .\${ext} | sed 's/${prefix}_\\+//')
         fi
 
+        rm -f \$tractogram
         touch ${prefix}__\${bname}${suffix}.\${ext}
     done
 

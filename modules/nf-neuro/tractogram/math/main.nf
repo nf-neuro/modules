@@ -45,6 +45,11 @@ process TRACTOGRAM_MATH {
         $reference \
         -v -f
 
+    if [[ ! -f ${prefix}__${suffix}.trk ]]; then
+        echo "ERROR: the result of ${task.ext.operation} is empty and was not saved; set ext.save_empty = true to keep an empty ${prefix}__${suffix}.trk." >&2
+        exit 1
+    fi
+
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         scilpy: \$(uv pip -q -n list | grep scilpy | tr -s ' ' | cut -d' ' -f2)

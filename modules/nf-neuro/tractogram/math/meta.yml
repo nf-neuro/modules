@@ -92,7 +92,8 @@ args:
   - save_empty:
       type: boolean
       description: |
-        If set, we will save all results, even if tractogram if empty.
+        Save the result even if it is empty. Without it, an empty result is not
+        saved and the task stops with an error saying so.
       default: false
   - no_bbox_check:
       type: boolean
