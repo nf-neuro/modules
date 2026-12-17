@@ -20,13 +20,15 @@ process UTILS_DWISHELL {
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
 
+    if ( task.ext.block_size != null && task.ext.block_size < 1 ) {
+        error "[UTILS_DWISHELL] ext.block_size must be an integer >= 1 (number of DWI volumes loaded at a time), got: ${task.ext.block_size}."
+    }
     def out_indices = task.ext.out_indices ? "--out_indices ${prefix}__out_indices" : ''
-    def block_size = task.ext.block_size ? "--block_size ${task.ext.block_size}" : ''
-    def tolerance = task.ext.tolerance ? "--tolerance ${task.ext.tolerance}" : ''
-    def max_shell_bvalue = task.ext.max_shell_bvalue ?: 1500
-    def b0_thr_extract_b0 = task.ext.b0_thr_extract_b0 ?: 10
-    def shell_to_fit = task.ext.shell_to_fit ?: "\$(cut -d ' ' --output-delimiter=\$'\\n' -f 1- ${bval} | awk -F' ' '{v=int(\$1)}{if(v<=${max_shell_bvalue}|| v<=${b0_thr_extract_b0})print v}' | sort | uniq)"
-    def force = task.ext.force ? "-f" : ''
+    def block_size = task.ext.block_size != null ? "--block-size ${task.ext.block_size}" : ''
+    def tolerance = task.ext.tolerance != null ? "--tolerance ${task.ext.tolerance}" : ''
+    def max_shell_bvalue = task.ext.max_shell_bvalue != null ? task.ext.max_shell_bvalue : 1500
+    def b0_thr_extract_b0 = task.ext.b0_thr_extract_b0 != null ? task.ext.b0_thr_extract_b0 : 10
+    def shell_to_fit = task.ext.shell_to_fit != null ? task.ext.shell_to_fit : "\$(cut -d ' ' --output-delimiter=\$'\\n' -f 1- ${bval} | awk -F' ' '{v=int(\$1)}{if(v<=${max_shell_bvalue}|| v<=${b0_thr_extract_b0})print v}' | sort | uniq)"
 
     """
     scil_dwi_extract_shell ${dwi} ${bval} ${bvec} ${shell_to_fit} \
@@ -35,8 +37,7 @@ process UTILS_DWISHELL {
         ${prefix}__bvec_sh_shells \
         ${out_indices} \
         ${block_size} \
-        ${tolerance} \
-        ${force}
+        ${tolerance}
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
@@ -46,6 +47,9 @@ process UTILS_DWISHELL {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    if ( task.ext.block_size != null && task.ext.block_size < 1 ) {
+        error "[UTILS_DWISHELL] ext.block_size must be an integer >= 1 (number of DWI volumes loaded at a time), got: ${task.ext.block_size}."
+    }
 
     """
     scil_dwi_extract_shell -h
@@ -53,9 +57,7 @@ process UTILS_DWISHELL {
     touch ${prefix}__bval_sh_shells
     touch ${prefix}__bvec_sh_shells
 
-    if [[ ${task.ext.out_indices} ]]; then
-        touch ${meta.id}__out_indices
-    fi
+    ${task.ext.out_indices ? "touch ${prefix}__out_indices" : ""}
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

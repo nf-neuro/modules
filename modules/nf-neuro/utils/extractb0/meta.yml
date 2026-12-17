@@ -35,7 +35,7 @@ input:
         pattern: "*.bvec"
         ontologies: []
 args:
-  - extraction_strategy:
+  - b0_extraction_strategy:
       type: string
       description: |
         Extract either:
@@ -43,17 +43,19 @@ args:
         mean b0 (mean),
         mean of each continuous cluster of b0s (cluster-mean),
         first b0 of each continuous cluster of b0s (cluster-first).
-      default: mean
-      choices: all, mean, cluster-mean, cluster-first
+      choices: ["all", "mean", "cluster-mean", "cluster-first"]
+      default: "mean"
   - b0_threshold:
-      type: integer
+      type: float
       description: Threshold under which b-values are considered to be b0s.
       default: 20
   - output_series:
       type: boolean
       description: |
-        If output b0 volume has multiple time points, only outputs a single
-        image instead of a numbered series of images.scil_dwi_extract_b0
+        If true and several b0 volumes are extracted, save them as a numbered
+        series of 3D images (<prefix>_b0_0.nii.gz, <prefix>_b0_1.nii.gz, ...)
+        instead of a single 4D image (<prefix>_b0.nii.gz). Ignored with the
+        mean strategy.
       default: false
   - extract_bval_bvec:
       type: boolean
@@ -70,10 +72,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'test', single_end:false ]`
-      - "*_b0.nii.gz":
+      - "*_b0*.nii.gz":
           type: file
           description: b0 image(s) extracted from the DWI
-          pattern: "*_b0*.{nii,nii.gz}"
+          pattern: "*_b0*.nii.gz"
           ontologies:
             - edam: http://edamontology.org/format_4001 # NIFTI format
   bval:
