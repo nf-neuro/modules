@@ -66,8 +66,17 @@ process TRACKING_LOCALTRACKING {
     if ( task.ext.local_min_len != null && task.ext.local_min_len < 0 ) {
         error "[TRACKING_LOCALTRACKING] ext.local_min_len must be >= 0 (mm), got: ${task.ext.local_min_len}."
     }
-    if ( task.ext.local_min_len != null && task.ext.local_max_len != null && task.ext.local_max_len < task.ext.local_min_len ) {
-        error "[TRACKING_LOCALTRACKING] ext.local_max_len (${task.ext.local_max_len}) must be >= ext.local_min_len (${task.ext.local_min_len})."
+    // An unset length uses scilpy's default: 10 mm (min), 300 mm (max).
+    def local_min_len_used = task.ext.local_min_len != null ? task.ext.local_min_len : 10.0
+    def local_max_len_used = task.ext.local_max_len != null ? task.ext.local_max_len : 300.0
+    if ( local_max_len_used < local_min_len_used ) {
+        error "[TRACKING_LOCALTRACKING] ext.local_max_len (${local_max_len_used}) must be >= ext.local_min_len (${local_min_len_used}). An unset length uses scilpy's default (min 10 mm, max 300 mm)."
+    }
+    if ( task.ext.local_compress_value != null && task.ext.local_compress_value < 0 ) {
+        error "[TRACKING_LOCALTRACKING] ext.local_compress_value must be >= 0 (mm, 0 disables compression), got: ${task.ext.local_compress_value}."
+    }
+    if ( task.ext.enable_gpu && task.ext.gpu_batch_size != null && task.ext.gpu_batch_size < 1 ) {
+        error "[TRACKING_LOCALTRACKING] ext.gpu_batch_size must be an integer >= 1, got: ${task.ext.gpu_batch_size}."
     }
     // Options that only apply to another mode: warn and drop them.
     if ( task.ext.local_step != null && task.ext.local_step_pct != null ) {
@@ -85,7 +94,8 @@ process TRACKING_LOCALTRACKING {
     def local_step = task.ext.local_step != null ? "--step " + task.ext.local_step : ""
     def local_step_pct = task.ext.local_step != null || task.ext.local_step_pct == null ? "" : task.ext.local_step_pct
     def local_rng_seed = task.ext.local_rng_seed != null ? "--seed " + task.ext.local_rng_seed : ""
-    def local_nbr_seeds = "--" + local_seeding + " " + (task.ext.local_nbr_seeds != null ? task.ext.local_nbr_seeds : 1)
+    def local_nbr_seeds_used = task.ext.local_nbr_seeds != null ? task.ext.local_nbr_seeds : 1
+    def local_nbr_seeds = "--" + local_seeding + " " + local_nbr_seeds_used
     def local_min_len = task.ext.local_min_len != null ? "--min_length " + task.ext.local_min_len : ""
     def local_max_len = task.ext.local_max_len != null ? "--max_length " + task.ext.local_max_len : ""
     def local_theta = task.ext.local_theta != null ? "--theta "  + task.ext.local_theta : ""
@@ -155,13 +165,13 @@ process TRACKING_LOCALTRACKING {
             --remove_single_point -f
 
     cat <<-TRACKING_INFO > ${prefix}__local_tracking_config.json
-    {"algorithm": "${task.ext.local_algo}",
-    "fa_tracking_threshold": $task.ext.local_fa_tracking_mask_threshold,
-    "fa_seeding_threshlod": $task.ext.local_fa_seeding_mask_threshold,
-    "seeding_type": "${task.ext.local_seeding}",
-    "tracking_mask": "${task.ext.local_tracking_mask_type}",
-    "nb_seed": $task.ext.local_nbr_seeds,
-    "seeding_mask": "${task.ext.local_seeding_mask_type}",
+    {"algorithm": "${local_algo}",
+    "fa_tracking_threshold": $local_fa_tracking_mask_threshold,
+    "fa_seeding_threshlod": $local_fa_seeding_mask_threshold,
+    "seeding_type": "${local_seeding}",
+    "tracking_mask": "${local_tracking_mask}",
+    "nb_seed": $local_nbr_seeds_used,
+    "seeding_mask": "${local_seeding_mask}",
     "random_seed": $task.ext.local_rng_seed,
     "is_compress": "${compress ? true : false}",
     "compress_value": $task.ext.local_compress_value,
@@ -170,7 +180,7 @@ process TRACKING_LOCALTRACKING {
     "sfthres": $task.ext.local_sfthres,
     "min_len": $task.ext.local_min_len,
     "max_len": $task.ext.local_max_len,
-    "sh_basis": "${task.ext.basis}"}
+    "sh_basis": ${task.ext.basis ? '"' + task.ext.basis + '"' : 'null'}}
     TRACKING_INFO
 
     if $run_qc;
@@ -234,8 +244,17 @@ process TRACKING_LOCALTRACKING {
     if ( task.ext.local_min_len != null && task.ext.local_min_len < 0 ) {
         error "[TRACKING_LOCALTRACKING] ext.local_min_len must be >= 0 (mm), got: ${task.ext.local_min_len}."
     }
-    if ( task.ext.local_min_len != null && task.ext.local_max_len != null && task.ext.local_max_len < task.ext.local_min_len ) {
-        error "[TRACKING_LOCALTRACKING] ext.local_max_len (${task.ext.local_max_len}) must be >= ext.local_min_len (${task.ext.local_min_len})."
+    // An unset length uses scilpy's default: 10 mm (min), 300 mm (max).
+    def local_min_len_used = task.ext.local_min_len != null ? task.ext.local_min_len : 10.0
+    def local_max_len_used = task.ext.local_max_len != null ? task.ext.local_max_len : 300.0
+    if ( local_max_len_used < local_min_len_used ) {
+        error "[TRACKING_LOCALTRACKING] ext.local_max_len (${local_max_len_used}) must be >= ext.local_min_len (${local_min_len_used}). An unset length uses scilpy's default (min 10 mm, max 300 mm)."
+    }
+    if ( task.ext.local_compress_value != null && task.ext.local_compress_value < 0 ) {
+        error "[TRACKING_LOCALTRACKING] ext.local_compress_value must be >= 0 (mm, 0 disables compression), got: ${task.ext.local_compress_value}."
+    }
+    if ( task.ext.enable_gpu && task.ext.gpu_batch_size != null && task.ext.gpu_batch_size < 1 ) {
+        error "[TRACKING_LOCALTRACKING] ext.gpu_batch_size must be an integer >= 1, got: ${task.ext.gpu_batch_size}."
     }
     """
     scil_tracking_local -h

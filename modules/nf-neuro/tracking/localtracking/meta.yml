@@ -93,10 +93,9 @@ args:
       description: Seeding strategy, either Number Per Voxel (npv) or Number Total (nt).
   - local_nbr_seeds:
       type: integer
-      default: 1
       description: |
         Number of seeds per voxel (if npv) or total number of seeds (if nt).
-        Required with local_seeding 'nt'.
+        When unset, 1 seed per voxel with 'npv'; required with local_seeding 'nt'.
   - local_min_len:
       type: float
       default: 10.0

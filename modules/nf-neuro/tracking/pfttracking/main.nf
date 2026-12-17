@@ -59,8 +59,14 @@ process TRACKING_PFTTRACKING {
     positive.findAll{ name, unit -> task.ext[name] != null && task.ext[name] <= 0 }.each{ name, unit ->
         error "[TRACKING_PFTTRACKING] ext.${name} must be > 0 (${unit}), got: ${task.ext[name]}."
     }
-    if ( task.ext.pft_min_len != null && task.ext.pft_max_len != null && task.ext.pft_max_len < task.ext.pft_min_len ) {
-        error "[TRACKING_PFTTRACKING] ext.pft_max_len (${task.ext.pft_max_len}) must be >= ext.pft_min_len (${task.ext.pft_min_len})."
+    // An unset length uses scilpy's default: 10 mm (min), 300 mm (max).
+    def pft_min_len_used = task.ext.pft_min_len != null ? task.ext.pft_min_len : 10.0
+    def pft_max_len_used = task.ext.pft_max_len != null ? task.ext.pft_max_len : 300.0
+    if ( pft_max_len_used < pft_min_len_used ) {
+        error "[TRACKING_PFTTRACKING] ext.pft_max_len (${pft_max_len_used}) must be >= ext.pft_min_len (${pft_min_len_used}). An unset length uses scilpy's default (min 10 mm, max 300 mm)."
+    }
+    if ( task.ext.pft_compress_value != null && task.ext.pft_compress_value < 0 ) {
+        error "[TRACKING_PFTTRACKING] ext.pft_compress_value must be >= 0 (mm, 0 disables compression), got: ${task.ext.pft_compress_value}."
     }
     // Options that only apply to another mode: warn and drop them.
     if ( task.ext.pft_step != null && task.ext.pft_step_pct != null ) {
@@ -73,7 +79,8 @@ process TRACKING_PFTTRACKING {
     def pft_rng_seed = task.ext.pft_rng_seed != null ? "--seed " + task.ext.pft_rng_seed : ""
     def compress = task.ext.pft_compress_value ? "--compress " + task.ext.pft_compress_value : ""
     def algo = "--algo " + pft_algo
-    def pft_nbr_seeds = "--" + pft_seeding + " " + (task.ext.pft_nbr_seeds != null ? task.ext.pft_nbr_seeds : 5)
+    def pft_nbr_seeds_used = task.ext.pft_nbr_seeds != null ? task.ext.pft_nbr_seeds : 5
+    def pft_nbr_seeds = "--" + pft_seeding + " " + pft_nbr_seeds_used
     def pft_step = task.ext.pft_step != null ? "--step "  + task.ext.pft_step : ""
     def pft_step_pct = task.ext.pft_step != null || task.ext.pft_step_pct == null ? "" : task.ext.pft_step_pct
     def pft_theta = task.ext.pft_theta != null ? "--theta "  + task.ext.pft_theta : ""
@@ -132,9 +139,9 @@ process TRACKING_PFTTRACKING {
         --remove_single_point -f
 
     cat <<-TRACKING_INFO > ${prefix}__pft_tracking_config.json
-    {"algorithm": "${task.ext.pft_algo}",
-    "seeding_type": "${task.ext.pft_seeding}",
-    "nb_seed": $task.ext.pft_nbr_seeds,
+    {"algorithm": "${pft_algo}",
+    "seeding_type": "${pft_seeding}",
+    "nb_seed": $pft_nbr_seeds_used,
     "seeding_mask": "${pft_seeding_mask}",
     "random_seed": $task.ext.pft_rng_seed,
     "is_compress": "${compress ? true : false}",
@@ -148,7 +155,7 @@ process TRACKING_PFTTRACKING {
     "particles": $task.ext.pft_particles,
     "back": $task.ext.pft_back,
     "forward": $task.ext.pft_front,
-    "sh_basis": "${task.ext.basis}"}
+    "sh_basis": ${task.ext.basis ? '"' + task.ext.basis + '"' : 'null'}}
     TRACKING_INFO
 
     if $run_qc;
@@ -203,8 +210,14 @@ process TRACKING_PFTTRACKING {
     positive.findAll{ name, unit -> task.ext[name] != null && task.ext[name] <= 0 }.each{ name, unit ->
         error "[TRACKING_PFTTRACKING] ext.${name} must be > 0 (${unit}), got: ${task.ext[name]}."
     }
-    if ( task.ext.pft_min_len != null && task.ext.pft_max_len != null && task.ext.pft_max_len < task.ext.pft_min_len ) {
-        error "[TRACKING_PFTTRACKING] ext.pft_max_len (${task.ext.pft_max_len}) must be >= ext.pft_min_len (${task.ext.pft_min_len})."
+    // An unset length uses scilpy's default: 10 mm (min), 300 mm (max).
+    def pft_min_len_used = task.ext.pft_min_len != null ? task.ext.pft_min_len : 10.0
+    def pft_max_len_used = task.ext.pft_max_len != null ? task.ext.pft_max_len : 300.0
+    if ( pft_max_len_used < pft_min_len_used ) {
+        error "[TRACKING_PFTTRACKING] ext.pft_max_len (${pft_max_len_used}) must be >= ext.pft_min_len (${pft_min_len_used}). An unset length uses scilpy's default (min 10 mm, max 300 mm)."
+    }
+    if ( task.ext.pft_compress_value != null && task.ext.pft_compress_value < 0 ) {
+        error "[TRACKING_PFTTRACKING] ext.pft_compress_value must be >= 0 (mm, 0 disables compression), got: ${task.ext.pft_compress_value}."
     }
 
     """

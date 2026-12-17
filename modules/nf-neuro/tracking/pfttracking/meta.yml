@@ -97,10 +97,9 @@ args:
       description: Seeding strategy, either Number Per Voxel (npv) or Number Total (nt).
   - pft_nbr_seeds:
       type: integer
-      default: 5
       description: |
         Number of seeds per voxel (if npv) or total number of seeds (if nt).
-        Required with pft_seeding 'nt'.
+        When unset, 5 seeds per voxel with 'npv'; required with pft_seeding 'nt'.
   - pft_min_len:
       type: float
       default: 10.0
