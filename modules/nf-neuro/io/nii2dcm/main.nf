@@ -16,23 +16,28 @@ process IO_NII2DCM {
 
     script:
     def nthreads_mrtrix = task.ext.single_thread ? "-nthreads 0" : "-nthreads ${task.cpus}"
-    String nifti_list = niftis.join(" ")
+    // Single-quote values for bash: no $, ` or " expansion, spaces kept.
+    def shell_quote = { value -> "'" + value.toString().replace("'", "'\\''") + "'" }
+    String nifti_list = (niftis instanceof List ? niftis : [niftis]).collect { shell_quote(it) }.join(" ")
 
-    def study_description = task.ext.study_description ? "--study_description \"${task.ext.study_description}\"" : ""
-    def protocol_name = task.ext.protocol_name ? "--protocol_name \"${task.ext.protocol_name}\"" : ""
+    def study_description = task.ext.study_description ? "--study_description ${shell_quote(task.ext.study_description)}" : ""
+    def protocol_name = task.ext.protocol_name ? "--protocol_name ${shell_quote(task.ext.protocol_name)}" : ""
     // nii2dcm -r takes a single reference DICOM file.
     def dicom_files = dicom instanceof List ? dicom : (dicom ? [dicom] : [])
     if ( dicom_files.size() > 1 ) {
         error "[IO_NII2DCM] The dicom input takes a single reference DICOM file, got ${dicom_files.size()}: ${dicom_files.collect { it.name }.join(", ")}."
     }
-    def reference_dicom = dicom ? "-r ${dicom}" : ""
+    if ( dicom_files && dicom_files[0].isDirectory() ) {
+        error "[IO_NII2DCM] The dicom input takes a single reference DICOM file, got a directory: ${dicom_files[0].name}. Pass one file from it (e.g. ${dicom_files[0].name}/<file>.dcm)."
+    }
+    def reference_dicom = dicom ? "-r ${shell_quote(dicom)}" : ""
 
     """
     ${task.ext.mrtrix_rng_seed != null ? "export MRTRIX_RNG_SEED=${task.ext.mrtrix_rng_seed}" : ""}
 
     for n in ${nifti_list};
     do
-        mrconvert \${n} \${n} -stride -2,-1,3 -force ${nthreads_mrtrix}
+        mrconvert "\${n}" "\${n}" -stride -2,-1,3 -force ${nthreads_mrtrix}
     done
     convert_nii2dcm.py ${nifti_list} DICOM/ -d MR \
         --series_description ${nifti_list} \
@@ -50,6 +55,9 @@ process IO_NII2DCM {
     def dicom_files = dicom instanceof List ? dicom : (dicom ? [dicom] : [])
     if ( dicom_files.size() > 1 ) {
         error "[IO_NII2DCM] The dicom input takes a single reference DICOM file, got ${dicom_files.size()}: ${dicom_files.collect { it.name }.join(", ")}."
+    }
+    if ( dicom_files && dicom_files[0].isDirectory() ) {
+        error "[IO_NII2DCM] The dicom input takes a single reference DICOM file, got a directory: ${dicom_files[0].name}. Pass one file from it (e.g. ${dicom_files[0].name}/<file>.dcm)."
     }
     """
     convert_nii2dcm.py -h
