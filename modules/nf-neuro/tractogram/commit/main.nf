@@ -3,7 +3,7 @@ process TRACTOGRAM_COMMIT {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "scilus/scilpy:2.2.2_cpu"
+    container "scilus/scilpy:2.3.0_cpu"
 
     input:
     tuple val(meta), path(tractogram), path(dwi), path(bval), path(bvec), path(peaks), path(reference), val(para_diff), val(perp_diff), val(iso_diff)

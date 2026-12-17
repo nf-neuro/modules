@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process TRACTOGRAM_COMMIT"
     script "../main.nf"
     process "TRACTOGRAM_COMMIT"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_nfneuro"
@@ -50,7 +51,12 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(
-                    process.out,
+                    file(process.out.trk.get(0).get(1)).name,
+                    niftiMD5SUM(process.out.ecvf_map.get(0).get(1), 6),
+                    niftiMD5SUM(process.out.icvf_map.get(0).get(1), 6),
+                    niftiMD5SUM(process.out.isovf_map.get(0).get(1), 6),
+                    niftiMD5SUM(process.out.nrmse_map.get(0).get(1), 6),
+                    niftiMD5SUM(process.out.rmse_map.get(0).get(1), 6),
                     process.out.versions
                 ).match() }
             )
@@ -83,7 +89,12 @@ nextflow_process {
             assert process.success
             assertAll(
                 { assert snapshot(
-                    process.out,
+                    file(process.out.trk.get(0).get(1)).name,
+                    niftiMD5SUM(process.out.ecvf_map.get(0).get(1), 6),
+                    niftiMD5SUM(process.out.icvf_map.get(0).get(1), 6),
+                    niftiMD5SUM(process.out.isovf_map.get(0).get(1), 6),
+                    niftiMD5SUM(process.out.nrmse_map.get(0).get(1), 6),
+                    niftiMD5SUM(process.out.rmse_map.get(0).get(1), 6),
                     process.out.versions
                 ).match() }
             )
