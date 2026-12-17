@@ -35,7 +35,7 @@ process SEGMENTATION_FASTSEG {
     }
 
     // Fast produces segmentation that are indexed from 0 to nb_class - 1.
-    // Sorting is by ascending intensity means.
+    // Sorting is by ascending intensity means for T1w and PDw, but descending for T2w.
     // To support all possible configs of nb_class and image type, we need
     // a mapping from the index to GM, WM and CSF.
     def image_type_index = [
@@ -45,9 +45,9 @@ process SEGMENTATION_FASTSEG {
             4: [wm: 2, gm: 1, csf: 0], // n=4: Additional class for hyperintense lesions based on FSL docs
         ],
         2: [ // For T2 images
-            2: [wm: 0, gm: 0, csf: 1], // n=2: WM and GM are the same class, CSF is 0
-            3: [wm: 0, gm: 1, csf: 2], // n=3: All separated
-            4: [wm: 1, gm: 2, csf: 3], // n=4: Additional class for dark non-brain matter based on FSL docs
+            2: [wm: 1, gm: 1, csf: 0], // n=2: WM and GM are the same class, CSF is 0
+            3: [wm: 2, gm: 1, csf: 0], // n=3: All separated
+            4: [wm: 2, gm: 1, csf: 0], // n=4: Additional class for dark non-brain matter based on FSL docs
         ],
         3: [ // For PD images
             2: [wm: 0, gm: 1, csf: 1], // n=2: GM and CSF are the same class, WM is 0
@@ -56,15 +56,6 @@ process SEGMENTATION_FASTSEG {
         ],
     ]
     def class_idx = image_type_index[image_type_int][nb_class_int]
-    if ( class_idx.wm < 0 || class_idx.wm >= (nb_class_int) ) {
-        error "Invalid wm_class '${class_idx.wm}'. Class index must be between 0 and ${nb_class_int - 1}."
-    }
-    if ( class_idx.gm < 0 || class_idx.gm >= (nb_class_int) ) {
-        error "Invalid gm_class '${class_idx.gm}'. Class index must be between 0 and ${nb_class_int - 1}."
-    }
-    if ( class_idx.csf < 0 || class_idx.csf >= (nb_class_int) ) {
-        error "Invalid csf_class '${class_idx.csf}'. Class index must be between 0 and ${nb_class_int - 1}."
-    }
 
     def nb_iter = task.ext.nb_iter != null ? "-I $task.ext.nb_iter" : ""
     def low_pass = task.ext.low_pass != null ? "-l $task.ext.low_pass" : ""

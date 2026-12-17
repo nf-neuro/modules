@@ -37,17 +37,17 @@
     },
     "segmentation - fastseg - T2w": {
         "content": [
-            "test__mask_wm.nii.gz:md5:header,bddac91e8e58919b759f9c19ac966727,data,50142f33eb5bf5047b17929cc2b47b18",
+            "test__mask_wm.nii.gz:md5:header,bddac91e8e58919b759f9c19ac966727,data,57de01a6a9e4d14cb943974f96dd78ac",
             "test__mask_gm.nii.gz:md5:header,bddac91e8e58919b759f9c19ac966727,data,9b1c0e3e7f4a037727a0ccb009e8d0ad",
-            "test__mask_csf.nii.gz:md5:header,bddac91e8e58919b759f9c19ac966727,data,57de01a6a9e4d14cb943974f96dd78ac",
-            "test__map_wm.nii.gz:md5:header,e8cd5ddb6833445392a31c0a7a2d383e,data,9ba19a89d8f0c667ef0a1052f3975a20",
+            "test__mask_csf.nii.gz:md5:header,bddac91e8e58919b759f9c19ac966727,data,50142f33eb5bf5047b17929cc2b47b18",
+            "test__map_wm.nii.gz:md5:header,e8cd5ddb6833445392a31c0a7a2d383e,data,e78450487dadbe9f46ab557686faf960",
             "test__map_gm.nii.gz:md5:header,e8cd5ddb6833445392a31c0a7a2d383e,data,613317a2f46fe11ebf361e89ed0f7f12",
-            "test__map_csf.nii.gz:md5:header,e8cd5ddb6833445392a31c0a7a2d383e,data,e78450487dadbe9f46ab557686faf960",
+            "test__map_csf.nii.gz:md5:header,e8cd5ddb6833445392a31c0a7a2d383e,data,9ba19a89d8f0c667ef0a1052f3975a20",
             [
                 "versions.yml:md5,f716b51dc7e93b4d88f1af6fd6717936"
             ]
         ],
-        "timestamp": "2026-12-16T16:10:06.708495",
+        "timestamp": "2026-12-17T11:37:17.486581",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.5"

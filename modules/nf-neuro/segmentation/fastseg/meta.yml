@@ -47,7 +47,7 @@ input:
         description: |
           FAST image type passed to `fast -t`. 1 is T1-weighted, 2 is
           T2-weighted, and 3 is proton density. Tissue order follows
-          intensity: T1 is CSF < GM < WM, while T2 and PD are WM < GM < CSF.
+          ascending intensity means for T1w and PDw, but descending for T2w.
         choices:
           - 1
           - 2
@@ -62,17 +62,17 @@ args:
       type: integer
       description: |
         Number of tissue classes passed to `fast -n`. Allowed values are 2, 3,
-        and 4. FAST class indices (the `_seg_N` / `_pve_N` suffix) are sorted By
-        ascending intensity means and are assigned to WM, GM, and CSF as follows:
+        and 4. FAST class indices (the `_seg_N` / `_pve_N` suffix) are sorted by
+        ascending intensity means for T1w and PDw, but descending for T2w.
 
         T1 (image_type 1): n=2 uses class 1 for WM and class 0 for GM and
-        CSF. n=2 uses class 2 for WM, class 1 for GM, and class 0 for
+        CSF. n=3 uses class 2 for WM, class 1 for GM, and class 0 for
         CSF. n=4 uses class 2 for WM, class 1 for GM and class 0 for CSF. The
         class 3 is not mapped and not outputted.
 
-        T2 (image_type 2): n=2 uses class 1 for both WM and class 1 for
-        CSF and GM. n=3 uses class 0 for WM, class 1 for GM, and class 2 for CSF.
-        n=4 uses class 1 for WM, class 2 for GM, and class 3 for CSF. Class 0
+        T2 (image_type 2): n=2 uses class 1 for both WM and GM and class 1 for
+        CSF. n=3 uses class 2 for WM, class 1 for GM, and class 0 for CSF.
+        n=4 uses class 2 for WM, class 1 for GM, and class 0 for CSF. Class 3
         is dark non-brain tissue that is not outputted.
 
         PD (image_type 3): n=2 uses class 0 for WM and class 1 for both GM and

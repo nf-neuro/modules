@@ -55,18 +55,31 @@ workflow ANATOMICAL_SEGMENTATION {
                     .combine(channel.of(options.image_type))
                     .map{ meta, _image, type -> [meta, type] }
             } else {
-                ch_image_type = ch_image.map{ it ->
-                    def fname = it[1].name.toLowerCase()
-                    if ( fname =~ /(^|[_\-.])t1w?([_\-.]|$)/ ) {
-                        return [it[0], 1]
-                    } else if ( fname =~ /(^|[_\-.])t2w?([_\-.]|$)/ ) {
-                        return [it[0], 2]
-                    } else if ( fname =~ /(^|[_\-.])pdw?([_\-.]|$)/ ) {
-                        return [it[0], 3]
-                    } else {
-                        log.info "Image type not found, defaulting to T1w."
-                        return [it[0], 1]
+                ch_image_type = ch_image.map{ meta, image ->
+                    def fname = image.name.toLowerCase()
+                    def type = null
+
+                    // Try to extract BIDS suffix
+                    def bids = (fname =~ /_(t1w?|t2w?|pdw?)\.nii(\.gz)?$/)
+                    if ( bids ) {
+                        type = bids[0][1]
                     }
+                    // Otherwise, try to extract from filename
+                    else if (fname =~ /(^|[_\-.])t1?([_\-.]|$)/) {
+                        type = 't1'
+                    } else if (fname =~ /(^|[_\-.])t2?([_\-.]|$)/) {
+                        type = 't2'
+                    } else if (fname =~ /(^|[_\-.])pd?([_\-.]|$)/) {
+                        type = 'pd'
+                    }
+
+                    // Map to image type
+                    def key = type ? type.replaceFirst(/w$/, '') : null
+                    if (key == "t1") return [meta, 1]
+                    if (key == "t2") return [meta, 2]
+                    if (key == "pd") return [meta, 3]
+                    log.info "Image type not found, defaulting to T1w."
+                    return [meta, 1]
                 }
             }
 
