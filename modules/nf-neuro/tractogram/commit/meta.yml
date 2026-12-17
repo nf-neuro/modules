@@ -1,77 +1,226 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-# # TODO nf-core: Add a description of the module and list keywords
 name: "tractogram_commit"
-description: write your description here
-keywords:
-  - sort
-  - example
-  - genomics
-tools:
-  ## TODO nf-core: Add a description and other details for the software below
-  - "tractogram":
-      description: ""
-      homepage: ""
-      documentation: ""
-      tool_dev_url: ""
-      doi: ""
-      licence: null
-      identifier: null
+description: |
+  Convex Optimization Modeling for Microstructure Informed Tractography (COMMIT)
+  estimates, globally, how a given tractogram explains the DWI in terms of signal
+  fit, assuming a certain forward microstructure model. It assigns a weight to
+  each streamline, which represents how well it explains the DWI signal globally.
+  The default forward microstructure model is stick-zeppelin-ball, which requires
+  multi-shell data and a peak file (principal fiber directions in each voxel,
+  typically from a field of fODFs).
 
+  It is possible to use the ball-and-stick model for single-shell and multi-shell
+  data. In this case, the peak file is not mandatory. Multi-shell should follow a
+  "NODDI protocol" (low and high b-values), multiple shells with similar b-values
+  should not be used with COMMIT.
+keywords:
+  - tractogram
+  - filtering
+  - COMMIT
+  - false positive
+authors:
+  - "@gagnonanthony"
+maintainers:
+  - "@gagnonanthony"
 input:
-  ### TODO nf-core: Add a description of all of the variables used as input
   - - meta:
         type: map
         description: |
           Groovy Map containing sample information
           e.g. `[ id:'sample1' ]`
-    - bam:
+    - tractogram:
         type: file
-        description: Sorted BAM/CRAM/SAM file
-        pattern: "*.{bam,cram,sam}"
+        description: Tractogram file
+        pattern: "*.{trk,h5,tck}"
+        ontologies: []
+    - dwi:
+        type: file
+        description: DWI file
+        pattern: "*.{nii.gz,nii}"
         ontologies:
-          - edam: "http://edamontology.org/format_2572" # BAM
-          - edam: "http://edamontology.org/format_2573" # CRAM
-          - edam: "http://edamontology.org/format_3462" # SAM
-
+          - edam: "http://edamontology.org/format_3989"
+    - bval:
+        type: file
+        description: B-value file
+        pattern: "*.{bval}"
+        ontologies: []
+    - bvec:
+        type: file
+        description: B-vector file
+        pattern: "*.{bvec}"
+        ontologies: []
+    - peaks:
+        type: file
+        description: Peaks file containing fiber directions in each voxel
+        pattern: "*.{nii.gz,nii}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3989"
+    - reference:
+        type: file
+        description: Reference file (only for tck input tractogram)
+        pattern: "*.{nii.gz,nii}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3989"
+    - para_diff:
+        type: float
+        description: Parallel diffusivity prior to use for COMMIT model.
+    - perp_diff:
+        type: float
+        description: Perpendicular diffusivity prior to use for COMMIT model.
+    - iso_diff:
+        type: float
+        description: Isotropic diffusivity prior to use for COMMIT model.
 output:
-  ### TODO nf-core: Add a description of all of the variables used as output
-  bam:
+  h5:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1' ]`
-      - "*.bam":
+      - "*.h5":
           type: file
-          description: Sorted BAM/CRAM/SAM file
-          pattern: "*.{bam,cram,sam}"
+          description: Filtered hdf5 output file.
+          pattern: "*.{h5}"
+          ontologies: []
+  trk:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.trk":
+          type: file
+          description: Filtered trk output file.
+          pattern: "*.{trk}"
+          ontologies: []
+  ecvf_map:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*ecvf_map.nii.gz":
+          type: file
+          description: ECVF map file.
+          pattern: "*.nii.gz"
           ontologies:
-            - edam: "http://edamontology.org/format_2572" # BAM
-            - edam: "http://edamontology.org/format_2573" # CRAM
-            - edam: "http://edamontology.org/format_3462" # SAM
-  versions_tractogram:
-    - - "${task.process}":
-          type: string
-          description: The name of the process
-      - "tractogram":
-          type: string
-          description: The name of the tool
-      - "tractogram --version":
-          type: eval
-          description: The expression to obtain the version of the tool
-
-topics:
+            - edam: "http://edamontology.org/format_3989"
+  icvf_map:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*icvf_map.nii.gz":
+          type: file
+          description: ICVF map file.
+          pattern: "*.nii.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_3989"
+  isovf_map:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*isovf_map.nii.gz":
+          type: file
+          description: ISOVF map file.
+          pattern: "*.nii.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_3989"
+  nrmse_map:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*-nrmse_map.nii.gz":
+          type: file
+          description: NRMSE map file.
+          pattern: "*.nii.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_3989"
+  rmse_map:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*-rmse_map.nii.gz":
+          type: file
+          description: RMSE map file.
+          pattern: "*.nii.gz"
+          ontologies:
+            - edam: "http://edamontology.org/format_3989"
   versions:
-    - - ${task.process}:
-          type: string
-          description: The name of the process
-      - tractogram:
-          type: string
-          description: The name of the tool
-      - tractogram --version:
-          type: eval
-          description: The expression to obtain the version of the tool
-authors:
-  - "@gagnonanthony"
-maintainers:
-  - "@gagnonanthony"
+    - versions.yml:
+        type: file
+        description: File containing software versions
+        pattern: versions.yml
+        ontologies:
+          - edam: http://edamontology.org/format_3750 # YAML
+tools:
+  - "scilpy":
+      description: |
+        The Sherbrooke Connectivity Imaging Lab (SCIL) Python dMRI processing toolbox.
+      homepage: "https://github.com/scilus/scilpy"
+      documentation: "https://scilpy.readthedocs.io/"
+      doi: "10.52294/001c.154022"
+      licence:
+        - "MIT"
+args:
+  - replace_bad_voxels:
+      type: float
+      description: |
+        If provided, will replace all NaN of inf voxels with the given value.
+      default: null
+  - ball_stick:
+      type: boolean
+      description: |
+        If set, will use the ball-and-stick model rather than the stick-zeppelin-ball model.
+      default: false
+  - commit2:
+      type: boolean
+      description: |
+        If set, will use the COMMIT2 model. Requires a decomposed hdf5 file as input.
+      default: false
+  - commit2_lambda:
+      type: float
+      description: |
+        If provided, will use the given lambda value for the COMMIT2 model.
+      default: 0.001
+  - nbr_dir:
+      type: integer
+      description: |
+        If provided, will use the given number of directions.
+      default: 500
+  - nbr_iter:
+      type: integer
+      description: |
+        If provided, will use the given number of iterations.
+      default: 1000
+  - tolerance:
+      type: integer
+      description: |
+        If provided, will use the given tolerance to identify b0 shells (-threshold, 0, +threshold).
+      default: 20
+  - single_thread:
+      type: boolean
+      description: |
+        If set, will use a single thread for the COMMIT2 model.
+      default: false
+  - para_diff:
+      type: float
+      description: |
+        Parallel diffusivity prior to use for the COMMIT model. Values provided as input will override this parameter.
+      default: 0.0017
+  - perp_diff:
+      type: float
+      description: |
+        Perpendicular diffusivity prior to use for the COMMIT model. Values provided as input will override this parameter.
+      default: 0.00051
+  - iso_diff:
+      type: float
+      description: |
+        Isotropic diffusivity prior to use for the COMMIT model. Values provided as input will override this parameter.
+      default: 0.002

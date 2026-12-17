@@ -1,0 +1,282 @@
+{
+    "tractogram - commit - priors as input": {
+        "content": [
+            {
+                "0": [
+                    
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_tract-wholebrain_desc-filtered_tractogram.trk:md5,29e07eee926d8e028be2995751a12c9b"
+                    ]
+                ],
+                "2": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-ecvf_map.nii.gz:md5,2bd15cd721012dcbb42ab3a8eafc8400"
+                    ]
+                ],
+                "3": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-icvf_map.nii.gz:md5,1acd8372fe2590dabf317df44db8489e"
+                    ]
+                ],
+                "4": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-isovf_map.nii.gz:md5,cab46c0564014bba711150432ce79bc7"
+                    ]
+                ],
+                "5": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-nrmse_map.nii.gz:md5,e2206077543b31bf4441f7245dfba4fa"
+                    ]
+                ],
+                "6": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-rmse_map.nii.gz:md5,25d8ce5daddac401498aeec4133b0810"
+                    ]
+                ],
+                "7": [
+                    "versions.yml:md5,8559416159ce004eea916103ceeef172"
+                ],
+                "ecvf_map": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-ecvf_map.nii.gz:md5,2bd15cd721012dcbb42ab3a8eafc8400"
+                    ]
+                ],
+                "h5": [
+                    
+                ],
+                "icvf_map": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-icvf_map.nii.gz:md5,1acd8372fe2590dabf317df44db8489e"
+                    ]
+                ],
+                "isovf_map": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-isovf_map.nii.gz:md5,cab46c0564014bba711150432ce79bc7"
+                    ]
+                ],
+                "nrmse_map": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-nrmse_map.nii.gz:md5,e2206077543b31bf4441f7245dfba4fa"
+                    ]
+                ],
+                "rmse_map": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-rmse_map.nii.gz:md5,25d8ce5daddac401498aeec4133b0810"
+                    ]
+                ],
+                "trk": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_tract-wholebrain_desc-filtered_tractogram.trk:md5,29e07eee926d8e028be2995751a12c9b"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,8559416159ce004eea916103ceeef172"
+                ]
+            },
+            [
+                "versions.yml:md5,8559416159ce004eea916103ceeef172"
+            ]
+        ],
+        "timestamp": "2026-12-17T09:48:52.855397",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.5"
+        }
+    },
+    "tractogram - commit - stub": {
+        "content": [
+            [
+                "versions.yml:md5,8559416159ce004eea916103ceeef172"
+            ]
+        ],
+        "timestamp": "2026-12-17T09:39:40.465861",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.5"
+        }
+    },
+    "tractogram - commit - priors as parameters": {
+        "content": [
+            {
+                "0": [
+                    
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_tract-wholebrain_desc-filtered_tractogram.trk:md5,742848f675d4f869950311660094be7e"
+                    ]
+                ],
+                "2": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-ecvf_map.nii.gz:md5,e9c058d29336c42bf4e6eeb6686b8a24"
+                    ]
+                ],
+                "3": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-icvf_map.nii.gz:md5,45dbe8796b504510cf7c72432b8a37a9"
+                    ]
+                ],
+                "4": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-isovf_map.nii.gz:md5,d868136f85b38885bf3d7a5d6691a5d9"
+                    ]
+                ],
+                "5": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-nrmse_map.nii.gz:md5,71d0f49cd0210a244048edbc8f03c4bc"
+                    ]
+                ],
+                "6": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-rmse_map.nii.gz:md5,bc32c9673dec12ef1766fd5d5ccd55da"
+                    ]
+                ],
+                "7": [
+                    "versions.yml:md5,8559416159ce004eea916103ceeef172"
+                ],
+                "ecvf_map": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-ecvf_map.nii.gz:md5,e9c058d29336c42bf4e6eeb6686b8a24"
+                    ]
+                ],
+                "h5": [
+                    
+                ],
+                "icvf_map": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-icvf_map.nii.gz:md5,45dbe8796b504510cf7c72432b8a37a9"
+                    ]
+                ],
+                "isovf_map": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-isovf_map.nii.gz:md5,d868136f85b38885bf3d7a5d6691a5d9"
+                    ]
+                ],
+                "nrmse_map": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-nrmse_map.nii.gz:md5,71d0f49cd0210a244048edbc8f03c4bc"
+                    ]
+                ],
+                "rmse_map": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_model-COMMIT_param-rmse_map.nii.gz:md5,bc32c9673dec12ef1766fd5d5ccd55da"
+                    ]
+                ],
+                "trk": [
+                    [
+                        {
+                            "id": "test",
+                            "single_end": false
+                        },
+                        "test_tract-wholebrain_desc-filtered_tractogram.trk:md5,742848f675d4f869950311660094be7e"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,8559416159ce004eea916103ceeef172"
+                ]
+            },
+            [
+                "versions.yml:md5,8559416159ce004eea916103ceeef172"
+            ]
+        ],
+        "timestamp": "2026-12-17T09:43:23.330909",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.5"
+        }
+    }
+}
