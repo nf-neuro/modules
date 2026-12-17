@@ -52,7 +52,9 @@ args:
       default: 0.062
   - dilate_b0_mask_prelim_brain_extraction:
       type: integer
-      description: Number of dilation passes applied to the preliminary b0 brain mask, when TOPUP was not run.
+      description: |
+        Number of dilation passes applied to the preliminary b0 brain mask, when TOPUP
+        was not run. 0 means no dilation; negative values are an error.
       default: 5
   - eddy_cmd:
       type: string

@@ -56,7 +56,10 @@ tools:
 args:
   - b0threshold:
       type: integer
-      description: b-values at or below this value are treated as b0 (MRtrix BZeroThreshold), for DWI input. Set it to null to use the MRtrix default.
+      description: |
+        b-values at or below this value are treated as b0 (MRtrix BZeroThreshold), for DWI
+        input: used to extract the reference b0 and by dwibiascorrect. Set it to null to use
+        the MRtrix default (10).
       default: 10
   - nb_voxels_between_knots:
       type: integer

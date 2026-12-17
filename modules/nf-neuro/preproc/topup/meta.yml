@@ -102,9 +102,11 @@ args:
   - default_config_topup:
       type: string
       description: |
-        TOPUP configuration used when the config_topup input is empty. Either an FSL
-        configuration (b02b0.cnf, b02b0_1.cnf, b02b0_2.cnf, b02b0_4.cnf, b02b0_7T.cnf)
-        or the path to a custom configuration file.
+        TOPUP configuration used when the config_topup input is empty: one of the FSL
+        configurations (b02b0.cnf, b02b0_1.cnf, b02b0_2.cnf, b02b0_4.cnf, b02b0_7T.cnf),
+        or a path that exists inside the container. This is a string, not a staged
+        file: to use a custom configuration file from the host, pass it through the
+        config_topup input instead.
       default: "b02b0.cnf"
   - run_qc:
       type: boolean

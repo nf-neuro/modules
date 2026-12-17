@@ -17,12 +17,12 @@ process PREPROC_N4 {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def b0threshold = task.ext.b0threshold != null ? "-config BZeroThreshold $task.ext.b0threshold" : ""
+    def b0threshold = !(task.ext.b0threshold in [null, ""]) ? "-config BZeroThreshold $task.ext.b0threshold" : ""
     def nb_voxels_between_knots = task.ext.nb_voxels_between_knots ?: "8"
     def shrink_factor = task.ext.shrink_factor ?: "4"
     def maxiter = task.ext.maxiter ?: "1000"
     def miniter = task.ext.miniter ?: "100"
-    def retain = task.ext.retain != null ? task.ext.retain : "0.6"
+    def retain = !(task.ext.retain in [null, ""]) ? task.ext.retain : "0.6"
     def anat_mask = mask ? "-w $mask" : ""
     def dwi_mask = mask ? "-mask $mask" : ""
     def nthreads_mrtrix = task.ext.single_thread ? "-nthreads 0" : "-nthreads ${task.cpus}"
@@ -107,6 +107,7 @@ process PREPROC_N4 {
             -ants.c [\$iterations,1e-6] \
             -ants.s $shrink_factor \
             -fslgrad $bvec $bval \
+            $b0threshold \
             $dwi_mask \
             ${nthreads_mrtrix}
 
