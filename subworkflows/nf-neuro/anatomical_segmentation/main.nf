@@ -52,7 +52,7 @@ workflow ANATOMICAL_SEGMENTATION {
             // ** FSL fast segmentation ** //
             if ( options.image_type != null ) {
                 ch_image_type = ch_image
-                    .combine(options.image_type)
+                    .combine(channel.of(options.image_type))
                     .map{ meta, _image, type -> [meta, type] }
             } else {
                 ch_image_type = ch_image.map{ it ->
