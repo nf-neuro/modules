@@ -38,10 +38,6 @@ input:
         pattern: "*.{nii,nii.gz}"
         ontologies:
           - edam: http://edamontology.org/format_4001 # NIFTI format
-    - ue:
-        type: integer
-        description: "Dummy entry for lint to run succesfully. Refer to nf-core/tools#3483"
-        pattern: "remove-me"
 args:
   - max_shell_bvalue:
       type: integer
