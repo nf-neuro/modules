@@ -207,7 +207,7 @@ args:
   - single_thread:
       type: boolean
       description: |
-        If set, will use a single thread for the COMMIT2 model.
+        If set, will use a single thread to run COMMIT.
       default: false
   - para_diff:
       type: float

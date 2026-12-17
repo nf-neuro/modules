@@ -30,16 +30,19 @@ process TRACTOGRAM_COMMIT {
     def replace_bad_voxels = task.ext.replace_bad_voxels != null ? "--replace_bad_voxels ${task.ext.replace_bad_voxels}" : ""
     def ball_stick = task.ext.ball_stick ? "--ball_stick" : ""
     def commit2 = task.ext.commit2 ? "--commit2" : ""
-    def commit2_lambda = task.ext.commit2_lambda ? "--lambda_commit_2 ${task.ext.commit2_lambda}" : ""
-    def nbr_dir = task.ext.nbr_dir ? "--nbr_dir ${task.ext.nbr_dir}" : ""
-    def nbr_iter = task.ext.nbr_iter ? "--nbr_iter ${task.ext.nbr_iter}" : ""
-    def tolerance = task.ext.tolerance ? "--tolerance ${task.ext.tolerance}" : ""
+    def commit2_lambda = task.ext.commit2_lambda != null && task.ext.commit2 ? "--lambda_commit_2 ${task.ext.commit2_lambda}" : ""
+    def nbr_dir = task.ext.nbr_dir != null ? "--nbr_dir ${task.ext.nbr_dir}" : ""
+    def nbr_iter = task.ext.nbr_iter != null ? "--nbr_iter ${task.ext.nbr_iter}" : ""
+    def tolerance = task.ext.tolerance != null ? "--tolerance ${task.ext.tolerance}" : ""
     def processes = task.ext.single_thread ? "--processes 1" : "--processes ${task.cpus}"
 
-    def para = para_diff ? "--para_diff $para_diff" : task.ext.para_diff ? "--para_diff ${task.ext.para_diff}" : ""
-    def perp = perp_diff ? "--perp_diff $perp_diff" : task.ext.perp_diff ? "--perp_diff ${task.ext.perp_diff}" : ""
-    def iso = iso_diff ? "--iso_diff $iso_diff" : task.ext.iso_diff ? "--iso_diff ${task.ext.iso_diff}" : ""
+    def para = para_diff != [] ? "--para_diff ${para_diff}" : task.ext.para_diff != null ? "--para_diff ${task.ext.para_diff}" : ""
+    def perp = perp_diff != []? "--perp_diff ${[perp_diff].flatten().join(" ")}" : task.ext.perp_diff != null ? "--perp_diff ${[task.ext.perp_diff].flatten().join(" ")}" : ""
+    def iso = iso_diff != [] ? "--iso_diff ${[iso_diff].flatten().join(" ")}" : task.ext.iso_diff != null ? "--iso_diff ${[task.ext.iso_diff].flatten().join(" ")}" : ""
     def args_priors = task.ext.ball_stick || task.ext.commit2 ? "$para $iso" : "$para $iso $perp"
+
+    def ext = tractogram.extension
+    def subfolder = task.ext.commit2 ? "commit_2" : "commit_1"
 
     """
     export DIPY_HOME="./"
@@ -64,34 +67,23 @@ process TRACTOGRAM_COMMIT {
         $processes
 
     # Get input extension and move/rename output files
-    ext=\$(basename ${tractogram} | cut -d'.' -f2)
-    if [ "\$ext" == "h5" ]; then
-        if [ ${commit2} ]; then
-            subfolder="commit_2"
-        else
-            subfolder="commit_1"
+    if [ "${ext}" == "h5" ]; then
+        if [ -f ${prefix}__outputs/${subfolder}/decompose_commit.h5 ]; then
+            mv ${prefix}__outputs/${subfolder}/decompose_commit.h5 ./${prefix}_tract-wholebrain_desc-filtered_tractogram.h5
         fi
-        if [ -f ${prefix}__outputs/\${subfolder}/decompose_commit.h5 ]; then
-            mv ${prefix}__outputs/\${subfolder}/decompose_commit.h5 ./${prefix}_tract-wholebrain_desc-filtered_tractogram.h5
-        fi
-        mv ${prefix}__outputs/\${subfolder}/essential_tractogram.trk ./${prefix}_tract-wholebrain_desc-filtered_tractogram.trk
-        mv ${prefix}__outputs/\${subfolder}/compartment_EC.nii.gz ./${prefix}_model-COMMIT_param-ecvf_map.nii.gz
-        mv ${prefix}__outputs/\${subfolder}/compartment_IC.nii.gz ./${prefix}_model-COMMIT_param-icvf_map.nii.gz
-        mv ${prefix}__outputs/\${subfolder}/compartment_ISO.nii.gz ./${prefix}_model-COMMIT_param-isovf_map.nii.gz
-        mv ${prefix}__outputs/\${subfolder}/fit_NRMSE.nii.gz ./${prefix}_model-COMMIT_param-nrmse_map.nii.gz
-        mv ${prefix}__outputs/\${subfolder}/fit_RMSE.nii.gz ./${prefix}_model-COMMIT_param-rmse_map.nii.gz
+        mv ${prefix}__outputs/${subfolder}/essential_tractogram.trk ./${prefix}_tract-wholebrain_desc-filtered_tractogram.trk
+        mv ${prefix}__outputs/${subfolder}/compartment_EC.nii.gz ./${prefix}_model-COMMIT_param-ecvf_map.nii.gz
+        mv ${prefix}__outputs/${subfolder}/compartment_IC.nii.gz ./${prefix}_model-COMMIT_param-icvf_map.nii.gz
+        mv ${prefix}__outputs/${subfolder}/compartment_ISO.nii.gz ./${prefix}_model-COMMIT_param-isovf_map.nii.gz
+        mv ${prefix}__outputs/${subfolder}/fit_NRMSE.nii.gz ./${prefix}_model-COMMIT_param-nrmse_map.nii.gz
+        mv ${prefix}__outputs/${subfolder}/fit_RMSE.nii.gz ./${prefix}_model-COMMIT_param-rmse_map.nii.gz
     else
-        if [ ${commit2} ]; then
-            subfolder="commit_2"
-        else
-            subfolder="commit_1"
-        fi
-        mv ${prefix}__outputs/\${subfolder}/essential_tractogram.trk ./${prefix}_tract-wholebrain_desc-filtered_tractogram.trk
-        mv ${prefix}__outputs/\${subfolder}/compartment_EC.nii.gz ./${prefix}_model-COMMIT_param-ecvf_map.nii.gz
-        mv ${prefix}__outputs/\${subfolder}/compartment_IC.nii.gz ./${prefix}_model-COMMIT_param-icvf_map.nii.gz
-        mv ${prefix}__outputs/\${subfolder}/compartment_ISO.nii.gz ./${prefix}_model-COMMIT_param-isovf_map.nii.gz
-        mv ${prefix}__outputs/\${subfolder}/fit_NRMSE.nii.gz ./${prefix}_model-COMMIT_param-nrmse_map.nii.gz
-        mv ${prefix}__outputs/\${subfolder}/fit_RMSE.nii.gz ./${prefix}_model-COMMIT_param-rmse_map.nii.gz
+        mv ${prefix}__outputs/${subfolder}/essential_tractogram.trk ./${prefix}_tract-wholebrain_desc-filtered_tractogram.trk
+        mv ${prefix}__outputs/${subfolder}/compartment_EC.nii.gz ./${prefix}_model-COMMIT_param-ecvf_map.nii.gz
+        mv ${prefix}__outputs/${subfolder}/compartment_IC.nii.gz ./${prefix}_model-COMMIT_param-icvf_map.nii.gz
+        mv ${prefix}__outputs/${subfolder}/compartment_ISO.nii.gz ./${prefix}_model-COMMIT_param-isovf_map.nii.gz
+        mv ${prefix}__outputs/${subfolder}/fit_NRMSE.nii.gz ./${prefix}_model-COMMIT_param-nrmse_map.nii.gz
+        mv ${prefix}__outputs/${subfolder}/fit_RMSE.nii.gz ./${prefix}_model-COMMIT_param-rmse_map.nii.gz
     fi
 
     cat <<-END_VERSIONS > versions.yml
@@ -102,14 +94,14 @@ process TRACTOGRAM_COMMIT {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def ext = tractogram.extension
     """
     export DIPY_HOME="./"
     export MPLCONFIGDIR="./"
 
     scil_tractogram_commit --help
 
-    ext=\$(basename ${tractogram} | cut -d'.' -f2)
-    if [ "\$ext" == "h5" ]; then
+    if [ "${ext}" == "h5" ]; then
         touch ${prefix}_tract-wholebrain_desc-filtered_tractogram.h5
     fi
     touch ${prefix}_tract-wholebrain_desc-filtered_tractogram.trk
