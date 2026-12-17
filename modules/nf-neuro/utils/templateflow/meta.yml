@@ -15,7 +15,7 @@ tools:
       identifier: ""
 input:
   - - template:
-        type: file
+        type: string
         description: |
           TemplateFlow template name.
           e.g. `MNI152NLin2009cAsym`
