@@ -33,50 +33,56 @@ input:
           - edam: http://edamontology.org/format_4001 # NIFTI format
     - rois_lut:
         type: file
-        description: LUT file corresponding to labels, used to name the regions of interest
-        pattern: "*.{nii,nii.gz}"
+        description: |
+          LUT file corresponding to labels, used to name the regions of interest.
+          Required with use_label, otherwise pass [].
+        pattern: "*.json"
         mandatory: false
         ontologies:
-          - edam: http://edamontology.org/format_4001 # NIFTI format
+          - edam: http://edamontology.org/format_3464 # JSON
 args:
   - suffix:
       type: string
-      description: It will add an extra string before "_stats.json"
-      default: ""
+      description: |
+        Extra string in the output names: `<prefix>_<suffix>_stats.json`,
+        `<prefix>_desc-mean_<suffix>_stats.<format>`, ... If null, `_stats` only.
+      default: null
   - bin:
       type: boolean
       description: |
         If set, will consider every value of the mask higherthan 0 to be
         part of the mask (equivalent weighting for every voxel).
-        It will be used if use_label is false.
+        Not used with use_label, nor with normalize_weights (ignored with a
+        warning).
       default: false
   - normalize_weights:
       type: boolean
       description: |
         If set, the weights will be normalized to the [0,1] range.
-        It will be used if use_label is false.
+        Not used with use_label (ignored with a warning).
       default: false
   - use_label:
       type: boolean
-      description: If set, rois image will be considered as a label image with multiple
-        indices.
+      description: |
+        If set, rois image will be considered as a label image with multiple
+        indices. Needs the rois_lut input (error otherwise).
       default: false
   - key_substrs_to_remove:
-      type: string
+      type: list
       description: |
         Groovy list of strings to remove from the metric keys in the JSON.
         This is useful to clean or shorten the bundle names that will appear
         in the output JSON/CSV.
         e.g. "['_mask', '_warped'] will turn 'CST_mask_warped' into 'CST'"
-      default: null
+      default: []
   - value_substrs_to_remove:
-      type: string
+      type: list
       description: |
         Groovy list of strings to remove from the metric values in the JSON.
         This is useful to clean or shorten the metric names that will appear
         in the output JSON/CSV.
         e.g. "['sub-01', '_metric'] will turn 'sub-01_fa_metric' into 'fa'"
-      default: null
+      default: []
   - output_format:
       type: string
       description: |

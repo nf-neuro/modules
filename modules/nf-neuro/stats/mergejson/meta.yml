@@ -26,36 +26,38 @@ input:
         ontologies:
           - edam: http://edamontology.org/format_3464 # JSON
 args:
-  - prefix:
-      type: string
-      description: defines the prefix of output files.
-      mandatory: true
   - suffix:
       type: string
-      description: It will add an extra string before "_stats.json"
-      default: "_stats"
+      description: |
+        Extra string in the output names: `<prefix>_<suffix>_stats.json` and
+        `.xlsx`. If null, the outputs are `<prefix>_stats.json` and `.xlsx`.
+      default: null
   - per_point:
       type: boolean
-      description: If set, will perform a first operation to remove parent key from
-        all files.
+      description: |
+        If set, first merge each file with --remove_parent_key --recursive
+        (and average_last_layer if set), then merge the results with
+        --recursive. no_list and recursive are then ignored (with a warning).
       default: false
   - average_last_layer:
       type: boolean
       description: |
         If set, will average all entries (scalar) at the lowest layers,
         but instead of creating a list it creates a mean/std level.
+        Only used with per_point (ignored with a warning otherwise).
       default: false
   - recursive:
       type: boolean
-      description: If set, will merge all entries (scalar) at the lowest layers as a
-        list.
+      description: |
+        If set, will merge all entries (scalar) at the lowest layers as a
+        list. Not used with per_point.
       default: false
   - no_list:
       type: boolean
       description: |
         If set, will merge all entries at the top level, if there is a
         conflict the lowest level will be extended with the new values
-        (if list) or added (if value).
+        (if list) or added (if value). Not used with per_point.
       default: false
   - stats_over_population:
       type: boolean
