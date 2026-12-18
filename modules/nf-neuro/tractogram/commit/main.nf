@@ -38,8 +38,27 @@ process TRACTOGRAM_COMMIT {
         log.warn("[TRACTOGRAM_COMMIT] ext.commit2_lambda is only used with ext.commit2=true; ignoring.")
     }
 
-    def peaks_arg = peaks ? "--in_peaks $peaks" : ""
-    def reference_arg = reference ? "--reference $reference" : ""
+    def has_peaks = peaks && peaks.toString() != '[]'
+    def has_reference = reference && reference.toString() != '[]'
+    if ( !use_ball_stick && !has_peaks ) {
+        error("[TRACTOGRAM_COMMIT] stick-zeppelin-ball requires peaks; provide peaks or set ext.ball_stick / ext.commit2.")
+    }
+    if ( ext == "tck" && !has_reference ) {
+        error("[TRACTOGRAM_COMMIT] .tck tractograms require a reference image.")
+    }
+
+    ["nbr_dir", "nbr_iter"].findAll { !(task.ext[it] in [null, ""]) && task.ext[it] < 1 }.each {
+        error("[TRACTOGRAM_COMMIT] ext.${it} must be an integer >= 1, got: ${task.ext[it]}.")
+    }
+    if ( !(task.ext.tolerance in [null, ""]) && task.ext.tolerance < 0 ) {
+        error("[TRACTOGRAM_COMMIT] ext.tolerance must be >= 0, got: ${task.ext.tolerance}.")
+    }
+    if ( !(task.ext.commit2_lambda in [null, ""]) && task.ext.commit2_lambda < 0 ) {
+        error("[TRACTOGRAM_COMMIT] ext.commit2_lambda must be >= 0, got: ${task.ext.commit2_lambda}.")
+    }
+
+    def peaks_arg = has_peaks ? "--in_peaks $peaks" : ""
+    def reference_arg = has_reference ? "--reference $reference" : ""
 
     def replace_bad_voxels = !(task.ext.replace_bad_voxels in [null, ""]) ? "--replace_bad_voxels ${task.ext.replace_bad_voxels}" : ""
     def ball_stick = use_ball_stick ? "--ball_stick" : ""
@@ -55,6 +74,16 @@ process TRACTOGRAM_COMMIT {
     if ( !perp_vals ) perp_vals = [task.ext.perp_diff].flatten().findAll { !(it in [null, ""]) }
     def iso_vals = [iso_diff].flatten().findAll { !(it in [null, ""]) }
     if ( !iso_vals ) iso_vals = [task.ext.iso_diff].flatten().findAll { !(it in [null, ""]) }
+
+    if ( para_val != null && para_val <= 0 ) {
+        error("[TRACTOGRAM_COMMIT] para_diff must be > 0, got: ${para_val}.")
+    }
+    perp_vals.findAll { it <= 0 }.each {
+        error("[TRACTOGRAM_COMMIT] perp_diff values must be > 0, got: ${perp_vals}.")
+    }
+    iso_vals.findAll { it <= 0 }.each {
+        error("[TRACTOGRAM_COMMIT] iso_diff values must be > 0, got: ${iso_vals}.")
+    }
 
     // perp_diff is unused with ball-and-stick (including COMMIT2)
     if ( use_ball_stick && perp_vals ) {
@@ -127,8 +156,41 @@ process TRACTOGRAM_COMMIT {
         log.warn("[TRACTOGRAM_COMMIT] ext.commit2_lambda is only used with ext.commit2=true; ignoring.")
     }
 
+    def has_peaks = peaks && peaks.toString() != '[]'
+    def has_reference = reference && reference.toString() != '[]'
+    if ( !use_ball_stick && !has_peaks ) {
+        error("[TRACTOGRAM_COMMIT] stick-zeppelin-ball requires peaks; provide peaks or set ext.ball_stick / ext.commit2.")
+    }
+    if ( ext == "tck" && !has_reference ) {
+        error("[TRACTOGRAM_COMMIT] .tck tractograms require a reference image.")
+    }
+
+    ["nbr_dir", "nbr_iter"].findAll { !(task.ext[it] in [null, ""]) && task.ext[it] < 1 }.each {
+        error("[TRACTOGRAM_COMMIT] ext.${it} must be an integer >= 1, got: ${task.ext[it]}.")
+    }
+    if ( !(task.ext.tolerance in [null, ""]) && task.ext.tolerance < 0 ) {
+        error("[TRACTOGRAM_COMMIT] ext.tolerance must be >= 0, got: ${task.ext.tolerance}.")
+    }
+    if ( !(task.ext.commit2_lambda in [null, ""]) && task.ext.commit2_lambda < 0 ) {
+        error("[TRACTOGRAM_COMMIT] ext.commit2_lambda must be >= 0, got: ${task.ext.commit2_lambda}.")
+    }
+
+    def para_val = !(para_diff in [null, [], ""]) ? para_diff : (!(task.ext.para_diff in [null, ""]) ? task.ext.para_diff : null)
+    def perp_vals = [perp_diff].flatten().findAll { !(it in [null, ""]) }
+    if ( !perp_vals ) perp_vals = [task.ext.perp_diff].flatten().findAll { !(it in [null, ""]) }
     def iso_vals = [iso_diff].flatten().findAll { !(it in [null, ""]) }
     if ( !iso_vals ) iso_vals = [task.ext.iso_diff].flatten().findAll { !(it in [null, ""]) }
+
+    if ( para_val != null && para_val <= 0 ) {
+        error("[TRACTOGRAM_COMMIT] para_diff must be > 0, got: ${para_val}.")
+    }
+    perp_vals.findAll { it <= 0 }.each {
+        error("[TRACTOGRAM_COMMIT] perp_diff values must be > 0, got: ${perp_vals}.")
+    }
+    iso_vals.findAll { it <= 0 }.each {
+        error("[TRACTOGRAM_COMMIT] iso_diff values must be > 0, got: ${iso_vals}.")
+    }
+
     if ( use_ball_stick && iso_vals.size() > 1 ) {
         error("[TRACTOGRAM_COMMIT] ball-and-stick accepts a single --iso_diff value, but got ${iso_vals}. Use one value or disable ext.ball_stick / ext.commit2.")
     }
