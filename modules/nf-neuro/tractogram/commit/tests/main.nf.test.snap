@@ -1,0 +1,50 @@
+{
+    "tractogram - commit - priors as input": {
+        "content": [
+            "test_tract-wholebrain_desc-filtered_tractogram.trk",
+            "test_model-COMMIT_param-ecvf_map.nii.gz:md5:header,c833c4d022ec195852914e5c3d52205d,data,38806dc79308cffe07b28f82d92f3ae1",
+            "test_model-COMMIT_param-icvf_map.nii.gz:md5:header,c833c4d022ec195852914e5c3d52205d,data,840de9791a60876e44194af40b3a8fa5",
+            "test_model-COMMIT_param-isovf_map.nii.gz:md5:header,c833c4d022ec195852914e5c3d52205d,data,ee5426dbdaedeba5df68d79a0aab5d86",
+            "test_model-COMMIT_param-nrmse_map.nii.gz:md5:header,c833c4d022ec195852914e5c3d52205d,data,38fc2976755e22cd4d913fdc33fce323",
+            "test_model-COMMIT_param-rmse_map.nii.gz:md5:header,6b56d94f955c42c4d90d68323b853646,data,65d8d4823d276a96594d3ed586bfc41e",
+            [
+                "versions.yml:md5,c89ad93c101b76a0fd4543a9121b1957"
+            ]
+        ],
+        "timestamp": "2026-12-17T14:07:28.196358",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.5"
+        }
+    },
+    "tractogram - commit - stub": {
+        "content": [
+            [
+                "versions.yml:md5,c89ad93c101b76a0fd4543a9121b1957"
+            ]
+        ],
+        "timestamp": "2026-12-17T12:11:10.082979",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.5"
+        }
+    },
+    "tractogram - commit - priors as parameters": {
+        "content": [
+            "test_tract-wholebrain_desc-filtered_tractogram.trk",
+            "test_model-COMMIT_param-ecvf_map.nii.gz:md5:header,c833c4d022ec195852914e5c3d52205d,data,39c3c4196bd3affa5ac1a89a19739f35",
+            "test_model-COMMIT_param-icvf_map.nii.gz:md5:header,c833c4d022ec195852914e5c3d52205d,data,5d1b5afaae6914474aad22595b394238",
+            "test_model-COMMIT_param-isovf_map.nii.gz:md5:header,c833c4d022ec195852914e5c3d52205d,data,6783955d4b45d5c5ee49d3041b7f6c18",
+            "test_model-COMMIT_param-nrmse_map.nii.gz:md5:header,c833c4d022ec195852914e5c3d52205d,data,d882d4dbad13ac262857d2e4fcf2df51",
+            "test_model-COMMIT_param-rmse_map.nii.gz:md5:header,72131e155367b3749c738db67027d2db,data,159daf23e3d785b4b93b2b28d6730198",
+            [
+                "versions.yml:md5,c89ad93c101b76a0fd4543a9121b1957"
+            ]
+        ],
+        "timestamp": "2026-12-17T14:35:36.897551",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.5"
+        }
+    }
+}
