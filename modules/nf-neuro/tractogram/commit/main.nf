@@ -51,10 +51,10 @@ process TRACTOGRAM_COMMIT {
     def processes = task.ext.single_thread ? "--processes 1" : "--processes ${task.cpus}"
 
     def para_val = !(para_diff in [null, [], ""]) ? para_diff : (!(task.ext.para_diff in [null, ""]) ? task.ext.para_diff : null)
-    def perp_vals = [perp_diff].flatten().findAll { it -> !(it in [null, ""]) }
-    if ( !perp_vals ) perp_vals = [task.ext.perp_diff].flatten().findAll { it -> !(it in [null, ""]) }
-    def iso_vals = [iso_diff].flatten().findAll { it -> !(it in [null, ""]) }
-    if ( !iso_vals ) iso_vals = [task.ext.iso_diff].flatten().findAll { it -> !(it in [null, ""]) }
+    def perp_vals = [perp_diff].flatten().findAll { !(it in [null, ""]) }
+    if ( !perp_vals ) perp_vals = [task.ext.perp_diff].flatten().findAll { !(it in [null, ""]) }
+    def iso_vals = [iso_diff].flatten().findAll { !(it in [null, ""]) }
+    if ( !iso_vals ) iso_vals = [task.ext.iso_diff].flatten().findAll { !(it in [null, ""]) }
 
     // perp_diff is unused with ball-and-stick (including COMMIT2)
     if ( use_ball_stick && perp_vals ) {
