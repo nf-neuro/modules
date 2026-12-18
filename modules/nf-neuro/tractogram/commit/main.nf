@@ -34,20 +34,20 @@ process TRACTOGRAM_COMMIT {
     if ( use_commit2 && !task.ext.ball_stick ) {
         log.warn("[TRACTOGRAM_COMMIT] ext.commit2 forces the ball-and-stick model; enabling --ball_stick.")
     }
-    if ( task.ext.commit2_lambda != null && !use_commit2 ) {
+    if ( !(task.ext.commit2_lambda in [null, ""]) && !use_commit2 ) {
         log.warn("[TRACTOGRAM_COMMIT] ext.commit2_lambda is only used with ext.commit2=true; ignoring.")
     }
 
     def peaks_arg = peaks ? "--in_peaks $peaks" : ""
     def reference_arg = reference ? "--reference $reference" : ""
 
-    def replace_bad_voxels = task.ext.replace_bad_voxels != null ? "--replace_bad_voxels ${task.ext.replace_bad_voxels}" : ""
+    def replace_bad_voxels = !(task.ext.replace_bad_voxels in [null, ""]) ? "--replace_bad_voxels ${task.ext.replace_bad_voxels}" : ""
     def ball_stick = use_ball_stick ? "--ball_stick" : ""
     def commit2 = use_commit2 ? "--commit2" : ""
-    def commit2_lambda = use_commit2 && task.ext.commit2_lambda != null ? "--lambda_commit_2 ${task.ext.commit2_lambda}" : ""
-    def nbr_dir = task.ext.nbr_dir != null ? "--nbr_dir ${task.ext.nbr_dir}" : ""
-    def nbr_iter = task.ext.nbr_iter != null ? "--nbr_iter ${task.ext.nbr_iter}" : ""
-    def tolerance = task.ext.tolerance != null ? "--tolerance ${task.ext.tolerance}" : ""
+    def commit2_lambda = use_commit2 && !(task.ext.commit2_lambda in [null, ""]) ? "--lambda_commit_2 ${task.ext.commit2_lambda}" : ""
+    def nbr_dir = !(task.ext.nbr_dir in [null, ""]) ? "--nbr_dir ${task.ext.nbr_dir}" : ""
+    def nbr_iter = !(task.ext.nbr_iter in [null, ""]) ? "--nbr_iter ${task.ext.nbr_iter}" : ""
+    def tolerance = !(task.ext.tolerance in [null, ""]) ? "--tolerance ${task.ext.tolerance}" : ""
     def processes = task.ext.single_thread ? "--processes 1" : "--processes ${task.cpus}"
 
     def para_val = !(para_diff in [null, [], ""]) ? para_diff : (!(task.ext.para_diff in [null, ""]) ? task.ext.para_diff : null)
@@ -114,6 +114,25 @@ process TRACTOGRAM_COMMIT {
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     def ext = tractogram.extension
+
+    def use_commit2 = task.ext.commit2 ? true : false
+    def use_ball_stick = task.ext.ball_stick || use_commit2 ? true : false
+    if ( use_commit2 && ext != "h5" ) {
+        error("[TRACTOGRAM_COMMIT] ext.commit2 requires an HDF5 (.h5) tractogram from scil_tractogram_segment_connections_from_labels (got: '${ext}').")
+    }
+    if ( use_commit2 && !task.ext.ball_stick ) {
+        log.warn("[TRACTOGRAM_COMMIT] ext.commit2 forces the ball-and-stick model; enabling --ball_stick.")
+    }
+    if ( !(task.ext.commit2_lambda in [null, ""]) && !use_commit2 ) {
+        log.warn("[TRACTOGRAM_COMMIT] ext.commit2_lambda is only used with ext.commit2=true; ignoring.")
+    }
+
+    def iso_vals = [iso_diff].flatten().findAll { !(it in [null, ""]) }
+    if ( !iso_vals ) iso_vals = [task.ext.iso_diff].flatten().findAll { !(it in [null, ""]) }
+    if ( use_ball_stick && iso_vals.size() > 1 ) {
+        error("[TRACTOGRAM_COMMIT] ball-and-stick accepts a single --iso_diff value, but got ${iso_vals}. Use one value or disable ext.ball_stick / ext.commit2.")
+    }
+
     """
     export DIPY_HOME="./"
     export MPLCONFIGDIR="./"

@@ -32,39 +32,46 @@ input:
         description: Tractogram file
         pattern: "*.{trk,h5,tck}"
         ontologies: []
+        mandatory: true
     - dwi:
         type: file
         description: DWI file
         pattern: "*.{nii.gz,nii}"
         ontologies:
           - edam: "http://edamontology.org/format_3989"
+        mandatory: true
     - bval:
         type: file
         description: B-value file
         pattern: "*.{bval}"
         ontologies: []
+        mandatory: true
     - bvec:
         type: file
         description: B-vector file
         pattern: "*.{bvec}"
         ontologies: []
+        mandatory: true
     - peaks:
         type: file
         description: Peaks file containing fiber directions in each voxel
         pattern: "*.{nii.gz,nii}"
         ontologies:
           - edam: "http://edamontology.org/format_3989"
+        mandatory: false
     - reference:
         type: file
         description: Reference file (only for tck input tractogram)
         pattern: "*.{nii.gz,nii}"
         ontologies:
           - edam: "http://edamontology.org/format_3989"
+        mandatory: false
     - para_diff:
         type: float
         description: |
           Parallel diffusivity prior for the COMMIT model. When null, scilpy
           defaults to 1.7e-3. Overridden by `ext.para_diff` when the input is empty.
+        mandatory: false
     - perp_diff:
         type: float
         description: |
@@ -72,6 +79,7 @@ input:
           single float or a list of floats.
           When null, scilpy defaults to [0.85e-3, 0.51e-3] for stick-zeppelin-ball;
           unused for ball-and-stick. Overridden by `ext.perp_diff` when the input is empty.
+        mandatory: false
     - iso_diff:
         type: float
         description: |
@@ -79,6 +87,7 @@ input:
           float or a list of floats. When
           null, scilpy defaults to [1.7e-3, 3.0e-3] for stick-zeppelin-ball and
           [2.0e-3] for ball-and-stick. Overridden by `ext.iso_diff` when the input is empty.
+        mandatory: false
 output:
   h5:
     - - meta:
@@ -91,6 +100,7 @@ output:
           description: Filtered hdf5 output file.
           pattern: "*.{h5}"
           ontologies: []
+          mandatory: false
   trk:
     - - meta:
           type: map
@@ -102,6 +112,7 @@ output:
           description: Filtered trk output file.
           pattern: "*.{trk}"
           ontologies: []
+          mandatory: true
   ecvf_map:
     - - meta:
           type: map
@@ -114,6 +125,7 @@ output:
           pattern: "*.nii.gz"
           ontologies:
             - edam: "http://edamontology.org/format_3989"
+          mandatory: true
   icvf_map:
     - - meta:
           type: map
@@ -126,6 +138,7 @@ output:
           pattern: "*.nii.gz"
           ontologies:
             - edam: "http://edamontology.org/format_3989"
+          mandatory: true
   isovf_map:
     - - meta:
           type: map
@@ -138,6 +151,7 @@ output:
           pattern: "*.nii.gz"
           ontologies:
             - edam: "http://edamontology.org/format_3989"
+          mandatory: true
   nrmse_map:
     - - meta:
           type: map
@@ -150,6 +164,7 @@ output:
           pattern: "*.nii.gz"
           ontologies:
             - edam: "http://edamontology.org/format_3989"
+          mandatory: true
   rmse_map:
     - - meta:
           type: map
@@ -162,6 +177,7 @@ output:
           pattern: "*.nii.gz"
           ontologies:
             - edam: "http://edamontology.org/format_3989"
+          mandatory: true
   versions:
     - versions.yml:
         type: file
@@ -170,7 +186,7 @@ output:
         ontologies:
           - edam: http://edamontology.org/format_3750 # YAML
 tools:
-  - "dmri-commit":
+  - "COMMIT":
       description: |
         Linear framework to combine tractography and tissue microstructure estimation with diffusion MRI
       homepage: "https://github.com/daducci/COMMIT"
@@ -203,8 +219,8 @@ args:
   - commit2_lambda:
       type: float
       description: |
-        If provided, will use the given lambda value for the COMMIT2 model.
-      default: 0.001
+        If provided, will use the given lambda value for the COMMIT2 model. Otherwise, scilpy defaults to 0.001.
+      default: null
   - nbr_dir:
       type: integer
       description: |
