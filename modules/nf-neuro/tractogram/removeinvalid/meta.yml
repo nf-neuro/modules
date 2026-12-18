@@ -13,6 +13,12 @@ tools:
       homepage: https://github.com/scilus/scilpy.git
       identifier: ""
 args:
+  - suffix:
+      type: string
+      description: |
+        Suffix added to the output file names (`<prefix>__<name>_<suffix>.<ext>`).
+        If null, no suffix is added.
+      default: null
   - cut_invalid:
       type: boolean
       description: Cut invalid streamlines rather than removing them. Keep the longest segment only.
@@ -27,12 +33,20 @@ args:
       default: false
   - threshold:
       type: float
-      description: Maximum distance between two points to be considered overlapping.
-      default: 0.001 mm
+      description: |
+        Maximum distance (in mm) between two points to be considered overlapping
+        (used by remove_overlapping_points and cut_invalid).
+      default: 0.001
   - no_empty:
       type: boolean
       description: Do not save empty tractogram.
       default: false
+  - min_streamline_count:
+      type: integer
+      description: |
+        Output tractograms with fewer streamlines than this are deleted (with a warning).
+        Set it to 0 to keep all of them.
+      default: 3
 input:
   - - meta:
         type: map
