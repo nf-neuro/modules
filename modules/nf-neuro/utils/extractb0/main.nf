@@ -8,7 +8,7 @@ process UTILS_EXTRACTB0 {
     tuple val(meta), path(dwi), path(bval), path(bvec)
 
     output:
-    tuple val(meta), path("*_b0.nii.gz"), emit: b0
+    tuple val(meta), path("*_b0*.nii.gz"), emit: b0
     tuple val(meta), path("*_copy_dwi.bval"), emit: bval, optional: true
     tuple val(meta), path("*_copy_dwi.bvec"), emit: bvec, optional: true
     path "versions.yml", emit: versions
@@ -18,8 +18,16 @@ process UTILS_EXTRACTB0 {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def extraction_strategy = task.ext.b0_extraction_strategy ? "--$task.ext.b0_extraction_strategy" : "--mean"
-    def b0_threshold = task.ext.b0_threshold ? "--b0_threshold $task.ext.b0_threshold" : ""
+    def strategy = task.ext.b0_extraction_strategy ?: "mean"
+    def strategies = ["all", "mean", "cluster-mean", "cluster-first"]
+    if ( !(strategy in strategies) ) {
+        error "[UTILS_EXTRACTB0] ext.b0_extraction_strategy must be one of ${strategies}, got: ${strategy}."
+    }
+    if ( task.ext.output_series && strategy == "mean" ) {
+        log.warn "[UTILS_EXTRACTB0] ext.output_series only applies when several b0 volumes are extracted (ext.b0_extraction_strategy 'all', 'cluster-mean' or 'cluster-first'), but the strategy is 'mean': ext.output_series is ignored."
+    }
+    def extraction_strategy = "--${strategy}"
+    def b0_threshold = !(task.ext.b0_threshold in [null, ""]) ? "--b0_threshold ${task.ext.b0_threshold}" : ""
     def output_series = task.ext.output_series ? "" : "--single-image"
     def extract_bval_bvec = task.ext.extract_bval_bvec ?: ""
     """
@@ -42,6 +50,14 @@ process UTILS_EXTRACTB0 {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def strategy = task.ext.b0_extraction_strategy ?: "mean"
+    def strategies = ["all", "mean", "cluster-mean", "cluster-first"]
+    if ( !(strategy in strategies) ) {
+        error "[UTILS_EXTRACTB0] ext.b0_extraction_strategy must be one of ${strategies}, got: ${strategy}."
+    }
+    if ( task.ext.output_series && strategy == "mean" ) {
+        log.warn "[UTILS_EXTRACTB0] ext.output_series only applies when several b0 volumes are extracted (ext.b0_extraction_strategy 'all', 'cluster-mean' or 'cluster-first'), but the strategy is 'mean': ext.output_series is ignored."
+    }
     def extract_bval_bvec = task.ext.extract_bval_bvec ?: ""
 
     """

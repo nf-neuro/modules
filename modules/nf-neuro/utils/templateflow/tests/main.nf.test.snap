@@ -19,34 +19,34 @@
                         "CHANGES:md5,ca4840baa24bebfa15cf4058905083b0",
                         "LICENSE:md5,5008f92de1adb82c1d65d184a78b3d7f",
                         "template_description.json:md5,49bb16d818492192af7baeec5d9f0d28",
-                        "tpl-MNI152NLin2009aAsym_res-1_PDw.nii.gz:md5,e30f82457643e7df1beaf4ef1d4583dc",
-                        "tpl-MNI152NLin2009aAsym_res-1_T1w.nii.gz:md5,1f56261800c324eb145510a4b9375172",
-                        "tpl-MNI152NLin2009aAsym_res-1_T2w.nii.gz:md5,32cd40864663734c46305b5fd42f72be",
+                        "tpl-MNI152NLin2009aAsym_res-1_PDw.nii.gz:md5,4cb10aaa9206493da5cead34a62c588e",
+                        "tpl-MNI152NLin2009aAsym_res-1_T1w.nii.gz:md5,6b338b9b5d33cddd9c6ced6d1c62578b",
+                        "tpl-MNI152NLin2009aAsym_res-1_T2w.nii.gz:md5,92c0373f625784e5565ca8aae6a65f4c",
                         "tpl-MNI152NLin2009aAsym_res-1_desc-brain_mask.nii.gz:md5,d4a805f42dad1bc7cb6b6b29ea514cb2",
-                        "tpl-MNI152NLin2009aAsym_res-1_desc-eye_mask.nii.gz:md5,b385729ea5236e6bb8b47f7058daa628",
+                        "tpl-MNI152NLin2009aAsym_res-1_desc-eye_mask.nii.gz:md5,fb45eec21a5491d14fb7b69d862378af",
                         "tpl-MNI152NLin2009aAsym_res-1_desc-face_mask.nii.gz:md5,d40cef5ad0e7ed3eedae5001f551fd15",
-                        "tpl-MNI152NLin2009aAsym_res-1_label-CSF_probseg.nii.gz:md5,bc22ff228e1fe92a1b9ad085e37af356",
-                        "tpl-MNI152NLin2009aAsym_res-1_label-GM_probseg.nii.gz:md5,ae362b20e5464efe56a80da2e8b1ef5d",
-                        "tpl-MNI152NLin2009aAsym_res-1_label-WM_probseg.nii.gz:md5,8ef5776d7dad196560144a0ad5258e3b"
+                        "tpl-MNI152NLin2009aAsym_res-1_label-CSF_probseg.nii.gz:md5,b4ddc90cac16e3a3653281d3b159548d",
+                        "tpl-MNI152NLin2009aAsym_res-1_label-GM_probseg.nii.gz:md5,3e0bbde5cd906504ba99bcf09c71f21e",
+                        "tpl-MNI152NLin2009aAsym_res-1_label-WM_probseg.nii.gz:md5,70b6f88f51e084e8cdfcaf9705e3b394"
                     ]
                 ],
                 "1": [
-                    "tpl-MNI152NLin2009aAsym_res-1_T1w.nii.gz:md5,1f56261800c324eb145510a4b9375172"
+                    "tpl-MNI152NLin2009aAsym_res-1_T1w.nii.gz:md5,6b338b9b5d33cddd9c6ced6d1c62578b"
                 ],
                 "2": [
-                    "tpl-MNI152NLin2009aAsym_res-1_T2w.nii.gz:md5,32cd40864663734c46305b5fd42f72be"
+                    "tpl-MNI152NLin2009aAsym_res-1_T2w.nii.gz:md5,92c0373f625784e5565ca8aae6a65f4c"
                 ],
                 "3": [
                     "tpl-MNI152NLin2009aAsym_res-1_desc-brain_mask.nii.gz:md5,d4a805f42dad1bc7cb6b6b29ea514cb2"
                 ],
                 "4": [
-                    "tpl-MNI152NLin2009aAsym_res-1_label-CSF_probseg.nii.gz:md5,bc22ff228e1fe92a1b9ad085e37af356"
+                    "tpl-MNI152NLin2009aAsym_res-1_label-CSF_probseg.nii.gz:md5,b4ddc90cac16e3a3653281d3b159548d"
                 ],
                 "5": [
-                    "tpl-MNI152NLin2009aAsym_res-1_label-GM_probseg.nii.gz:md5,ae362b20e5464efe56a80da2e8b1ef5d"
+                    "tpl-MNI152NLin2009aAsym_res-1_label-GM_probseg.nii.gz:md5,3e0bbde5cd906504ba99bcf09c71f21e"
                 ],
                 "6": [
-                    "tpl-MNI152NLin2009aAsym_res-1_label-WM_probseg.nii.gz:md5,8ef5776d7dad196560144a0ad5258e3b"
+                    "tpl-MNI152NLin2009aAsym_res-1_label-WM_probseg.nii.gz:md5,70b6f88f51e084e8cdfcaf9705e3b394"
                 ],
                 "7": [
                     "MNI152NLin2009aAsym_metadata.json:md5,29130500de04b8c14a5ba30d0c5120e0"
@@ -58,10 +58,10 @@
                     "versions.yml:md5,b3513ddb60d7ae51e533589902d54d16"
                 ],
                 "T1w": [
-                    "tpl-MNI152NLin2009aAsym_res-1_T1w.nii.gz:md5,1f56261800c324eb145510a4b9375172"
+                    "tpl-MNI152NLin2009aAsym_res-1_T1w.nii.gz:md5,6b338b9b5d33cddd9c6ced6d1c62578b"
                 ],
                 "T2w": [
-                    "tpl-MNI152NLin2009aAsym_res-1_T2w.nii.gz:md5,32cd40864663734c46305b5fd42f72be"
+                    "tpl-MNI152NLin2009aAsym_res-1_T2w.nii.gz:md5,92c0373f625784e5565ca8aae6a65f4c"
                 ],
                 "brain_mask": [
                     "tpl-MNI152NLin2009aAsym_res-1_desc-brain_mask.nii.gz:md5,d4a805f42dad1bc7cb6b6b29ea514cb2"
@@ -74,25 +74,25 @@
                         "CHANGES:md5,ca4840baa24bebfa15cf4058905083b0",
                         "LICENSE:md5,5008f92de1adb82c1d65d184a78b3d7f",
                         "template_description.json:md5,49bb16d818492192af7baeec5d9f0d28",
-                        "tpl-MNI152NLin2009aAsym_res-1_PDw.nii.gz:md5,e30f82457643e7df1beaf4ef1d4583dc",
-                        "tpl-MNI152NLin2009aAsym_res-1_T1w.nii.gz:md5,1f56261800c324eb145510a4b9375172",
-                        "tpl-MNI152NLin2009aAsym_res-1_T2w.nii.gz:md5,32cd40864663734c46305b5fd42f72be",
+                        "tpl-MNI152NLin2009aAsym_res-1_PDw.nii.gz:md5,4cb10aaa9206493da5cead34a62c588e",
+                        "tpl-MNI152NLin2009aAsym_res-1_T1w.nii.gz:md5,6b338b9b5d33cddd9c6ced6d1c62578b",
+                        "tpl-MNI152NLin2009aAsym_res-1_T2w.nii.gz:md5,92c0373f625784e5565ca8aae6a65f4c",
                         "tpl-MNI152NLin2009aAsym_res-1_desc-brain_mask.nii.gz:md5,d4a805f42dad1bc7cb6b6b29ea514cb2",
-                        "tpl-MNI152NLin2009aAsym_res-1_desc-eye_mask.nii.gz:md5,b385729ea5236e6bb8b47f7058daa628",
+                        "tpl-MNI152NLin2009aAsym_res-1_desc-eye_mask.nii.gz:md5,fb45eec21a5491d14fb7b69d862378af",
                         "tpl-MNI152NLin2009aAsym_res-1_desc-face_mask.nii.gz:md5,d40cef5ad0e7ed3eedae5001f551fd15",
-                        "tpl-MNI152NLin2009aAsym_res-1_label-CSF_probseg.nii.gz:md5,bc22ff228e1fe92a1b9ad085e37af356",
-                        "tpl-MNI152NLin2009aAsym_res-1_label-GM_probseg.nii.gz:md5,ae362b20e5464efe56a80da2e8b1ef5d",
-                        "tpl-MNI152NLin2009aAsym_res-1_label-WM_probseg.nii.gz:md5,8ef5776d7dad196560144a0ad5258e3b"
+                        "tpl-MNI152NLin2009aAsym_res-1_label-CSF_probseg.nii.gz:md5,b4ddc90cac16e3a3653281d3b159548d",
+                        "tpl-MNI152NLin2009aAsym_res-1_label-GM_probseg.nii.gz:md5,3e0bbde5cd906504ba99bcf09c71f21e",
+                        "tpl-MNI152NLin2009aAsym_res-1_label-WM_probseg.nii.gz:md5,70b6f88f51e084e8cdfcaf9705e3b394"
                     ]
                 ],
                 "label_CSF": [
-                    "tpl-MNI152NLin2009aAsym_res-1_label-CSF_probseg.nii.gz:md5,bc22ff228e1fe92a1b9ad085e37af356"
+                    "tpl-MNI152NLin2009aAsym_res-1_label-CSF_probseg.nii.gz:md5,b4ddc90cac16e3a3653281d3b159548d"
                 ],
                 "label_GM": [
-                    "tpl-MNI152NLin2009aAsym_res-1_label-GM_probseg.nii.gz:md5,ae362b20e5464efe56a80da2e8b1ef5d"
+                    "tpl-MNI152NLin2009aAsym_res-1_label-GM_probseg.nii.gz:md5,3e0bbde5cd906504ba99bcf09c71f21e"
                 ],
                 "label_WM": [
-                    "tpl-MNI152NLin2009aAsym_res-1_label-WM_probseg.nii.gz:md5,8ef5776d7dad196560144a0ad5258e3b"
+                    "tpl-MNI152NLin2009aAsym_res-1_label-WM_probseg.nii.gz:md5,70b6f88f51e084e8cdfcaf9705e3b394"
                 ],
                 "metadata": [
                     "MNI152NLin2009aAsym_metadata.json:md5,29130500de04b8c14a5ba30d0c5120e0"
@@ -104,9 +104,9 @@
         ],
         "meta": {
             "nf-test": "0.9.3",
-            "nextflow": "25.04.6"
+            "nextflow": "25.10.2"
         },
-        "timestamp": "2025-11-17T06:12:51.038464677"
+        "timestamp": "2026-12-17T07:18:20.623705855"
     },
     "templateflow - stub": {
         "content": [
@@ -127,96 +127,96 @@
                     [
                         "LICENSE:md5,f83b7d61949081e03c17c1676cbf54c3",
                         [
-                            "tpl-MNIPediatricAsym_cohort-1_res-1_PD.nii.gz:md5,0d39d2cb24f297d2b14a4c00fd7ccfd7",
-                            "tpl-MNIPediatricAsym_cohort-1_res-1_T1w.nii.gz:md5,7d93629139af51fb29a98889c9f4da16",
-                            "tpl-MNIPediatricAsym_cohort-1_res-1_T2w.nii.gz:md5,a41a57326fa1e5713b9b3b32992308a2",
+                            "tpl-MNIPediatricAsym_cohort-1_res-1_PD.nii.gz:md5,314b5f5126a94cf10cb73e5502417258",
+                            "tpl-MNIPediatricAsym_cohort-1_res-1_T1w.nii.gz:md5,6120493be0bd8f84e9618d10d52025b1",
+                            "tpl-MNIPediatricAsym_cohort-1_res-1_T2w.nii.gz:md5,31ac46ff6f77cec9cb62feb2dde58d1c",
                             "tpl-MNIPediatricAsym_cohort-1_res-1_desc-brain_mask.nii.gz:md5,6bcf77e952a86620b8fcc1fe26519568",
                             "tpl-MNIPediatricAsym_cohort-1_res-1_label-CSF_probseg.nii.gz:md5,269316e8927a17375c5838278d4ab97c",
                             "tpl-MNIPediatricAsym_cohort-1_res-1_label-GM_probseg.nii.gz:md5,ebec456c1ac665cb33dbe114e5a3ca97",
                             "tpl-MNIPediatricAsym_cohort-1_res-1_label-WM_probseg.nii.gz:md5,3b32aba8cfdf48e55d7a4af081252577",
-                            "tpl-MNIPediatricAsym_cohort-1_res-2_PD.nii.gz:md5,cafff218bf354b0ecbb83593e10146d9",
-                            "tpl-MNIPediatricAsym_cohort-1_res-2_T1w.nii.gz:md5,5980bdba1e5784767bc7e061d5d688fa",
-                            "tpl-MNIPediatricAsym_cohort-1_res-2_T2w.nii.gz:md5,a6762d4007c18d3312d02f4851d331d7",
+                            "tpl-MNIPediatricAsym_cohort-1_res-2_PD.nii.gz:md5,99fd7f82793b13a9546e0f8d509611fe",
+                            "tpl-MNIPediatricAsym_cohort-1_res-2_T1w.nii.gz:md5,9202e3a5e09d7d72512daa45a8404eb4",
+                            "tpl-MNIPediatricAsym_cohort-1_res-2_T2w.nii.gz:md5,a47e07c3a33f9f73378d599736281c53",
                             "tpl-MNIPediatricAsym_cohort-1_res-2_desc-brain_mask.nii.gz:md5,605cf25d992dc1a1f16b01cee11186a9",
                             "tpl-MNIPediatricAsym_cohort-1_res-2_label-CSF_probseg.nii.gz:md5,a1703b1c586e2ca6cd5524ab5a05b3dc",
                             "tpl-MNIPediatricAsym_cohort-1_res-2_label-GM_probseg.nii.gz:md5,45443568acf5bd3a412f85ee6305f45b",
                             "tpl-MNIPediatricAsym_cohort-1_res-2_label-WM_probseg.nii.gz:md5,fa286ec280283e562f925689e3ffcc53"
                         ],
                         [
-                            "tpl-MNIPediatricAsym_cohort-2_res-1_PD.nii.gz:md5,c0dd964edead915e24d17ed0eeb53ae5",
-                            "tpl-MNIPediatricAsym_cohort-2_res-1_T1w.nii.gz:md5,b5c35b447d37a09271b0604b3bfae546",
-                            "tpl-MNIPediatricAsym_cohort-2_res-1_T2w.nii.gz:md5,6f521830428e9e601723f0f301c9f3f6",
+                            "tpl-MNIPediatricAsym_cohort-2_res-1_PD.nii.gz:md5,0ab3677e26e25bc7f327081099872548",
+                            "tpl-MNIPediatricAsym_cohort-2_res-1_T1w.nii.gz:md5,0c01872c8e923df5c9dff6b6aca7b644",
+                            "tpl-MNIPediatricAsym_cohort-2_res-1_T2w.nii.gz:md5,1a24f2e6529b8b8d43652319d3a703e4",
                             "tpl-MNIPediatricAsym_cohort-2_res-1_desc-brain_mask.nii.gz:md5,7ed70ef6de7104f4f0348352bbea2cc4",
                             "tpl-MNIPediatricAsym_cohort-2_res-1_label-CSF_probseg.nii.gz:md5,41f7e65eb4e2e8ff5723f670ea74bd3b",
                             "tpl-MNIPediatricAsym_cohort-2_res-1_label-GM_probseg.nii.gz:md5,3e6b944ec470ed7d2f5769445a4aeae8",
                             "tpl-MNIPediatricAsym_cohort-2_res-1_label-WM_probseg.nii.gz:md5,9eafc3d944e976243b50696900e6067c",
-                            "tpl-MNIPediatricAsym_cohort-2_res-2_PD.nii.gz:md5,dafaa361ba4599b53d58cee77089a675",
-                            "tpl-MNIPediatricAsym_cohort-2_res-2_T1w.nii.gz:md5,f65f8d945692eb53c45d2c5f36660de3",
-                            "tpl-MNIPediatricAsym_cohort-2_res-2_T2w.nii.gz:md5,ff623be1ec2b93a44a7a1f94e55119ce",
+                            "tpl-MNIPediatricAsym_cohort-2_res-2_PD.nii.gz:md5,fa276d8524de127650f6f2382ee6c48e",
+                            "tpl-MNIPediatricAsym_cohort-2_res-2_T1w.nii.gz:md5,102c4adef480b9272ceb8cfe08fc7a61",
+                            "tpl-MNIPediatricAsym_cohort-2_res-2_T2w.nii.gz:md5,137d2ba3fb9816dc11da4f82b77cd244",
                             "tpl-MNIPediatricAsym_cohort-2_res-2_desc-brain_mask.nii.gz:md5,a44171ccbb77bbd41a41e87ea9dd744e",
                             "tpl-MNIPediatricAsym_cohort-2_res-2_label-CSF_probseg.nii.gz:md5,0bccb1648e82b40e856ea28ae534ad09",
                             "tpl-MNIPediatricAsym_cohort-2_res-2_label-GM_probseg.nii.gz:md5,561daf8031ffa8c78e79ee5f363af776",
                             "tpl-MNIPediatricAsym_cohort-2_res-2_label-WM_probseg.nii.gz:md5,835d9ba7ae7d539cc2c082ec70f903e3"
                         ],
                         [
-                            "tpl-MNIPediatricAsym_cohort-3_res-1_PD.nii.gz:md5,56ff48bc1bc8d3662c73be4608ee4ffe",
-                            "tpl-MNIPediatricAsym_cohort-3_res-1_T1w.nii.gz:md5,04db4d59bc1024da7cc6ea125fbc5ff0",
-                            "tpl-MNIPediatricAsym_cohort-3_res-1_T2w.nii.gz:md5,9830aba8558f26fc035727b0eb787c20",
+                            "tpl-MNIPediatricAsym_cohort-3_res-1_PD.nii.gz:md5,d5cd9709895045dbd0ca3599c0ecedec",
+                            "tpl-MNIPediatricAsym_cohort-3_res-1_T1w.nii.gz:md5,93eac68093b7b90aa23baa2a0d8eceae",
+                            "tpl-MNIPediatricAsym_cohort-3_res-1_T2w.nii.gz:md5,c72c7c2112215532c17d0c797be14255",
                             "tpl-MNIPediatricAsym_cohort-3_res-1_desc-brain_mask.nii.gz:md5,855c0d433ffa5816707b4e30462445b5",
                             "tpl-MNIPediatricAsym_cohort-3_res-1_label-CSF_probseg.nii.gz:md5,65cdcc860e3722c9692b45e02c2b4e8c",
                             "tpl-MNIPediatricAsym_cohort-3_res-1_label-GM_probseg.nii.gz:md5,2deb36644437e1a365347b8b60ea5e3d",
                             "tpl-MNIPediatricAsym_cohort-3_res-1_label-WM_probseg.nii.gz:md5,a0cb3c19750f3f80712683fb82bbd6d4",
-                            "tpl-MNIPediatricAsym_cohort-3_res-2_PD.nii.gz:md5,87af46adb2b9c9f63ebbb2ea43e8189a",
-                            "tpl-MNIPediatricAsym_cohort-3_res-2_T1w.nii.gz:md5,bc0ef35ad857202f6882371d27bf7f0c",
-                            "tpl-MNIPediatricAsym_cohort-3_res-2_T2w.nii.gz:md5,b61faec940e32e06727bccc0442981e7",
+                            "tpl-MNIPediatricAsym_cohort-3_res-2_PD.nii.gz:md5,b99350bf129851c8bb8b62ebce142e58",
+                            "tpl-MNIPediatricAsym_cohort-3_res-2_T1w.nii.gz:md5,16c4215a06cb195d0dbede3398352371",
+                            "tpl-MNIPediatricAsym_cohort-3_res-2_T2w.nii.gz:md5,b41505301e8b56df635074e0c6e4b769",
                             "tpl-MNIPediatricAsym_cohort-3_res-2_desc-brain_mask.nii.gz:md5,df046c3671da760f00ed03fbb2ca194c",
                             "tpl-MNIPediatricAsym_cohort-3_res-2_label-CSF_probseg.nii.gz:md5,d3f2f335fb141788882411d02288632a",
                             "tpl-MNIPediatricAsym_cohort-3_res-2_label-GM_probseg.nii.gz:md5,4d9d97e51eaff68b05a95b0aba110667",
                             "tpl-MNIPediatricAsym_cohort-3_res-2_label-WM_probseg.nii.gz:md5,cb714b57515c1cb9eb60254a9aab09c9"
                         ],
                         [
-                            "tpl-MNIPediatricAsym_cohort-4_res-1_PD.nii.gz:md5,a98ca5ae479bad28938219c6241d6838",
-                            "tpl-MNIPediatricAsym_cohort-4_res-1_T1w.nii.gz:md5,3087bf3a3afca9f6ae2865afcb60268a",
-                            "tpl-MNIPediatricAsym_cohort-4_res-1_T2w.nii.gz:md5,b4b5f14f3b37b9ed7414c21b00af0cff",
+                            "tpl-MNIPediatricAsym_cohort-4_res-1_PD.nii.gz:md5,c18571be18b15e58e7a595060922a149",
+                            "tpl-MNIPediatricAsym_cohort-4_res-1_T1w.nii.gz:md5,0b723ae2cc6b0590abf68e93feb17b4c",
+                            "tpl-MNIPediatricAsym_cohort-4_res-1_T2w.nii.gz:md5,a7b714ae299feb2be6ae9ecdc391ebea",
                             "tpl-MNIPediatricAsym_cohort-4_res-1_desc-brain_mask.nii.gz:md5,f35c7a3e8fab89946d409c4af0ce6b51",
                             "tpl-MNIPediatricAsym_cohort-4_res-1_label-CSF_probseg.nii.gz:md5,7b8d3cdbd93a19e406c87b3684181b48",
                             "tpl-MNIPediatricAsym_cohort-4_res-1_label-GM_probseg.nii.gz:md5,b605a591902bb3867f761351b644adb6",
                             "tpl-MNIPediatricAsym_cohort-4_res-1_label-WM_probseg.nii.gz:md5,cc35a2bc94f40b008d3977cd3db90fc0",
-                            "tpl-MNIPediatricAsym_cohort-4_res-2_PD.nii.gz:md5,19d95e6f96fe8ca241494fe0d0756806",
-                            "tpl-MNIPediatricAsym_cohort-4_res-2_T1w.nii.gz:md5,4b1583cbbc8181954b61b40c1384c897",
-                            "tpl-MNIPediatricAsym_cohort-4_res-2_T2w.nii.gz:md5,731422cfc496a91cae01dc50a3d764fd",
+                            "tpl-MNIPediatricAsym_cohort-4_res-2_PD.nii.gz:md5,841ff8719d53351eeeb45b251ee39252",
+                            "tpl-MNIPediatricAsym_cohort-4_res-2_T1w.nii.gz:md5,55233622d766d3e78687517b8daa3f71",
+                            "tpl-MNIPediatricAsym_cohort-4_res-2_T2w.nii.gz:md5,e1e4a1a853c9f367db1dcb1a019782f2",
                             "tpl-MNIPediatricAsym_cohort-4_res-2_desc-brain_mask.nii.gz:md5,048adf26ce8c997304bd00943166d584",
                             "tpl-MNIPediatricAsym_cohort-4_res-2_label-CSF_probseg.nii.gz:md5,027c1fc9926d49645ff5dd45f31dd218",
                             "tpl-MNIPediatricAsym_cohort-4_res-2_label-GM_probseg.nii.gz:md5,63a98533b1fbdb943b0c0f695edb7447",
                             "tpl-MNIPediatricAsym_cohort-4_res-2_label-WM_probseg.nii.gz:md5,0b8dea4a960dcb82cf0b63b9e9eef29f"
                         ],
                         [
-                            "tpl-MNIPediatricAsym_cohort-5_res-1_PD.nii.gz:md5,bdbc914d0462711a1dc78cca29a79012",
-                            "tpl-MNIPediatricAsym_cohort-5_res-1_T1w.nii.gz:md5,6ab16bbed49ff835efc3e0063998abc4",
-                            "tpl-MNIPediatricAsym_cohort-5_res-1_T2w.nii.gz:md5,9b0e99fa3ad52b6ae9d6b062e1a0df05",
+                            "tpl-MNIPediatricAsym_cohort-5_res-1_PD.nii.gz:md5,267243295036a6afb6af2c226bf1d1ab",
+                            "tpl-MNIPediatricAsym_cohort-5_res-1_T1w.nii.gz:md5,7262458e5c1c596fd6d2ebd2920c1a33",
+                            "tpl-MNIPediatricAsym_cohort-5_res-1_T2w.nii.gz:md5,5ce84cb1299fd793965421cb967673da",
                             "tpl-MNIPediatricAsym_cohort-5_res-1_desc-brain_mask.nii.gz:md5,1ee22e17daf6a2d4ca2676970af3e3bb",
                             "tpl-MNIPediatricAsym_cohort-5_res-1_label-CSF_probseg.nii.gz:md5,d8f783cdd96005f604d1670fdede1f7b",
                             "tpl-MNIPediatricAsym_cohort-5_res-1_label-GM_probseg.nii.gz:md5,d54b330f7f9bae95b7d73ff12fb09b81",
                             "tpl-MNIPediatricAsym_cohort-5_res-1_label-WM_probseg.nii.gz:md5,5e1ed113dd0cc4492d71919b4ee67446",
-                            "tpl-MNIPediatricAsym_cohort-5_res-2_PD.nii.gz:md5,bd7ac136609244594c136acf50f8caa9",
-                            "tpl-MNIPediatricAsym_cohort-5_res-2_T1w.nii.gz:md5,1efa9081ac71800da691c2224f24210a",
-                            "tpl-MNIPediatricAsym_cohort-5_res-2_T2w.nii.gz:md5,6f4defd3b75142db96172750bf78bfb6",
+                            "tpl-MNIPediatricAsym_cohort-5_res-2_PD.nii.gz:md5,5478340a10edfbddc6281423af3f1160",
+                            "tpl-MNIPediatricAsym_cohort-5_res-2_T1w.nii.gz:md5,df674284f4ee709cc2924900ca537f87",
+                            "tpl-MNIPediatricAsym_cohort-5_res-2_T2w.nii.gz:md5,c73b851f440085b51935002702f10ba3",
                             "tpl-MNIPediatricAsym_cohort-5_res-2_desc-brain_mask.nii.gz:md5,b32b2c91e349d6df138b6f4b9365c80f",
                             "tpl-MNIPediatricAsym_cohort-5_res-2_label-CSF_probseg.nii.gz:md5,c375e76af93bbd9f61b84f34228c1afb",
                             "tpl-MNIPediatricAsym_cohort-5_res-2_label-GM_probseg.nii.gz:md5,b55dd263480e19dc134a410c53392235",
                             "tpl-MNIPediatricAsym_cohort-5_res-2_label-WM_probseg.nii.gz:md5,31d1e22c8ca27d3ca91f36b1420107e5"
                         ],
                         [
-                            "tpl-MNIPediatricAsym_cohort-6_res-1_PD.nii.gz:md5,856cdc42b208c2a3069ff15049d446cf",
-                            "tpl-MNIPediatricAsym_cohort-6_res-1_T1w.nii.gz:md5,396eb0ad8baab9c633467062e4c56b01",
-                            "tpl-MNIPediatricAsym_cohort-6_res-1_T2w.nii.gz:md5,2399860d7478cac2eb4144ca067bf911",
+                            "tpl-MNIPediatricAsym_cohort-6_res-1_PD.nii.gz:md5,95591b9429349eabcbdf3babe1c76db4",
+                            "tpl-MNIPediatricAsym_cohort-6_res-1_T1w.nii.gz:md5,85e7610d419dcac08e611120ed2cf2ae",
+                            "tpl-MNIPediatricAsym_cohort-6_res-1_T2w.nii.gz:md5,d8d3fe87bb8756f1ecb825f996186313",
                             "tpl-MNIPediatricAsym_cohort-6_res-1_desc-brain_mask.nii.gz:md5,e73e089d467d657217fd0b639d159744",
-                            "tpl-MNIPediatricAsym_cohort-6_res-1_label-CSF_probseg.nii.gz:md5,c222fa2e2f016132433de512f4797468",
+                            "tpl-MNIPediatricAsym_cohort-6_res-1_label-CSF_probseg.nii.gz:md5,dfe10c8323230ad1f3b3f43a89125bf2",
                             "tpl-MNIPediatricAsym_cohort-6_res-1_label-GM_probseg.nii.gz:md5,a8f6358a1c21cec2aba6636154bc18d7",
                             "tpl-MNIPediatricAsym_cohort-6_res-1_label-WM_probseg.nii.gz:md5,fd2ad9cff68d8d7541d824229bb11364",
-                            "tpl-MNIPediatricAsym_cohort-6_res-2_PD.nii.gz:md5,23260ce1d575d5b358418cb59c4ce633",
-                            "tpl-MNIPediatricAsym_cohort-6_res-2_T1w.nii.gz:md5,c9c47e76fddf3b457d78e3c56378cdb1",
-                            "tpl-MNIPediatricAsym_cohort-6_res-2_T2w.nii.gz:md5,bd01c6f9179e87077024977937400f36",
+                            "tpl-MNIPediatricAsym_cohort-6_res-2_PD.nii.gz:md5,d575f216cdbc011b770abe61fd411f38",
+                            "tpl-MNIPediatricAsym_cohort-6_res-2_T1w.nii.gz:md5,5af38cffd2a3795b20c6a4fee033cdd7",
+                            "tpl-MNIPediatricAsym_cohort-6_res-2_T2w.nii.gz:md5,bdd79b894a0fc8c87006427be2b21c0f",
                             "tpl-MNIPediatricAsym_cohort-6_res-2_desc-brain_mask.nii.gz:md5,a6aa1b0127539b0df5d33bf5bae29cdf",
                             "tpl-MNIPediatricAsym_cohort-6_res-2_label-CSF_probseg.nii.gz:md5,c2d72e671b0e1b6e8f9c3028818071c5",
                             "tpl-MNIPediatricAsym_cohort-6_res-2_label-GM_probseg.nii.gz:md5,628c089b266aed4882e4ba3bed143d5f",
@@ -229,10 +229,10 @@
                     ]
                 ],
                 "1": [
-                    "tpl-MNIPediatricAsym_cohort-6_res-2_T1w.nii.gz:md5,c9c47e76fddf3b457d78e3c56378cdb1"
+                    "tpl-MNIPediatricAsym_cohort-6_res-2_T1w.nii.gz:md5,5af38cffd2a3795b20c6a4fee033cdd7"
                 ],
                 "2": [
-                    "tpl-MNIPediatricAsym_cohort-6_res-2_T2w.nii.gz:md5,bd01c6f9179e87077024977937400f36"
+                    "tpl-MNIPediatricAsym_cohort-6_res-2_T2w.nii.gz:md5,bdd79b894a0fc8c87006427be2b21c0f"
                 ],
                 "3": [
                     "tpl-MNIPediatricAsym_cohort-6_res-2_desc-brain_mask.nii.gz:md5,a6aa1b0127539b0df5d33bf5bae29cdf"
@@ -256,10 +256,10 @@
                     "versions.yml:md5,b3513ddb60d7ae51e533589902d54d16"
                 ],
                 "T1w": [
-                    "tpl-MNIPediatricAsym_cohort-6_res-2_T1w.nii.gz:md5,c9c47e76fddf3b457d78e3c56378cdb1"
+                    "tpl-MNIPediatricAsym_cohort-6_res-2_T1w.nii.gz:md5,5af38cffd2a3795b20c6a4fee033cdd7"
                 ],
                 "T2w": [
-                    "tpl-MNIPediatricAsym_cohort-6_res-2_T2w.nii.gz:md5,bd01c6f9179e87077024977937400f36"
+                    "tpl-MNIPediatricAsym_cohort-6_res-2_T2w.nii.gz:md5,bdd79b894a0fc8c87006427be2b21c0f"
                 ],
                 "brain_mask": [
                     "tpl-MNIPediatricAsym_cohort-6_res-2_desc-brain_mask.nii.gz:md5,a6aa1b0127539b0df5d33bf5bae29cdf"
@@ -271,96 +271,96 @@
                     [
                         "LICENSE:md5,f83b7d61949081e03c17c1676cbf54c3",
                         [
-                            "tpl-MNIPediatricAsym_cohort-1_res-1_PD.nii.gz:md5,0d39d2cb24f297d2b14a4c00fd7ccfd7",
-                            "tpl-MNIPediatricAsym_cohort-1_res-1_T1w.nii.gz:md5,7d93629139af51fb29a98889c9f4da16",
-                            "tpl-MNIPediatricAsym_cohort-1_res-1_T2w.nii.gz:md5,a41a57326fa1e5713b9b3b32992308a2",
+                            "tpl-MNIPediatricAsym_cohort-1_res-1_PD.nii.gz:md5,314b5f5126a94cf10cb73e5502417258",
+                            "tpl-MNIPediatricAsym_cohort-1_res-1_T1w.nii.gz:md5,6120493be0bd8f84e9618d10d52025b1",
+                            "tpl-MNIPediatricAsym_cohort-1_res-1_T2w.nii.gz:md5,31ac46ff6f77cec9cb62feb2dde58d1c",
                             "tpl-MNIPediatricAsym_cohort-1_res-1_desc-brain_mask.nii.gz:md5,6bcf77e952a86620b8fcc1fe26519568",
                             "tpl-MNIPediatricAsym_cohort-1_res-1_label-CSF_probseg.nii.gz:md5,269316e8927a17375c5838278d4ab97c",
                             "tpl-MNIPediatricAsym_cohort-1_res-1_label-GM_probseg.nii.gz:md5,ebec456c1ac665cb33dbe114e5a3ca97",
                             "tpl-MNIPediatricAsym_cohort-1_res-1_label-WM_probseg.nii.gz:md5,3b32aba8cfdf48e55d7a4af081252577",
-                            "tpl-MNIPediatricAsym_cohort-1_res-2_PD.nii.gz:md5,cafff218bf354b0ecbb83593e10146d9",
-                            "tpl-MNIPediatricAsym_cohort-1_res-2_T1w.nii.gz:md5,5980bdba1e5784767bc7e061d5d688fa",
-                            "tpl-MNIPediatricAsym_cohort-1_res-2_T2w.nii.gz:md5,a6762d4007c18d3312d02f4851d331d7",
+                            "tpl-MNIPediatricAsym_cohort-1_res-2_PD.nii.gz:md5,99fd7f82793b13a9546e0f8d509611fe",
+                            "tpl-MNIPediatricAsym_cohort-1_res-2_T1w.nii.gz:md5,9202e3a5e09d7d72512daa45a8404eb4",
+                            "tpl-MNIPediatricAsym_cohort-1_res-2_T2w.nii.gz:md5,a47e07c3a33f9f73378d599736281c53",
                             "tpl-MNIPediatricAsym_cohort-1_res-2_desc-brain_mask.nii.gz:md5,605cf25d992dc1a1f16b01cee11186a9",
                             "tpl-MNIPediatricAsym_cohort-1_res-2_label-CSF_probseg.nii.gz:md5,a1703b1c586e2ca6cd5524ab5a05b3dc",
                             "tpl-MNIPediatricAsym_cohort-1_res-2_label-GM_probseg.nii.gz:md5,45443568acf5bd3a412f85ee6305f45b",
                             "tpl-MNIPediatricAsym_cohort-1_res-2_label-WM_probseg.nii.gz:md5,fa286ec280283e562f925689e3ffcc53"
                         ],
                         [
-                            "tpl-MNIPediatricAsym_cohort-2_res-1_PD.nii.gz:md5,c0dd964edead915e24d17ed0eeb53ae5",
-                            "tpl-MNIPediatricAsym_cohort-2_res-1_T1w.nii.gz:md5,b5c35b447d37a09271b0604b3bfae546",
-                            "tpl-MNIPediatricAsym_cohort-2_res-1_T2w.nii.gz:md5,6f521830428e9e601723f0f301c9f3f6",
+                            "tpl-MNIPediatricAsym_cohort-2_res-1_PD.nii.gz:md5,0ab3677e26e25bc7f327081099872548",
+                            "tpl-MNIPediatricAsym_cohort-2_res-1_T1w.nii.gz:md5,0c01872c8e923df5c9dff6b6aca7b644",
+                            "tpl-MNIPediatricAsym_cohort-2_res-1_T2w.nii.gz:md5,1a24f2e6529b8b8d43652319d3a703e4",
                             "tpl-MNIPediatricAsym_cohort-2_res-1_desc-brain_mask.nii.gz:md5,7ed70ef6de7104f4f0348352bbea2cc4",
                             "tpl-MNIPediatricAsym_cohort-2_res-1_label-CSF_probseg.nii.gz:md5,41f7e65eb4e2e8ff5723f670ea74bd3b",
                             "tpl-MNIPediatricAsym_cohort-2_res-1_label-GM_probseg.nii.gz:md5,3e6b944ec470ed7d2f5769445a4aeae8",
                             "tpl-MNIPediatricAsym_cohort-2_res-1_label-WM_probseg.nii.gz:md5,9eafc3d944e976243b50696900e6067c",
-                            "tpl-MNIPediatricAsym_cohort-2_res-2_PD.nii.gz:md5,dafaa361ba4599b53d58cee77089a675",
-                            "tpl-MNIPediatricAsym_cohort-2_res-2_T1w.nii.gz:md5,f65f8d945692eb53c45d2c5f36660de3",
-                            "tpl-MNIPediatricAsym_cohort-2_res-2_T2w.nii.gz:md5,ff623be1ec2b93a44a7a1f94e55119ce",
+                            "tpl-MNIPediatricAsym_cohort-2_res-2_PD.nii.gz:md5,fa276d8524de127650f6f2382ee6c48e",
+                            "tpl-MNIPediatricAsym_cohort-2_res-2_T1w.nii.gz:md5,102c4adef480b9272ceb8cfe08fc7a61",
+                            "tpl-MNIPediatricAsym_cohort-2_res-2_T2w.nii.gz:md5,137d2ba3fb9816dc11da4f82b77cd244",
                             "tpl-MNIPediatricAsym_cohort-2_res-2_desc-brain_mask.nii.gz:md5,a44171ccbb77bbd41a41e87ea9dd744e",
                             "tpl-MNIPediatricAsym_cohort-2_res-2_label-CSF_probseg.nii.gz:md5,0bccb1648e82b40e856ea28ae534ad09",
                             "tpl-MNIPediatricAsym_cohort-2_res-2_label-GM_probseg.nii.gz:md5,561daf8031ffa8c78e79ee5f363af776",
                             "tpl-MNIPediatricAsym_cohort-2_res-2_label-WM_probseg.nii.gz:md5,835d9ba7ae7d539cc2c082ec70f903e3"
                         ],
                         [
-                            "tpl-MNIPediatricAsym_cohort-3_res-1_PD.nii.gz:md5,56ff48bc1bc8d3662c73be4608ee4ffe",
-                            "tpl-MNIPediatricAsym_cohort-3_res-1_T1w.nii.gz:md5,04db4d59bc1024da7cc6ea125fbc5ff0",
-                            "tpl-MNIPediatricAsym_cohort-3_res-1_T2w.nii.gz:md5,9830aba8558f26fc035727b0eb787c20",
+                            "tpl-MNIPediatricAsym_cohort-3_res-1_PD.nii.gz:md5,d5cd9709895045dbd0ca3599c0ecedec",
+                            "tpl-MNIPediatricAsym_cohort-3_res-1_T1w.nii.gz:md5,93eac68093b7b90aa23baa2a0d8eceae",
+                            "tpl-MNIPediatricAsym_cohort-3_res-1_T2w.nii.gz:md5,c72c7c2112215532c17d0c797be14255",
                             "tpl-MNIPediatricAsym_cohort-3_res-1_desc-brain_mask.nii.gz:md5,855c0d433ffa5816707b4e30462445b5",
                             "tpl-MNIPediatricAsym_cohort-3_res-1_label-CSF_probseg.nii.gz:md5,65cdcc860e3722c9692b45e02c2b4e8c",
                             "tpl-MNIPediatricAsym_cohort-3_res-1_label-GM_probseg.nii.gz:md5,2deb36644437e1a365347b8b60ea5e3d",
                             "tpl-MNIPediatricAsym_cohort-3_res-1_label-WM_probseg.nii.gz:md5,a0cb3c19750f3f80712683fb82bbd6d4",
-                            "tpl-MNIPediatricAsym_cohort-3_res-2_PD.nii.gz:md5,87af46adb2b9c9f63ebbb2ea43e8189a",
-                            "tpl-MNIPediatricAsym_cohort-3_res-2_T1w.nii.gz:md5,bc0ef35ad857202f6882371d27bf7f0c",
-                            "tpl-MNIPediatricAsym_cohort-3_res-2_T2w.nii.gz:md5,b61faec940e32e06727bccc0442981e7",
+                            "tpl-MNIPediatricAsym_cohort-3_res-2_PD.nii.gz:md5,b99350bf129851c8bb8b62ebce142e58",
+                            "tpl-MNIPediatricAsym_cohort-3_res-2_T1w.nii.gz:md5,16c4215a06cb195d0dbede3398352371",
+                            "tpl-MNIPediatricAsym_cohort-3_res-2_T2w.nii.gz:md5,b41505301e8b56df635074e0c6e4b769",
                             "tpl-MNIPediatricAsym_cohort-3_res-2_desc-brain_mask.nii.gz:md5,df046c3671da760f00ed03fbb2ca194c",
                             "tpl-MNIPediatricAsym_cohort-3_res-2_label-CSF_probseg.nii.gz:md5,d3f2f335fb141788882411d02288632a",
                             "tpl-MNIPediatricAsym_cohort-3_res-2_label-GM_probseg.nii.gz:md5,4d9d97e51eaff68b05a95b0aba110667",
                             "tpl-MNIPediatricAsym_cohort-3_res-2_label-WM_probseg.nii.gz:md5,cb714b57515c1cb9eb60254a9aab09c9"
                         ],
                         [
-                            "tpl-MNIPediatricAsym_cohort-4_res-1_PD.nii.gz:md5,a98ca5ae479bad28938219c6241d6838",
-                            "tpl-MNIPediatricAsym_cohort-4_res-1_T1w.nii.gz:md5,3087bf3a3afca9f6ae2865afcb60268a",
-                            "tpl-MNIPediatricAsym_cohort-4_res-1_T2w.nii.gz:md5,b4b5f14f3b37b9ed7414c21b00af0cff",
+                            "tpl-MNIPediatricAsym_cohort-4_res-1_PD.nii.gz:md5,c18571be18b15e58e7a595060922a149",
+                            "tpl-MNIPediatricAsym_cohort-4_res-1_T1w.nii.gz:md5,0b723ae2cc6b0590abf68e93feb17b4c",
+                            "tpl-MNIPediatricAsym_cohort-4_res-1_T2w.nii.gz:md5,a7b714ae299feb2be6ae9ecdc391ebea",
                             "tpl-MNIPediatricAsym_cohort-4_res-1_desc-brain_mask.nii.gz:md5,f35c7a3e8fab89946d409c4af0ce6b51",
                             "tpl-MNIPediatricAsym_cohort-4_res-1_label-CSF_probseg.nii.gz:md5,7b8d3cdbd93a19e406c87b3684181b48",
                             "tpl-MNIPediatricAsym_cohort-4_res-1_label-GM_probseg.nii.gz:md5,b605a591902bb3867f761351b644adb6",
                             "tpl-MNIPediatricAsym_cohort-4_res-1_label-WM_probseg.nii.gz:md5,cc35a2bc94f40b008d3977cd3db90fc0",
-                            "tpl-MNIPediatricAsym_cohort-4_res-2_PD.nii.gz:md5,19d95e6f96fe8ca241494fe0d0756806",
-                            "tpl-MNIPediatricAsym_cohort-4_res-2_T1w.nii.gz:md5,4b1583cbbc8181954b61b40c1384c897",
-                            "tpl-MNIPediatricAsym_cohort-4_res-2_T2w.nii.gz:md5,731422cfc496a91cae01dc50a3d764fd",
+                            "tpl-MNIPediatricAsym_cohort-4_res-2_PD.nii.gz:md5,841ff8719d53351eeeb45b251ee39252",
+                            "tpl-MNIPediatricAsym_cohort-4_res-2_T1w.nii.gz:md5,55233622d766d3e78687517b8daa3f71",
+                            "tpl-MNIPediatricAsym_cohort-4_res-2_T2w.nii.gz:md5,e1e4a1a853c9f367db1dcb1a019782f2",
                             "tpl-MNIPediatricAsym_cohort-4_res-2_desc-brain_mask.nii.gz:md5,048adf26ce8c997304bd00943166d584",
                             "tpl-MNIPediatricAsym_cohort-4_res-2_label-CSF_probseg.nii.gz:md5,027c1fc9926d49645ff5dd45f31dd218",
                             "tpl-MNIPediatricAsym_cohort-4_res-2_label-GM_probseg.nii.gz:md5,63a98533b1fbdb943b0c0f695edb7447",
                             "tpl-MNIPediatricAsym_cohort-4_res-2_label-WM_probseg.nii.gz:md5,0b8dea4a960dcb82cf0b63b9e9eef29f"
                         ],
                         [
-                            "tpl-MNIPediatricAsym_cohort-5_res-1_PD.nii.gz:md5,bdbc914d0462711a1dc78cca29a79012",
-                            "tpl-MNIPediatricAsym_cohort-5_res-1_T1w.nii.gz:md5,6ab16bbed49ff835efc3e0063998abc4",
-                            "tpl-MNIPediatricAsym_cohort-5_res-1_T2w.nii.gz:md5,9b0e99fa3ad52b6ae9d6b062e1a0df05",
+                            "tpl-MNIPediatricAsym_cohort-5_res-1_PD.nii.gz:md5,267243295036a6afb6af2c226bf1d1ab",
+                            "tpl-MNIPediatricAsym_cohort-5_res-1_T1w.nii.gz:md5,7262458e5c1c596fd6d2ebd2920c1a33",
+                            "tpl-MNIPediatricAsym_cohort-5_res-1_T2w.nii.gz:md5,5ce84cb1299fd793965421cb967673da",
                             "tpl-MNIPediatricAsym_cohort-5_res-1_desc-brain_mask.nii.gz:md5,1ee22e17daf6a2d4ca2676970af3e3bb",
                             "tpl-MNIPediatricAsym_cohort-5_res-1_label-CSF_probseg.nii.gz:md5,d8f783cdd96005f604d1670fdede1f7b",
                             "tpl-MNIPediatricAsym_cohort-5_res-1_label-GM_probseg.nii.gz:md5,d54b330f7f9bae95b7d73ff12fb09b81",
                             "tpl-MNIPediatricAsym_cohort-5_res-1_label-WM_probseg.nii.gz:md5,5e1ed113dd0cc4492d71919b4ee67446",
-                            "tpl-MNIPediatricAsym_cohort-5_res-2_PD.nii.gz:md5,bd7ac136609244594c136acf50f8caa9",
-                            "tpl-MNIPediatricAsym_cohort-5_res-2_T1w.nii.gz:md5,1efa9081ac71800da691c2224f24210a",
-                            "tpl-MNIPediatricAsym_cohort-5_res-2_T2w.nii.gz:md5,6f4defd3b75142db96172750bf78bfb6",
+                            "tpl-MNIPediatricAsym_cohort-5_res-2_PD.nii.gz:md5,5478340a10edfbddc6281423af3f1160",
+                            "tpl-MNIPediatricAsym_cohort-5_res-2_T1w.nii.gz:md5,df674284f4ee709cc2924900ca537f87",
+                            "tpl-MNIPediatricAsym_cohort-5_res-2_T2w.nii.gz:md5,c73b851f440085b51935002702f10ba3",
                             "tpl-MNIPediatricAsym_cohort-5_res-2_desc-brain_mask.nii.gz:md5,b32b2c91e349d6df138b6f4b9365c80f",
                             "tpl-MNIPediatricAsym_cohort-5_res-2_label-CSF_probseg.nii.gz:md5,c375e76af93bbd9f61b84f34228c1afb",
                             "tpl-MNIPediatricAsym_cohort-5_res-2_label-GM_probseg.nii.gz:md5,b55dd263480e19dc134a410c53392235",
                             "tpl-MNIPediatricAsym_cohort-5_res-2_label-WM_probseg.nii.gz:md5,31d1e22c8ca27d3ca91f36b1420107e5"
                         ],
                         [
-                            "tpl-MNIPediatricAsym_cohort-6_res-1_PD.nii.gz:md5,856cdc42b208c2a3069ff15049d446cf",
-                            "tpl-MNIPediatricAsym_cohort-6_res-1_T1w.nii.gz:md5,396eb0ad8baab9c633467062e4c56b01",
-                            "tpl-MNIPediatricAsym_cohort-6_res-1_T2w.nii.gz:md5,2399860d7478cac2eb4144ca067bf911",
+                            "tpl-MNIPediatricAsym_cohort-6_res-1_PD.nii.gz:md5,95591b9429349eabcbdf3babe1c76db4",
+                            "tpl-MNIPediatricAsym_cohort-6_res-1_T1w.nii.gz:md5,85e7610d419dcac08e611120ed2cf2ae",
+                            "tpl-MNIPediatricAsym_cohort-6_res-1_T2w.nii.gz:md5,d8d3fe87bb8756f1ecb825f996186313",
                             "tpl-MNIPediatricAsym_cohort-6_res-1_desc-brain_mask.nii.gz:md5,e73e089d467d657217fd0b639d159744",
-                            "tpl-MNIPediatricAsym_cohort-6_res-1_label-CSF_probseg.nii.gz:md5,c222fa2e2f016132433de512f4797468",
+                            "tpl-MNIPediatricAsym_cohort-6_res-1_label-CSF_probseg.nii.gz:md5,dfe10c8323230ad1f3b3f43a89125bf2",
                             "tpl-MNIPediatricAsym_cohort-6_res-1_label-GM_probseg.nii.gz:md5,a8f6358a1c21cec2aba6636154bc18d7",
                             "tpl-MNIPediatricAsym_cohort-6_res-1_label-WM_probseg.nii.gz:md5,fd2ad9cff68d8d7541d824229bb11364",
-                            "tpl-MNIPediatricAsym_cohort-6_res-2_PD.nii.gz:md5,23260ce1d575d5b358418cb59c4ce633",
-                            "tpl-MNIPediatricAsym_cohort-6_res-2_T1w.nii.gz:md5,c9c47e76fddf3b457d78e3c56378cdb1",
-                            "tpl-MNIPediatricAsym_cohort-6_res-2_T2w.nii.gz:md5,bd01c6f9179e87077024977937400f36",
+                            "tpl-MNIPediatricAsym_cohort-6_res-2_PD.nii.gz:md5,d575f216cdbc011b770abe61fd411f38",
+                            "tpl-MNIPediatricAsym_cohort-6_res-2_T1w.nii.gz:md5,5af38cffd2a3795b20c6a4fee033cdd7",
+                            "tpl-MNIPediatricAsym_cohort-6_res-2_T2w.nii.gz:md5,bdd79b894a0fc8c87006427be2b21c0f",
                             "tpl-MNIPediatricAsym_cohort-6_res-2_desc-brain_mask.nii.gz:md5,a6aa1b0127539b0df5d33bf5bae29cdf",
                             "tpl-MNIPediatricAsym_cohort-6_res-2_label-CSF_probseg.nii.gz:md5,c2d72e671b0e1b6e8f9c3028818071c5",
                             "tpl-MNIPediatricAsym_cohort-6_res-2_label-GM_probseg.nii.gz:md5,628c089b266aed4882e4ba3bed143d5f",
@@ -391,8 +391,8 @@
         ],
         "meta": {
             "nf-test": "0.9.3",
-            "nextflow": "25.04.6"
+            "nextflow": "25.10.2"
         },
-        "timestamp": "2025-11-17T06:12:23.531048553"
+        "timestamp": "2026-12-17T07:17:13.043474274"
     }
 }
