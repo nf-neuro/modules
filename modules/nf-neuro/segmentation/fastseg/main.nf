@@ -21,12 +21,13 @@ process SEGMENTATION_FASTSEG {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def image_type_int = (image_type != null && image_type != "" && image_type != []) ? image_type.toInteger() : 1
-    def image_type_flag = "-t $image_type_int"
-    def allowed_image_types = [1, 2, 3]
-    if ( !allowed_image_types.contains(image_type_int) ) {
-        error "Invalid image type '${image_type_int}'. Allowed types are: 1 (for T1), 2 (for T2), 3 (for PD)."
+    def allowed_image_types = ["T1", "T2", "PD"]
+    if ( !allowed_image_types.contains(image_type) ) {
+        error "Invalid image type '${image_type}'. Allowed types are: T1, T2, PD."
     }
+    def image_type_int = allowed_image_types.indexOf(image_type) + 1
+    def image_type_flag = "-t ${image_type_int}"
+
     def nb_class_int = (task.ext.nb_class != null && task.ext.nb_class != "" && task.ext.nb_class != []) ? task.ext.nb_class.toInteger() : 3
     def nb_class = "-n $nb_class_int"
     def allowed_n_classes = [2, 3, 4]

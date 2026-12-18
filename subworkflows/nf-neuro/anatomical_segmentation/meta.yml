@@ -88,10 +88,15 @@ input:
           description: Whether to run SynthSeg for segmentation. If false, FSL's fast will be used for segmentation.
           default: false
         image_type:
-          type: integer
+          type: string
           description: |
-            Image type passed to `fast -t`. 1 is T1-weighted, 2 is
-            T2-weighted, and 3 is proton density.
+            image type passed to SEGMENTATION_FASTSEG. Accepted
+            values are T1, T2, and PD. When unset, the subworkflow tries to
+            infer the type from the image filename.
+          choices:
+            - T1
+            - T2
+            - PD
           default: null
 output:
   - wm_mask:

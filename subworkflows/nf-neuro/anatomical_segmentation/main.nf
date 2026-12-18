@@ -75,11 +75,11 @@ workflow ANATOMICAL_SEGMENTATION {
 
                     // Map to image type
                     def key = type ? type.replaceFirst(/w$/, '') : null
-                    if (key == "t1") return [meta, 1]
-                    if (key == "t2") return [meta, 2]
-                    if (key == "pd") return [meta, 3]
-                    log.info "Image type not found, defaulting to T1w."
-                    return [meta, 1]
+                    if (key == "t1") return [meta, "T1"]
+                    if (key == "t2") return [meta, "T2"]
+                    if (key == "pd") return [meta, "PD"]
+                    log.info "Image type not found, defaulting to T1."
+                    return [meta, "T1"]
                 }
             }
 

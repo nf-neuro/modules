@@ -43,16 +43,16 @@ input:
         ontologies:
           - edam: http://edamontology.org/format_4001 # NIFTI format
     - image_type:
-        type: integer
+        type: string
         description: |
-          FAST image type passed to `fast -t`. 1 is T1-weighted, 2 is
-          T2-weighted, and 3 is proton density. Tissue order follows
-          ascending intensity means for T1w and PDw, but descending for T2w.
+          FAST image type passed to `fast -t`. Accepted
+          values are T1, T2, and PD. Tissue order follows ascending intensity
+          means for T1 and PD, but descending for T2.
         choices:
-          - 1
-          - 2
-          - 3
-        default: 1
+          - T1
+          - T2
+          - PD
+        default: T1
 args:
   - single_thread:
       type: boolean
@@ -65,20 +65,20 @@ args:
         and 4. FAST class indices (the `_seg_N` / `_pve_N` suffix) are sorted by
         ascending intensity means for T1w and PDw, but descending for T2w.
 
-        T1 (image_type 1): n=2 uses class 1 for WM and class 0 for GM and
-        CSF. n=3 uses class 2 for WM, class 1 for GM, and class 0 for
-        CSF. n=4 uses class 2 for WM, class 1 for GM and class 0 for CSF. The
-        class 3 is not mapped and not outputted.
+        T1: n=2 uses class 1 for WM and class 0 for GM and CSF. n=3 uses
+        class 2 for WM, class 1 for GM, and class 0 for CSF. n=4 uses class
+        2 for WM, class 1 for GM and class 0 for CSF. The class 3 is not
+        mapped and not outputted.
 
-        T2 (image_type 2): n=2 uses class 1 for both WM and GM and class 0 for
-        CSF. n=3 uses class 2 for WM, class 1 for GM, and class 0 for CSF.
-        n=4 uses class 2 for WM, class 1 for GM, and class 0 for CSF. Class 3
-        is dark non-brain tissue that is not outputted.
+        T2: n=2 uses class 1 for both WM and GM and class 0 for CSF. n=3
+        uses class 2 for WM, class 1 for GM, and class 0 for CSF. n=4 uses
+        class 2 for WM, class 1 for GM, and class 0 for CSF. Class 3 is dark
+        non-brain tissue that is not outputted.
 
-        PD (image_type 3): n=2 uses class 0 for WM and class 1 for both GM and
-        CSF. n=3 uses class 0 for WM, class 1 for GM, and class 2 for CSF.
-        n=4 uses class 1 for WM, class 2 for GM, and class 3 for CSF. Class 0
-        is dark non-brain tissue that is not outputted.
+        PD: n=2 uses class 0 for WM and class 1 for both GM and CSF. n=3
+        uses class 0 for WM, class 1 for GM, and class 2 for CSF. n=4 uses
+        class 1 for WM, class 2 for GM, and class 3 for CSF. Class 0 is dark
+        non-brain tissue that is not outputted.
 
         When two tissues share a class, that class will be copied to both outputs.
       default: 3
