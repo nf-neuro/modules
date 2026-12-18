@@ -62,13 +62,23 @@ input:
           - edam: "http://edamontology.org/format_3989"
     - para_diff:
         type: float
-        description: Parallel diffusivity prior to use for COMMIT model.
+        description: |
+          Parallel diffusivity prior for the COMMIT model. When null, scilpy
+          defaults to 1.7e-3. Overridden by `ext.para_diff` when the input is empty.
     - perp_diff:
         type: float
-        description: Perpendicular diffusivity prior to use for COMMIT model.
+        description: |
+          Perpendicular diffusivity prior(s) for the COMMIT model. Accepts a
+          single float or a list of floats.
+          When null, scilpy defaults to [0.85e-3, 0.51e-3] for stick-zeppelin-ball;
+          unused for ball-and-stick. Overridden by `ext.perp_diff` when the input is empty.
     - iso_diff:
         type: float
-        description: Isotropic diffusivity prior to use for COMMIT model.
+        description: |
+          Isotropic diffusivity prior(s) for the COMMIT model. Accepts a single
+          float or a list of floats. When
+          null, scilpy defaults to [1.7e-3, 3.0e-3] for stick-zeppelin-ball and
+          [2.0e-3] for ball-and-stick. Overridden by `ext.iso_diff` when the input is empty.
 output:
   h5:
     - - meta:
@@ -160,6 +170,12 @@ output:
         ontologies:
           - edam: http://edamontology.org/format_3750 # YAML
 tools:
+  - "dmri-commit":
+      description: |
+        Linear framework to combine tractography and tissue microstructure estimation with diffusion MRI
+      homepage: "https://github.com/daducci/COMMIT"
+      documentation: "https://github.com/daducci/COMMIT"
+      doi: "10.1109/TMI.2014.2352414"
   - "scilpy":
       description: |
         The Sherbrooke Connectivity Imaging Lab (SCIL) Python dMRI processing toolbox.
@@ -172,7 +188,7 @@ args:
   - replace_bad_voxels:
       type: float
       description: |
-        If provided, will replace all NaN of inf voxels with the given value.
+        If provided, will replace all NaN or inf voxels with the given value.
       default: null
   - ball_stick:
       type: boolean
@@ -212,15 +228,22 @@ args:
   - para_diff:
       type: float
       description: |
-        Parallel diffusivity prior to use for the COMMIT model. Values provided as input will override this parameter.
+        Parallel diffusivity prior for the COMMIT model. Input channel values
+        override this parameter. When null, scilpy defaults to 1.7e-3.
       default: null
   - perp_diff:
       type: float
       description: |
-        Perpendicular diffusivity prior to use for the COMMIT model. Values provided as input will override this parameter.
+        Perpendicular diffusivity prior(s) for the COMMIT model. Accepts a
+        single float or a list of floats. Input channel values override this parameter.
+        When null, scilpy defaults to [0.85e-3, 0.51e-3] for stick-zeppelin-ball;
+        unused for ball-and-stick.
       default: null
   - iso_diff:
       type: float
       description: |
-        Isotropic diffusivity prior to use for the COMMIT model. Values provided as input will override this parameter.
+        Isotropic diffusivity prior(s) for the COMMIT model. Accepts a single
+        float or a list of floats. Input channel values override this parameter.
+        When null, scilpy defaults to [1.7e-3, 3.0e-3] for stick-zeppelin-ball
+        and [2.0e-3] for ball-and-stick.
       default: null
