@@ -39,6 +39,9 @@ process RECONST_FODF {
     if ( task.ext.sh_basis != null && !(task.ext.sh_basis in sh_bases) ) {
         error "[RECONST_FODF] ext.sh_basis must be one of ${sh_bases}, got: ${task.ext.sh_basis}."
     }
+    if ( task.ext.sh_order != null && !( "${task.ext.sh_order}".isInteger() && (task.ext.sh_order as int) >= 0 && (task.ext.sh_order as int) % 2 == 0 ) ) {
+        error "[RECONST_FODF] ext.sh_order must be an even integer >= 0, got: ${task.ext.sh_order}."
+    }
     if ( !wm_frf ) {
         error "[RECONST_FODF] The wm_frf input is required (the only FRF with ext.method = 'ssst')."
     }
@@ -172,6 +175,9 @@ process RECONST_FODF {
     def sh_bases = ["descoteaux07", "tournier07", "descoteaux07_legacy", "tournier07_legacy"]
     if ( task.ext.sh_basis != null && !(task.ext.sh_basis in sh_bases) ) {
         error "[RECONST_FODF] ext.sh_basis must be one of ${sh_bases}, got: ${task.ext.sh_basis}."
+    }
+    if ( task.ext.sh_order != null && !( "${task.ext.sh_order}".isInteger() && (task.ext.sh_order as int) >= 0 && (task.ext.sh_order as int) % 2 == 0 ) ) {
+        error "[RECONST_FODF] ext.sh_order must be an even integer >= 0, got: ${task.ext.sh_order}."
     }
     if ( !wm_frf ) {
         error "[RECONST_FODF] The wm_frf input is required (the only FRF with ext.method = 'ssst')."

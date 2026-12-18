@@ -26,7 +26,7 @@ process RECONST_FRF {
     if ( !(method in methods) ) {
         error "[RECONST_FRF] ext.method must be one of ${methods}, got: ${method}."
     }
-    if ( task.ext.precision != null && task.ext.precision < 1 ) {
+    if ( task.ext.precision != null && !( "${task.ext.precision}".isInteger() && (task.ext.precision as int) >= 1 ) ) {
         error "[RECONST_FRF] ext.precision must be an integer >= 1 (number of decimals), got: ${task.ext.precision}."
     }
     if ( task.ext.set_frf && method == "ssst" && !task.ext.manual_frf ) {
@@ -57,7 +57,7 @@ process RECONST_FRF {
     def fa = task.ext.fa != null ? "--fa_thresh " + task.ext.fa : ""
     def fa_min = task.ext.fa_min != null ? "--min_fa_thresh " + task.ext.fa_min : ""
     def nvox_min = task.ext.nvox_min != null ? "--min_nvox " + task.ext.nvox_min : ""
-    def roi_radius = task.ext.roi_radius != null ? "--roi_radii " + task.ext.roi_radius : ""
+    def roi_radius = !(task.ext.roi_radius in [null, ""]) ? "--roi_radii " + task.ext.roi_radius : ""
     def dwi_shell_tolerance = task.ext.dwi_shell_tolerance != null ? "--tolerance " + task.ext.dwi_shell_tolerance : ""
     def max_dti_shell_value = task.ext.max_dti_shell_value != null ? task.ext.max_dti_shell_value : 1500
     def min_fodf_shell_value = task.ext.min_fodf_shell_value != null ? task.ext.min_fodf_shell_value : 100
@@ -136,7 +136,7 @@ process RECONST_FRF {
     if ( !(method in methods) ) {
         error "[RECONST_FRF] ext.method must be one of ${methods}, got: ${method}."
     }
-    if ( task.ext.precision != null && task.ext.precision < 1 ) {
+    if ( task.ext.precision != null && !( "${task.ext.precision}".isInteger() && (task.ext.precision as int) >= 1 ) ) {
         error "[RECONST_FRF] ext.precision must be an integer >= 1 (number of decimals), got: ${task.ext.precision}."
     }
     if ( task.ext.set_frf && method == "ssst" && !task.ext.manual_frf ) {

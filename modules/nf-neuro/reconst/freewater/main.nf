@@ -27,15 +27,16 @@ process RECONST_FREEWATER {
     if ( task.ext.b_thr != null && !( "${task.ext.b_thr}".isInteger() && (task.ext.b_thr as int) >= 0 ) ) {
         error "[RECONST_FREEWATER] ext.b_thr must be an integer >= 0 (b-value tolerance in s/mm2), got: ${task.ext.b_thr}."
     }
-    // ext.para_diff, ext.iso_diff, ext.perp_diff_min and ext.perp_diff_max take precedence
-    // over the inputs of the same name.
+    // The para_diff, iso_diff, perp_diff_min and perp_diff_max inputs take precedence;
+    // the ext options of the same name are the fallback.
     def priors = [para_diff: para_diff, iso_diff: iso_diff, perp_diff_min: perp_diff_min, perp_diff_max: perp_diff_max]
     def priors_args = priors.collect { name, input_value ->
         def ext_value = task.ext[name]
-        if ( ext_value != null && input_value ) {
-            log.warn "[RECONST_FREEWATER] ext.${name} (${ext_value}) is set: the ${name} input (${input_value}) is ignored."
+        def input_given = !(input_value in [null, [], ""])
+        if ( ext_value != null && input_given ) {
+            log.warn "[RECONST_FREEWATER] the ${name} input (${input_value}) is given: ext.${name} (${ext_value}) is ignored."
         }
-        ext_value != null ? "--${name} ${ext_value}" : input_value ? "--${name} ${input_value}" : ""
+        input_given ? "--${name} ${input_value}" : ext_value != null ? "--${name} ${ext_value}" : ""
     }.join(" ")
     if ( task.ext.compute_only && kernels ) {
         log.warn "[RECONST_FREEWATER] ext.compute_only is ignored: the kernels input is given, so the kernels are loaded and the maps are fitted."

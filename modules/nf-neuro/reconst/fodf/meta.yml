@@ -60,8 +60,8 @@ args:
   - sh_order:
       type: integer
       description: |
-        Spherical harmonics order to use for FODF fitting. If not set, scilpy's default
-        is used (8).
+        Spherical harmonics order to use for FODF fitting (even integer >= 0). If not
+        set, scilpy's default is used (8).
       default: null
   - sh_basis:
       type: string

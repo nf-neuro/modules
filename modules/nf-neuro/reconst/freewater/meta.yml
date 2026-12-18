@@ -57,50 +57,50 @@ input:
         type: float
         description: |
           Parallel diffusivity value (diff prior) (mm2/s). Optional (empty list or null).
-          Ignored, with a warning, when ext.para_diff is set.
+          Takes precedence over ext.para_diff (which is then ignored, with a warning).
     - iso_diff:
         type: float
         description: |
           Isotropic diffusivity value (diff prior) (mm2/s). Optional (empty list or null).
-          Ignored, with a warning, when ext.iso_diff is set.
+          Takes precedence over ext.iso_diff (which is then ignored, with a warning).
     - perp_diff_min:
         type: float
         description: |
           Minimum perpendicular diffusivity value (diff prior) (mm2/s). Optional (empty list or null).
-          Ignored, with a warning, when ext.perp_diff_min is set.
+          Takes precedence over ext.perp_diff_min (which is then ignored, with a warning).
     - perp_diff_max:
         type: float
         description: |
           Maximum perpendicular diffusivity value (diff prior) (mm2/s). Optional (empty list or null).
-          Ignored, with a warning, when ext.perp_diff_max is set.
+          Takes precedence over ext.perp_diff_max (which is then ignored, with a warning).
 args:
   - para_diff:
       type: float
       description: |
-        Axial diffusivity (AD) in the CC (mm2/s). When set, it takes precedence over
-        the para_diff input (which is then ignored, with a warning). When null, the
-        para_diff input is used, or scilpy's default (1.5e-3) if the input is empty.
+        Axial diffusivity (AD) in the CC (mm2/s). Used when the para_diff input is empty;
+        a given para_diff input takes precedence (this option is then ignored, with a
+        warning). When both are unset, scilpy's default (1.5e-3) is used.
       default: null
   - iso_diff:
       type: float
       description: |
-        Mean diffusivity (MD) in ventricles (mm2/s). When set, it takes precedence over
-        the iso_diff input (which is then ignored, with a warning). When null, the
-        iso_diff input is used, or scilpy's default (3e-3) if the input is empty.
+        Mean diffusivity (MD) in ventricles (mm2/s). Used when the iso_diff input is empty;
+        a given iso_diff input takes precedence (this option is then ignored, with a
+        warning). When both are unset, scilpy's default (3e-3) is used.
       default: null
   - perp_diff_min:
       type: float
       description: |
-        Radial diffusivity (RD) minimum (mm2/s). When set, it takes precedence over
-        the perp_diff_min input (which is then ignored, with a warning). When null, the
-        perp_diff_min input is used, or scilpy's default (1e-4) if the input is empty.
+        Radial diffusivity (RD) minimum (mm2/s). Used when the perp_diff_min input is empty;
+        a given perp_diff_min input takes precedence (this option is then ignored, with a
+        warning). When both are unset, scilpy's default (1e-4) is used.
       default: null
   - perp_diff_max:
       type: float
       description: |
-        Radial diffusivity (RD) maximum (mm2/s). When set, it takes precedence over
-        the perp_diff_max input (which is then ignored, with a warning). When null, the
-        perp_diff_max input is used, or scilpy's default (7e-4) if the input is empty.
+        Radial diffusivity (RD) maximum (mm2/s). Used when the perp_diff_max input is empty;
+        a given perp_diff_max input takes precedence (this option is then ignored, with a
+        warning). When both are unset, scilpy's default (7e-4) is used.
       default: null
   - fw_lambda1:
       type: float

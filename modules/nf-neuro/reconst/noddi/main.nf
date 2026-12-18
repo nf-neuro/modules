@@ -26,18 +26,20 @@ process RECONST_NODDI {
     if ( task.ext.b_thr != null && !( "${task.ext.b_thr}".isInteger() && (task.ext.b_thr as int) >= 0 ) ) {
         error "[RECONST_NODDI] ext.b_thr must be an integer >= 0 (b-value tolerance in s/mm2), got: ${task.ext.b_thr}."
     }
-    // ext.para_diff and ext.iso_diff take precedence over the para_diff and iso_diff inputs.
-    if ( task.ext.para_diff != null && para_diff ) {
-        log.warn "[RECONST_NODDI] ext.para_diff (${task.ext.para_diff}) is set: the para_diff input (${para_diff}) is ignored."
+    // The para_diff and iso_diff inputs take precedence; ext.para_diff and ext.iso_diff are the fallback.
+    def para_diff_given = !(para_diff in [null, [], ""])
+    def iso_diff_given = !(iso_diff in [null, [], ""])
+    if ( task.ext.para_diff != null && para_diff_given ) {
+        log.warn "[RECONST_NODDI] the para_diff input (${para_diff}) is given: ext.para_diff (${task.ext.para_diff}) is ignored."
     }
-    if ( task.ext.iso_diff != null && iso_diff ) {
-        log.warn "[RECONST_NODDI] ext.iso_diff (${task.ext.iso_diff}) is set: the iso_diff input (${iso_diff}) is ignored."
+    if ( task.ext.iso_diff != null && iso_diff_given ) {
+        log.warn "[RECONST_NODDI] the iso_diff input (${iso_diff}) is given: ext.iso_diff (${task.ext.iso_diff}) is ignored."
     }
     if ( task.ext.compute_only && kernels ) {
         log.warn "[RECONST_NODDI] ext.compute_only is ignored: the kernels input is given, so the kernels are loaded and the maps are fitted."
     }
-    def para_diff_str = task.ext.para_diff != null ? "--para_diff " + task.ext.para_diff : para_diff ? "--para_diff " + para_diff : ""
-    def iso_diff_str = task.ext.iso_diff != null ? "--iso_diff " + task.ext.iso_diff : iso_diff ? "--iso_diff " + iso_diff : ""
+    def para_diff_str = para_diff_given ? "--para_diff " + para_diff : task.ext.para_diff != null ? "--para_diff " + task.ext.para_diff : ""
+    def iso_diff_str = iso_diff_given ? "--iso_diff " + iso_diff : task.ext.iso_diff != null ? "--iso_diff " + task.ext.iso_diff : ""
     def lambda1 = task.ext.noddi_lambda1 != null ? "--lambda1 " + task.ext.noddi_lambda1 : ""
     def lambda2 = task.ext.noddi_lambda2 != null ? "--lambda2 " + task.ext.noddi_lambda2 : ""
     def nthreads = task.ext.single_thread ? 1 : task.cpus
