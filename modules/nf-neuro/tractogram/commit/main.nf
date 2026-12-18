@@ -23,26 +23,54 @@ process TRACTOGRAM_COMMIT {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def ext = tractogram.extension
+
+    // COMMIT2 requires HDF5 input and forces ball-and-stick
+    def use_commit2 = task.ext.commit2 ? true : false
+    def use_ball_stick = task.ext.ball_stick || use_commit2 ? true : false
+    if ( use_commit2 && ext != "h5" ) {
+        error("[TRACTOGRAM_COMMIT] ext.commit2 requires an HDF5 (.h5) tractogram from scil_tractogram_segment_connections_from_labels (got: '${ext}').")
+    }
+    if ( use_commit2 && !task.ext.ball_stick ) {
+        log.warn("[TRACTOGRAM_COMMIT] ext.commit2 forces the ball-and-stick model; enabling --ball_stick.")
+    }
+    if ( task.ext.commit2_lambda != null && !use_commit2 ) {
+        log.warn("[TRACTOGRAM_COMMIT] ext.commit2_lambda is only used with ext.commit2=true; ignoring.")
+    }
 
     def peaks_arg = peaks ? "--in_peaks $peaks" : ""
     def reference_arg = reference ? "--reference $reference" : ""
 
     def replace_bad_voxels = task.ext.replace_bad_voxels != null ? "--replace_bad_voxels ${task.ext.replace_bad_voxels}" : ""
-    def ball_stick = task.ext.ball_stick ? "--ball_stick" : ""
-    def commit2 = task.ext.commit2 ? "--commit2" : ""
-    def commit2_lambda = task.ext.commit2_lambda != null && task.ext.commit2 ? "--lambda_commit_2 ${task.ext.commit2_lambda}" : ""
+    def ball_stick = use_ball_stick ? "--ball_stick" : ""
+    def commit2 = use_commit2 ? "--commit2" : ""
+    def commit2_lambda = use_commit2 && task.ext.commit2_lambda != null ? "--lambda_commit_2 ${task.ext.commit2_lambda}" : ""
     def nbr_dir = task.ext.nbr_dir != null ? "--nbr_dir ${task.ext.nbr_dir}" : ""
     def nbr_iter = task.ext.nbr_iter != null ? "--nbr_iter ${task.ext.nbr_iter}" : ""
     def tolerance = task.ext.tolerance != null ? "--tolerance ${task.ext.tolerance}" : ""
     def processes = task.ext.single_thread ? "--processes 1" : "--processes ${task.cpus}"
 
-    def para = para_diff != [] ? "--para_diff ${para_diff}" : task.ext.para_diff != null ? "--para_diff ${task.ext.para_diff}" : ""
-    def perp = perp_diff != []? "--perp_diff ${[perp_diff].flatten().join(" ")}" : task.ext.perp_diff != null ? "--perp_diff ${[task.ext.perp_diff].flatten().join(" ")}" : ""
-    def iso = iso_diff != [] ? "--iso_diff ${[iso_diff].flatten().join(" ")}" : task.ext.iso_diff != null ? "--iso_diff ${[task.ext.iso_diff].flatten().join(" ")}" : ""
-    def args_priors = task.ext.ball_stick || task.ext.commit2 ? "$para $iso" : "$para $iso $perp"
+    def para_val = !(para_diff in [null, [], ""]) ? para_diff : (!(task.ext.para_diff in [null, ""]) ? task.ext.para_diff : null)
+    def perp_vals = [perp_diff].flatten().findAll { it -> !(it in [null, ""]) }
+    if ( !perp_vals ) perp_vals = [task.ext.perp_diff].flatten().findAll { it -> !(it in [null, ""]) }
+    def iso_vals = [iso_diff].flatten().findAll { it -> !(it in [null, ""]) }
+    if ( !iso_vals ) iso_vals = [task.ext.iso_diff].flatten().findAll { it -> !(it in [null, ""]) }
 
-    def ext = tractogram.extension
-    def subfolder = task.ext.commit2 ? "commit_2" : "commit_1"
+    // perp_diff is unused with ball-and-stick (including COMMIT2)
+    if ( use_ball_stick && perp_vals ) {
+        log.warn("[TRACTOGRAM_COMMIT] --perp_diff is unused with ball-and-stick; ignoring provided values.")
+        perp_vals = []
+    }
+    // iso_diff lists are only valid for stick-zeppelin-ball
+    if ( use_ball_stick && iso_vals.size() > 1 ) {
+        error("[TRACTOGRAM_COMMIT] ball-and-stick accepts a single --iso_diff value, but got ${iso_vals}. Use one value or disable ext.ball_stick / ext.commit2.")
+    }
+
+    def para = para_val != null ? "--para_diff ${para_val}" : ""
+    def perp = perp_vals ? "--perp_diff ${perp_vals.join(' ')}" : ""
+    def iso = iso_vals ? "--iso_diff ${iso_vals.join(' ')}" : ""
+    def args_priors = use_ball_stick ? "$para $iso" : "$para $iso $perp"
+    def subfolder = use_commit2 ? "commit_2" : "commit_1"
 
     """
     export DIPY_HOME="./"
@@ -68,23 +96,14 @@ process TRACTOGRAM_COMMIT {
 
     # Get input extension and move/rename output files
     if [ "${ext}" == "h5" ]; then
-        if [ -f ${prefix}__outputs/${subfolder}/decompose_commit.h5 ]; then
-            mv ${prefix}__outputs/${subfolder}/decompose_commit.h5 ./${prefix}_tract-wholebrain_desc-filtered_tractogram.h5
-        fi
-        mv ${prefix}__outputs/${subfolder}/essential_tractogram.trk ./${prefix}_tract-wholebrain_desc-filtered_tractogram.trk
-        mv ${prefix}__outputs/${subfolder}/compartment_EC.nii.gz ./${prefix}_model-COMMIT_param-ecvf_map.nii.gz
-        mv ${prefix}__outputs/${subfolder}/compartment_IC.nii.gz ./${prefix}_model-COMMIT_param-icvf_map.nii.gz
-        mv ${prefix}__outputs/${subfolder}/compartment_ISO.nii.gz ./${prefix}_model-COMMIT_param-isovf_map.nii.gz
-        mv ${prefix}__outputs/${subfolder}/fit_NRMSE.nii.gz ./${prefix}_model-COMMIT_param-nrmse_map.nii.gz
-        mv ${prefix}__outputs/${subfolder}/fit_RMSE.nii.gz ./${prefix}_model-COMMIT_param-rmse_map.nii.gz
-    else
-        mv ${prefix}__outputs/${subfolder}/essential_tractogram.trk ./${prefix}_tract-wholebrain_desc-filtered_tractogram.trk
-        mv ${prefix}__outputs/${subfolder}/compartment_EC.nii.gz ./${prefix}_model-COMMIT_param-ecvf_map.nii.gz
-        mv ${prefix}__outputs/${subfolder}/compartment_IC.nii.gz ./${prefix}_model-COMMIT_param-icvf_map.nii.gz
-        mv ${prefix}__outputs/${subfolder}/compartment_ISO.nii.gz ./${prefix}_model-COMMIT_param-isovf_map.nii.gz
-        mv ${prefix}__outputs/${subfolder}/fit_NRMSE.nii.gz ./${prefix}_model-COMMIT_param-nrmse_map.nii.gz
-        mv ${prefix}__outputs/${subfolder}/fit_RMSE.nii.gz ./${prefix}_model-COMMIT_param-rmse_map.nii.gz
+        mv ${prefix}__outputs/${subfolder}/decompose_commit.h5 ./${prefix}_tract-wholebrain_desc-filtered_tractogram.h5
     fi
+    mv ${prefix}__outputs/${subfolder}/essential_tractogram.trk ./${prefix}_tract-wholebrain_desc-filtered_tractogram.trk
+    mv ${prefix}__outputs/${subfolder}/compartment_EC.nii.gz ./${prefix}_model-COMMIT_param-ecvf_map.nii.gz
+    mv ${prefix}__outputs/${subfolder}/compartment_IC.nii.gz ./${prefix}_model-COMMIT_param-icvf_map.nii.gz
+    mv ${prefix}__outputs/${subfolder}/compartment_ISO.nii.gz ./${prefix}_model-COMMIT_param-isovf_map.nii.gz
+    mv ${prefix}__outputs/${subfolder}/fit_NRMSE.nii.gz ./${prefix}_model-COMMIT_param-nrmse_map.nii.gz
+    mv ${prefix}__outputs/${subfolder}/fit_RMSE.nii.gz ./${prefix}_model-COMMIT_param-rmse_map.nii.gz
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
