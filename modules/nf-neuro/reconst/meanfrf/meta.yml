@@ -21,6 +21,11 @@ input:
         type: list
         description: List of individual Fiber Response Function (FRF) path.
         pattern: "*.txt"
+args:
+  - single_thread:
+      type: boolean
+      description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.
+      default: false
 output:
   meanfrf:
     - - prefix:

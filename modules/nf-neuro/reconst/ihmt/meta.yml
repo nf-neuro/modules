@@ -75,9 +75,39 @@ input:
           - edam: http://edamontology.org/format_4001 # NIFTI format
     - b1_fit:
         type: list
-        description: List of files for the model based B1 correction method.
+        description: |
+          List of files for the model based B1 correction method (positive then negative
+          frequency saturation). Required with the b1 input and ext.b1_correction_method
+          'model_based'; ignored (with a warning) otherwise.
         pattern: "*fitValues*.mat"
 args:
+  - extended:
+      type: boolean
+      description: If true, also outputs the Complementary_maps folder.
+      default: false
+  - filtering:
+      type: boolean
+      description: If true, applies a Gaussian filtering to remove Gibbs ringing. Not recommended.
+      default: false
+  - b1_correction_method:
+      type: string
+      description: |
+        B1 correction method, used with the b1 input. model_based also needs the
+        b1_fit input. Ignored (with a warning if not empiric) without the b1 input.
+      choices: ["empiric", "model_based"]
+      default: "empiric"
+  - b1_nominal:
+      type: float
+      description: |
+        Nominal value of the B1 map (above 0). For Philips, should be 100. Used with
+        the b1 input; ignored (with a warning if not 100) without it.
+      default: 100
+  - b1_smooth:
+      type: integer
+      description: |
+        Dimension, in voxels (at least 1), of the squared window used for B1
+        smoothing. Used with the b1 input; ignored (with a warning if not 5) without it.
+      default: 5
   - single_thread:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.

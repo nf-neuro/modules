@@ -54,31 +54,50 @@ input:
         pattern: kernels
     - para_diff:
         type: float
-        description: Parallel diffusivity value (diff prior) (mm2/s).
-        mandatory: false
+        description: |
+          Parallel diffusivity value (diff prior) (mm2/s). Optional (empty list or null).
+          Takes precedence over ext.para_diff (which is then ignored, with a warning).
     - iso_diff:
         type: float
-        description: Isotropic diffusivity value (diff prior) (mm2/s).
-        mandatory: false
+        description: |
+          Isotropic diffusivity value (diff prior) (mm2/s). Optional (empty list or null).
+          Takes precedence over ext.iso_diff (which is then ignored, with a warning).
 args:
   - para_diff:
       type: float
-      description: Axial diffusivity (AD) in the CC (mm2/s). It overwrites the input para_diff if provided.
+      description: |
+        Axial diffusivity (AD) in the CC (mm2/s). Used when the para_diff input is empty;
+        a given para_diff input takes precedence (this option is then ignored, with a
+        warning). When both are unset, scilpy's default (1.5e-3) is used.
+      default: null
   - iso_diff:
       type: float
-      description: Mean diffusivity (MD) in ventricles (mm2/s). It overwrites the input iso_diff if provided.
+      description: |
+        Mean diffusivity (MD) in ventricles (mm2/s). Used when the iso_diff input is empty;
+        a given iso_diff input takes precedence (this option is then ignored, with a
+        warning). When both are unset, scilpy's default (3e-3) is used.
+      default: null
   - noddi_lambda1:
       type: float
       description: First regularization parameter for NODDI fitting.
+      default: 0.5
   - noddi_lambda2:
       type: float
       description: Second regularization parameter for NODDI fitting.
+      default: 0.001
   - b_thr:
-      type: float
-      description: Limit value to consider that a b-value is on an existing shell. Above this limit, the b-value is placed on a new shell. This includes b0s values.
+      type: integer
+      description: |
+        Tolerated gap between b-values of the same shell (s/mm2), an integer >= 0.
+        Used both to check that the data has at least 2 non-zero shells and as
+        scil_NODDI_maps --tolerance.
+      default: 20
   - compute_only:
       type: boolean
-      description: Compute kernels only.
+      description: |
+        Compute and save the kernels only, without fitting the maps. Ignored (with a
+        warning) when the kernels input is given.
+      default: false
   - single_thread:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.
