@@ -56,10 +56,28 @@ from dataclasses import dataclass
 import yaml
 
 DEFAULT_IGNORE = ["when", "prefix", "args", "args2", "args3"]
+# sentinel for a key absent from the meta.yml, distinct from `null`
 NO_DEFAULT = object()
 
+# Groovy lexing: string literals, one token per match, and slashy regex literals
+STRING = (
+    r'"""(?:\\.|(?!""")[\s\S])*"""'
+    r"|'''(?:\\.|(?!''')[\s\S])*'''"
+    r'|"(?:\\.|[^"\\])*"'
+    r"|'(?:\\.|[^'\\])*'"
+)
+TOKEN = re.compile(
+    rf"(?P<newline>\n)|[^\S\n]+|(?P<comment>//[^\n]*)|(?P<block>/\*[\s\S]*?\*/)"
+    rf"|(?P<string>{STRING})|(?P<unclosed>/\*|\"\"\"|'''|[\"'])"
+    rf"|(?P<word>[A-Za-z_]\w*|\d+(?:\.\d+)?)|(?P<operator>\S)"
+)
+SLASHY = re.compile(r"/(?:\\.|[^/\\])*/")
 
-# ----------------------------------------------------------------------------- diagnostics
+# flattened config keys checked by the linter
+KEY = re.compile(r"(?:process\.)?ext\.(?P<ext>\w+)|params\.(?P<param>\w+)")
+
+
+# ----------------------------------------------------------------------------- types
 class Message(str):
     """A diagnostic message with an optional source location."""
 
@@ -86,9 +104,10 @@ class Report(list):
         self.add("warning", *args)
 
 
-# ----------------------------------------------------------------------------- groovy tokens
 @dataclass(frozen=True)
 class Token:
+    """A Groovy lexeme; a newline is a token of its own, a `//` comment keeps its slashes."""
+
     value: str
     line: int
     string: bool = False
@@ -96,202 +115,10 @@ class Token:
     standalone: bool = False  # a comment alone on its line
 
 
-STRING = (
-    r'"""(?:\\.|(?!""")[\s\S])*"""'
-    r"|'''(?:\\.|(?!''')[\s\S])*'''"
-    r'|"(?:\\.|[^"\\])*"'
-    r"|'(?:\\.|[^'\\])*'"
-)
-TOKEN = re.compile(
-    rf"(?P<newline>\n)|[^\S\n]+|(?P<comment>//[^\n]*)|(?P<block>/\*[\s\S]*?\*/)"
-    rf"|(?P<string>{STRING})|(?P<unclosed>/\*|\"\"\"|'''|[\"'])"
-    rf"|(?P<word>[A-Za-z_]\w*|\d+(?:\.\d+)?)|(?P<operator>\S)"
-)
-SLASHY = re.compile(r"/(?:\\.|[^/\\])*/")
-
-
-def lex(text, tolerant=False):
-    """Tokenize Groovy, keeping line comments and newlines. In tolerant mode (used to read the
-    content of a comment) unclosed strings run to the end and `/*` opens no block comment.
-    """
-    out, pos, line, has_code = [], 0, 1, False
-    while pos < len(text):
-        kind, value = (m := TOKEN.match(text, pos)).lastgroup, m.group()
-        if value == "/" and out and out[-1].value in ("~", "("):
-            if slashy := SLASHY.match(text, pos):  # a regex literal: `x =~ /.../`
-                kind, value = "string", slashy.group()
-        if tolerant and value.startswith("/*"):
-            kind, value = "operator", "/"
-        elif kind == "unclosed":
-            if not tolerant:
-                what = "block comment" if value == "/*" else "string"
-                raise ValueError(f"line {line}: unclosed {what}")
-            kind, value = "string", text[pos:]
-        if kind == "comment":
-            out.append(Token(value, line, comment=True, standalone=not has_code))
-        elif kind == "block":
-            out += [Token("\n", line + n) for n in range(value.count("\n"))]
-        elif kind:
-            out.append(Token(value, line, string=kind == "string"))
-        if "\n" in value and kind != "string":
-            has_code = False
-        elif kind in ("string", "word", "operator"):
-            has_code = True
-        pos, line = pos + len(value), line + value.count("\n")
-    return out
-
-
-def code(tokens, newlines=False):
-    return [t for t in tokens if not t.comment and (newlines or t.value != "\n")]
-
-
-def text(tokens):
-    return "".join(t.value for t in tokens)
-
-
-def bracket_pairs(items):
-    """{index of an opening bracket: index of its closing bracket}; ValueError if unbalanced."""
-    opened, pairs = [], {}
-    for i, token in enumerate(items):
-        if token.string or token.comment:
-            continue
-        if token.value in ("(", "[", "{"):
-            opened.append(i)
-        elif token.value in (")", "]", "}"):
-            expected = {")": "(", "]": "[", "}": "{"}[token.value]
-            if not opened or items[opened[-1]].value != expected:
-                raise ValueError(f"line {token.line}: unbalanced brackets")
-            pairs[opened.pop()] = i
-    if opened:
-        raise ValueError(f"line {items[opened[-1]].line}: unbalanced brackets")
-    return pairs
-
-
-def statement_end(items, start, end, pairs):
-    """Index of the newline or `;` ending the statement at `start`, across continued lines."""
-    i = start
-    while i < end:
-        if i in pairs:
-            i = pairs[i] + 1
-            continue
-        if not items[i].comment and items[i].value in ("\n", ";"):
-            following = i + 1
-            while following < end and items[following].value == "\n":
-                following += 1
-            previous = i - 1
-            while previous >= start and items[previous].value == "\n":
-                previous -= 1
-            continued = (
-                previous >= 0 and items[previous].value in tuple("?:+-*/&|=.")
-            ) or (following < end and items[following].value in tuple("?:+&|."))
-            if items[i].value == ";" or not continued:
-                break
-        i += 1
-    return i
-
-
-# ----------------------------------------------------------------------------- values
 class Computed(str):
     """A config default that is only known at runtime (closure, interpolated string, expression)."""
 
 
-def parse_value(source):
-    """Turn a config literal into a Python value; anything else is returned as Computed."""
-    v = source.strip()
-    if v.startswith("[") and v.endswith("]"):
-        try:
-            tokens = code(lex(v[1:-1]))
-            bracket_pairs(tokens)
-        except ValueError:
-            return Computed(v)
-        parts, depth = [[]], 0
-        for t in tokens:
-            if not t.string:
-                depth += (t.value in "([{") - (t.value in ")]}")
-            if t.value == "," and depth == 0 and not t.string:
-                parts.append([])
-            else:
-                parts[-1].append(t)
-        items = [parse_value(text(p)) for p in (parts if parts[-1] else parts[:-1])]
-        return Computed(v) if any(isinstance(x, Computed) for x in items) else items
-    if v in ("true", "false", "null"):
-        return {"true": True, "false": False, "null": None}[v]
-    if re.fullmatch(r"[-+]?\d+", v):
-        return int(v)
-    if re.fullmatch(r"[-+]?(\d+\.\d*|\.\d+|\d+)([eE][-+]?\d+)?", v):
-        return float(v)
-    if m := re.fullmatch(r"'((?:[^'\\]|\\.)*)'", v):
-        return m.group(1).replace("\\'", "'")
-    m = re.fullmatch(r'"((?:[^"\\]|\\.)*)"', v)
-    if m and "$" not in m.group(1):
-        return m.group(1).replace('\\"', '"')
-    return Computed(v)
-
-
-def as_number(v):
-    if isinstance(v, bool):
-        return None
-    try:
-        return float(v)
-    except (TypeError, ValueError):
-        return None
-
-
-def show(v):
-    if v is NO_DEFAULT or v is None:
-        return "no default"
-    if isinstance(v, bool):
-        return str(v).lower()
-    if isinstance(v, Computed):
-        return f"{v} (computed)"
-    if isinstance(v, str):
-        return f'"{v}"'
-    if isinstance(v, list):
-        return "[" + ", ".join("null" if x is None else show(x) for x in v) + "]"
-    return str(v)
-
-
-def unset(v):
-    """True for the values that mean "no default": absent, null, an empty string, or a "None" string."""
-    return (
-        v is NO_DEFAULT
-        or v is None
-        or (isinstance(v, str) and v.strip() in ("", "None", "none", "null"))
-    )
-
-
-def same(m, c):
-    if isinstance(m, str) and m.strip().startswith("[") and isinstance(c, list):
-        m = parse_value(m)  # a list written as a string in the meta.yml
-    if isinstance(m, list) or isinstance(c, list):
-        return (
-            isinstance(m, list)
-            and isinstance(c, list)
-            and len(m) == len(c)
-            and all(same(a, b) for a, b in zip(m, c))
-        )
-    if unset(m) or unset(c):
-        return unset(m) and unset(c)
-    if isinstance(m, bool) or isinstance(c, bool):
-        return str(m).lower() == str(c).lower()
-    nm, nc = as_number(m), as_number(c)
-    if nm is not None and nc is not None:
-        return nm == nc
-    return str(m) == str(c)
-
-
-def compare(meta_type, m, c):
-    """None if the meta.yml and config defaults agree, 'error' or 'warning' otherwise."""
-    if isinstance(c, Computed):
-        return None if unset(m) else "warning"
-    is_bool = isinstance(m, bool) or isinstance(c, bool)
-    is_bool = is_bool or str(meta_type).lower() in ("bool", "boolean")
-    if is_bool and (unset(m) or m is False) and (unset(c) or c is False):
-        return None
-    return None if same(m, c) else "error"
-
-
-# ----------------------------------------------------------------------------- config
 @dataclass(frozen=True)
 class Assignment:
     """An `ext.*` or `params.*` assignment; `note` is the trailing comment of a commented line."""
@@ -317,6 +144,7 @@ class Assignment:
         """The assigned value, or the value of the `// default:` note of a commented line."""
         if not self.commented:
             return parse_value(text(self.expression))
+
         return parse_value(self.default_note.group(1)) if self.default_note else None
 
     @property
@@ -327,13 +155,240 @@ class Assignment:
                 bracket_pairs(lex(self.default_note[1]))
         except ValueError:
             return True
+
         return False
 
 
-KEY = re.compile(r"(?:process\.)?ext\.(?P<ext>\w+)|params\.(?P<param>\w+)")
+@dataclass(frozen=True)
+class Process:
+    """A module process reached from a subworkflow. `qualified` is the `WORKFLOW:ALIAS` path that
+    withName selectors can match, `metadata` the meta.yml of the module."""
+
+    name: str
+    alias: str
+    qualified: str
+    metadata: pathlib.Path
 
 
+# ----------------------------------------------------------------------------- groovy tokens
+def lex(text, tolerant=False):
+    """Tokenize Groovy, keeping line comments and newlines. In tolerant mode (used to read the
+    content of a comment) unclosed strings run to the end and `/*` opens no block comment.
+    """
+    out, pos, line, has_code = [], 0, 1, False
+
+    while pos < len(text):
+        kind, value = (m := TOKEN.match(text, pos)).lastgroup, m.group()
+        if value == "/" and out and out[-1].value in ("~", "("):  # noqa: SIM102
+            if slashy := SLASHY.match(text, pos):  # a regex literal: `x =~ /.../`
+                kind, value = "string", slashy.group()
+
+        if tolerant and value.startswith("/*"):
+            kind, value = "operator", "/"
+        elif kind == "unclosed":
+            if not tolerant:
+                what = "block comment" if value == "/*" else "string"
+                raise ValueError(f"line {line}: unclosed {what}")
+
+            kind, value = "string", text[pos:]
+
+        if kind == "comment":
+            out.append(Token(value, line, comment=True, standalone=not has_code))
+        elif kind == "block":
+            out.extend([Token("\n", line + n) for n in range(value.count("\n"))])
+        elif kind:
+            out.append(Token(value, line, string=kind == "string"))
+
+        if "\n" in value and kind != "string":
+            has_code = False
+        elif kind in ("string", "word", "operator"):
+            has_code = True
+
+        pos, line = pos + len(value), line + value.count("\n")
+
+    return out
+
+
+def code(tokens, newlines=False):
+    """The tokens without comments, and without newlines unless asked."""
+    return [t for t in tokens if not t.comment and (newlines or t.value != "\n")]
+
+
+def text(tokens):
+    """The source of the tokens, whitespace dropped."""
+    return "".join(t.value for t in tokens)
+
+
+def bracket_pairs(items):
+    """{index of an opening bracket: index of its closing bracket}; ValueError if unbalanced."""
+    opened, pairs = [], {}
+
+    for i, token in enumerate(items):
+        if token.string or token.comment:
+            continue
+
+        if token.value in ("(", "[", "{"):
+            opened.append(i)
+        elif token.value in (")", "]", "}"):
+            expected = {")": "(", "]": "[", "}": "{"}[token.value]
+            if not opened or items[opened[-1]].value != expected:
+                raise ValueError(f"line {token.line}: unbalanced brackets")
+
+            pairs[opened.pop()] = i
+
+    if opened:
+        raise ValueError(f"line {items[opened[-1]].line}: unbalanced brackets")
+
+    return pairs
+
+
+def statement_end(items, start, end, pairs):
+    """Index of the newline or `;` ending the statement at `start`, across continued lines."""
+    i = start
+
+    while i < end:
+        if i in pairs:
+            i = pairs[i] + 1
+            continue
+
+        if not items[i].comment and items[i].value in ("\n", ";"):
+            following = i + 1
+            while following < end and items[following].value == "\n":
+                following += 1
+
+            previous = i - 1
+            while previous >= start and items[previous].value == "\n":
+                previous -= 1
+
+            continued = (
+                previous >= 0 and items[previous].value in tuple("?:+-*/&|=.")
+            ) or (following < end and items[following].value in tuple("?:+&|."))
+
+            if items[i].value == ";" or not continued:
+                break
+
+        i += 1
+
+    return i
+
+
+# ----------------------------------------------------------------------------- values
+def parse_value(source):
+    """Turn a config literal into a Python value; anything else is returned as Computed."""
+    v = source.strip()
+
+    if v.startswith("[") and v.endswith("]"):
+        try:
+            tokens = code(lex(v[1:-1]))
+            bracket_pairs(tokens)
+        except ValueError:
+            return Computed(v)
+
+        parts, depth = [[]], 0
+
+        for t in tokens:
+            if not t.string:
+                depth += (t.value in "([{") - (t.value in ")]}")
+
+            if t.value == "," and depth == 0 and not t.string:
+                parts.append([])
+            else:
+                parts[-1].append(t)
+
+        items = [parse_value(text(p)) for p in (parts if parts[-1] else parts[:-1])]
+        return Computed(v) if any(isinstance(x, Computed) for x in items) else items
+
+    if v in ("true", "false", "null"):
+        return {"true": True, "false": False, "null": None}[v]
+    if re.fullmatch(r"[-+]?\d+", v):
+        return int(v)
+    if re.fullmatch(r"[-+]?(\d+\.\d*|\.\d+|\d+)([eE][-+]?\d+)?", v):
+        return float(v)
+    if m := re.fullmatch(r"'((?:[^'\\]|\\.)*)'", v):
+        return m.group(1).replace("\\'", "'")
+
+    m = re.fullmatch(r'"((?:[^"\\]|\\.)*)"', v)
+    if m and "$" not in m.group(1):
+        return m.group(1).replace('\\"', '"')
+
+    return Computed(v)
+
+
+def as_number(v):
+    if isinstance(v, bool):
+        return None
+
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def show(v):
+    if v is NO_DEFAULT or v is None:
+        return "no default"
+    if isinstance(v, bool):
+        return str(v).lower()
+    if isinstance(v, Computed):
+        return f"{v} (computed)"
+    if isinstance(v, str):
+        return f'"{v}"'
+    if isinstance(v, list):
+        return "[" + ", ".join("null" if x is None else show(x) for x in v) + "]"
+
+    return str(v)
+
+
+def unset(v):
+    """True for the values that mean "no default": absent, null, an empty string, or a "None" string."""
+    return (
+        v is NO_DEFAULT
+        or v is None
+        or (isinstance(v, str) and v.strip() in ("", "None", "none", "null"))
+    )
+
+
+def same(m, c):
+    """True if the meta.yml default `m` and the config default `c` are equal under the rules of the
+    module docstring; Computed values are handled by `compare`."""
+    if isinstance(m, str) and m.strip().startswith("[") and isinstance(c, list):
+        m = parse_value(m)  # a list written as a string in the meta.yml
+
+    if isinstance(m, list) or isinstance(c, list):
+        return (
+            isinstance(m, list)
+            and isinstance(c, list)
+            and len(m) == len(c)
+            and all(same(a, b) for a, b in zip(m, c))
+        )
+    if unset(m) or unset(c):
+        return unset(m) and unset(c)
+    if isinstance(m, bool) or isinstance(c, bool):
+        return str(m).lower() == str(c).lower()
+
+    nm, nc = as_number(m), as_number(c)
+    if nm is not None and nc is not None:
+        return nm == nc
+
+    return str(m) == str(c)
+
+
+def compare(meta_type, m, c):
+    """None if the meta.yml and config defaults agree, 'error' or 'warning' otherwise."""
+    if isinstance(c, Computed):
+        return None if unset(m) else "warning"
+
+    is_bool = isinstance(m, bool) or isinstance(c, bool)
+    is_bool = is_bool or str(meta_type).lower() in ("bool", "boolean")
+    if is_bool and (unset(m) or m is False) and (unset(c) or c is False):
+        return None
+
+    return None if same(m, c) else "error"
+
+
+# ----------------------------------------------------------------------------- config
 def selector_regex(selector):
+    """(negated, pattern) of a withName selector; a leading `!` negates it, as in Nextflow."""
     negated = selector.startswith("!")
     return negated, re.compile(selector[1:].strip() if negated else selector)
 
@@ -342,15 +397,18 @@ def read_config(path, report, stack=(), prefix="", selector=None):
     """Every `ext.*` and `params.*` assignment of a config and of its local includes, including the
     commented ones, in file order."""
     path = path.resolve()
+
     if path in stack:
         report.error("includeConfig cycle", path)
         return []
+
     try:
         items = lex(path.read_text())
         pairs = bracket_pairs(items)
     except (OSError, UnicodeError, ValueError) as e:
         report.error(f"cannot parse config: {e}", path)
         return []
+
     found = []
 
     def record(key, expression, line, selector, note=None):
@@ -363,25 +421,33 @@ def read_config(path, report, stack=(), prefix="", selector=None):
             )
 
     def scan(start, end, prefix, selector):
+        """Record the assignments of items[start:end], descending into blocks with the key of the
+        block added to `prefix` (or its pattern as `selector`, for a withName block)."""
         i = start
+
         while i < end:
             token = items[i]
+
             if token.comment and token.standalone:
                 body = lex(token.value[2:], tolerant=True)
                 words = code(body)
+
                 if "=" in (values := [t.value for t in words]):
                     split = values.index("=")
                     note = next((t.value[2:].strip() for t in body if t.comment), "")
                     key = prefix + text(words[:split])
                     record(key, words[split + 1 :], token.line, selector, note)
+
             if token.comment or token.value in ("\n", ";"):
                 i += 1
                 continue
+
             if token.value == "includeConfig":
                 stop = statement_end(items, i + 1, end, pairs)
                 value = code(items[i + 1 : stop])
                 literal = len(value) == 1 and value[0].string
                 target = parse_value(value[0].value) if literal else Computed("")
+
                 if isinstance(target, Computed):
                     report.warning(
                         "dynamic includeConfig cannot be checked statically",
@@ -395,26 +461,33 @@ def read_config(path, report, stack=(), prefix="", selector=None):
                             path.parent / target, report, stack_, prefix, selector
                         )
                     )
+
                 i = stop
                 continue
+
             head = i
             while i < end and (
                 items[i].comment or items[i].value not in ("=", "{", "\n", ";")
             ):
                 i += 1
+
             if i == end:
                 break
+
             key = text(code(items[head:i]))
             if items[i].value == "=":
                 stop = statement_end(items, i + 1, end, pairs)
                 record(prefix + key, code(items[i + 1 : stop]), token.line, selector)
                 i = stop
                 continue
+
             if items[i].value != "{":
                 i += 1
                 continue
+
             stop, parts = pairs[i], code(items[head:i])
             first = parts[0].value if parts else ""
+
             if first == "withName" and len(parts) == 3 and parts[1].value == ":":
                 pattern = parts[2].value[1:-1] if parts[2].string else parts[2].value
                 try:
@@ -441,6 +514,7 @@ def read_config(path, report, stack=(), prefix="", selector=None):
                     path,
                     token.line,
                 )
+
             i = stop + 1
 
     scan(0, len(items), prefix, selector)
@@ -452,24 +526,31 @@ def fold(assignments):
     order: an active line wins over a commented one, and a name defined twice in the same state is a
     duplicate whose last definition is used."""
     defaults, duplicates, inactive, malformed = {}, [], set(), []
+
     for a in assignments:
         if a.name in defaults:
             if a.commented and a.name not in inactive:
                 continue
+
             if a.commented == (a.name in inactive):
                 duplicates.append(a.name)
+
         defaults[a.name] = a.default
         (inactive.add if a.commented else inactive.discard)(a.name)
+
         if a.malformed:
             malformed.append(a.name)
+
     return defaults, duplicates, inactive, malformed
 
 
 # ----------------------------------------------------------------------------- meta.yml
 def load_meta(path):
+    """The meta.yml as a mapping ({} for an empty file); ValueError for any other top-level type."""
     meta = yaml.safe_load(path.read_text())
     if meta is not None and not isinstance(meta, dict):
         raise ValueError("meta.yml must contain a mapping at its top level")
+
     return meta or {}
 
 
@@ -478,84 +559,112 @@ def meta_entries(meta, sections):
     `default` and `mandatory` are NO_DEFAULT when the key is absent."""
     section = next((s for s in sections if s in meta), sections[0])
     entries = meta.get(section)
+
     if entries is None:
         entries = []
     elif isinstance(entries, dict):
         entries = [{k: v} for k, v in entries.items()]
+
     if not isinstance(entries, list):
         raise ValueError(f"meta.yml `{section}:` must be a list or mapping")
+
     out = {}
+
     for entry in entries:
         if isinstance(entry, str):
             entry = {entry: None}
+
         if entry is not None and not isinstance(entry, dict):
             raise ValueError(f"meta.yml `{section}:` entries must be names or mappings")
+
         for name, spec in (entry or {}).items():
             if not isinstance(name, str):
                 raise ValueError(f"meta.yml `{section}:` option names must be strings")
+
             spec = spec if isinstance(spec, dict) else {}
             out[name] = (
                 spec.get("type"),
                 spec.get("default", NO_DEFAULT),
                 spec.get("mandatory", NO_DEFAULT),
             )
+
     return out, section
 
 
-# ----------------------------------------------------------------------------- subworkflow bindings
-@dataclass(frozen=True)
-class Process:
-    name: str
-    alias: str
-    qualified: str
-    metadata: pathlib.Path
+# ----------------------------------------------------------------------------- component discovery
+def find_components(paths):
+    """Component folders (holding a meta.yml) under the given paths, test folders excluded."""
+    out = []
+
+    for p in map(pathlib.Path, paths):
+        if (p / "meta.yml").exists() or (p / "main.nf").exists():
+            out.append(p)
+        else:
+            out += [
+                m.parent
+                for m in sorted(p.rglob("meta.yml"))
+                if "tests" not in m.parent.parts
+            ]
+
+    return sorted(dict.fromkeys(out))
 
 
 def is_subworkflow(component):
     return "subworkflows" in component.parts
 
 
+# ----------------------------------------------------------------------------- subworkflow bindings
 def included_processes(component, report):
     """The processes a subworkflow main.nf reaches through local includes, nested ones included."""
     processes = []
 
     def walk(path, prefix, stack):
+        """Collect the processes included by a main.nf; `prefix` is the qualified name of its
+        workflow, read from the file itself at the top level."""
         path = path.resolve()
         if path in stack:
             report.error("subworkflow include cycle", path)
             return
+
         try:
             items = code(lex(path.read_text()))
             pairs = bracket_pairs(items)
         except (OSError, UnicodeError, ValueError) as e:
             report.error(f"cannot read subworkflow imports: {e}", path)
             return
+
         if not stack:
             names = [
                 items[i + 1].value
                 for i, t in enumerate(items[:-2])
                 if t.value == "workflow" and not t.string and items[i + 2].value == "{"
             ]
+
             if len(names) != 1:
                 report.warning(
                     "expected one named workflow; cannot resolve process paths", path
                 )
                 return
+
             prefix = names[0]
+
         for i, token in enumerate(items):
             if token.value != "include" or token.string:
                 continue
+
             if i + 1 == len(items) or items[i + 1].value != "{":
                 report.warning(
                     "dynamic import cannot be checked statically", path, token.line
                 )
                 continue
+
             closing = pairs[i + 1]
             body = (
                 t.value for t in items[i + 2 : closing] if t.value not in (";", ",")
             )
             names = " ".join(body)
             source = items[closing + 1 : closing + 3]
+
             if (
                 not re.fullmatch(r"((?!as\b)\w+( as \w+)?( |$))*", names)
                 or len(source) < 2
@@ -564,6 +673,7 @@ def included_processes(component, report):
             ):
                 report.error("malformed include declaration", path, token.line)
                 continue
+
             target = parse_value(source[1].value)
             if isinstance(target, Computed) or not target.startswith((".", "/")):
                 report.warning(
@@ -572,16 +682,19 @@ def included_processes(component, report):
                     token.line,
                 )
                 continue
+
             target = path.parent / target
             if target.is_dir():
                 target = target / "main.nf"
             elif target.suffix != ".nf":
                 target = target.with_name(target.name + ".nf")
+
             if not target.is_file():
                 report.error(
                     f"included main.nf does not exist: {target}", path, token.line
                 )
                 continue
+
             folder = target.resolve().parent
             for name, alias in re.findall(r"(\w+)(?: as (\w+))?", names):
                 alias = alias or name
@@ -597,18 +710,24 @@ def included_processes(component, report):
 
 
 def analyze_expression(items):
-    """(referenced params, whether only literals and params are used, parsed constant)."""
+    """(referenced params, whether only literals and params are used, parsed constant) of an `ext`
+    value; a closure `{ ... }` is read through its body. Anything else (variables, method calls,
+    `task.*`) makes the expression unsupported, i.e. not statically checkable."""
     interpolation = re.compile(r"\$(?:\{([^}]*)\}|([A-Za-z_]\w*(?:\.\w+)*))")
 
     def inspect(tokens):
+        """(params referenced, supported) of tokens, recursing into `${...}` interpolations."""
         refs, supported, i = set(), True, 0
+
         while i < len(tokens):
             token = tokens[i]
             i += 1
+
             if token.string and token.value.startswith('"'):
                 width = 3 if token.value.startswith('"""') else 1
                 content = token.value[width:-width]
                 supported &= "$" not in interpolation.sub("", content)
+
                 for match in interpolation.finditer(content):
                     nested_refs, nested_supported = inspect(
                         code(lex(match[1] or match[2]))
@@ -631,11 +750,13 @@ def analyze_expression(items):
                 or re.fullmatch(r"\d+(?:\.\d+)?|[()\[\]{}?:+\-*/%<>=!&|,]", token.value)
             ):
                 supported = False
+
         return refs, supported
 
     value = text(items)
     if value.startswith("{") and value.endswith("}"):
         value = value[1:-1].strip()
+
     return (*inspect(code(items)), parse_value(value))
 
 
@@ -644,47 +765,58 @@ def selector_rank(selector, process):
     0 no selector), or -1 if it does not match."""
     if selector is None:
         return 0
+
     negated, pattern = selector_regex(selector)
     for rank, name in ((3, process.qualified), (2, process.alias), (1, process.name)):
         if bool(pattern.fullmatch(name)) != negated:
             return rank
+
     return -1
 
 
 def lint_bindings(component, report, assignments):
-    """Check the `ext` bindings of a subworkflow config against the modules it includes."""
+    """Check the `ext` bindings of a subworkflow config against the modules it includes. As in
+    Nextflow, a process takes the most specific selector, then the last one defined."""
     processes = included_processes(component, report)
     bindings = [a for a in assignments if a.kind == "ext" and not a.commented]
     params = {a.name for a in assignments if a.kind == "param" and not a.commented}
     config = component / "nextflow.config"
     fallback = config if config.exists() else component / "main.nf"
     metadata, matched, order = {}, set(), {}
+
     for path in dict.fromkeys(p.metadata for p in processes):
         try:
             metadata[path] = meta_entries(load_meta(path), ["args"])[0]
         except (OSError, UnicodeError, yaml.YAMLError, ValueError) as e:
             report.error(f"cannot read module metadata: {e}", path)
+
     for i, binding in enumerate(bindings):
         order.setdefault(binding.selector, i)
+
     for process in processes:
         if (documented := metadata.get(process.metadata)) is None:
             continue
+
         ranked = sorted(
             (selector_rank(b.selector, process), order[b.selector], i)
             for i, b in enumerate(bindings)
         )
+
         effective, analyses = {}, {}
         for rank, _, i in ranked:
             if rank < 0:
                 continue
+
             b = effective[bindings[i].name] = bindings[i]
             matched.add(i)
+
             if b.name not in documented:
                 report.warning(
                     f"{process.qualified}: undefined ext.{b.name} (not in {process.metadata})",
                     b.path,
                     b.line,
                 )
+
         for name, b in effective.items():
             try:
                 analyses[name] = analyze_expression(b.expression)
@@ -695,15 +827,18 @@ def lint_bindings(component, report, assignments):
                     b.line,
                 )
                 analyses[name] = set(), False, Computed("")
+
             for missing in sorted(analyses[name][0] - params):
                 report.error(
                     f"{process.qualified}: ext.{name} binds undefined params.{missing}",
                     b.path,
                     b.line,
                 )
+
         for name, (_, _, mandatory) in documented.items():
             if mandatory is not True:
                 continue
+
             covered, b = False, effective.get(name)
             if b:
                 refs, supported, value = analyses[name]
@@ -716,6 +851,7 @@ def lint_bindings(component, report, assignments):
                         b.path,
                         b.line,
                     )
+
             if not covered:
                 path, line = (b.path, b.line) if b else (fallback, None)
                 report.error(
@@ -723,6 +859,7 @@ def lint_bindings(component, report, assignments):
                     path,
                     line,
                 )
+
     for i, b in enumerate(bindings):
         if i not in matched and b.selector is not None:
             report.warning(
@@ -738,6 +875,7 @@ def stops_on(items, pairs, name):
     the condition of the `if` it belongs to."""
     word = re.compile(rf"\b{re.escape(name)}\b")
     conditions = []
+
     for i, token in enumerate(items[:-1]):
         if (
             token.value != "if"
@@ -745,16 +883,20 @@ def stops_on(items, pairs, name):
             or (end := pairs.get(i + 1)) is None
         ):
             continue
+
         body = end + 1
         while body < len(items) and items[body].value == "\n":
             body += 1
+
         close = (
             pairs.get(body) if body < len(items) and items[body].value == "{" else None
         )
         conditions.append((i, end, body, close, items[i + 2 : end]))
+
     for i, token in enumerate(items):
         if token.value not in ("error", "assert"):
             continue
+
         statement = items[i : statement_end(items, i + 1, len(items), pairs)]
         if any(
             word.search(t.value)
@@ -762,6 +904,7 @@ def stops_on(items, pairs, name):
             if not t.value.startswith(('"""', "'''"))
         ):
             return True
+
         for start, condition_end, body, close, condition in conditions:
             inside = (
                 body < i < close
@@ -770,22 +913,27 @@ def stops_on(items, pairs, name):
             )
             if inside and any(word.search(t.value) for t in condition):
                 return True
+
     return False
 
 
 def lint_component(component, ignore, warn_commented=True, require_config=False):
-    """List of (level, message) for one component folder."""
+    """Report of one component folder: files present, meta.yml and nextflow.config in agreement,
+    `mandatory` options enforced and, for a subworkflow, its `ext` bindings."""
     cfg, meta_path, main_path = (
         component / f for f in ("nextflow.config", "meta.yml", "main.nf")
     )
     report, subworkflow, meta = Report(cfg), is_subworkflow(component), None
+
     if not main_path.is_file():
         report.error("no main.nf", main_path)
+
     if not cfg.is_file():
         suffix = "" if require_config else " (component not migrated yet)"
         report.add(
             "error" if require_config else "warning", f"no nextflow.config{suffix}"
         )
+
     if not meta_path.is_file():
         report.error("no meta.yml", meta_path)
     else:
@@ -797,6 +945,7 @@ def lint_component(component, ignore, warn_commented=True, require_config=False)
             )
         except ValueError as e:
             report.error(str(e), meta_path)
+
     assignments = []
     if cfg.is_file() and (meta is not None or subworkflow):
         assignments = read_config(cfg, report)
@@ -813,6 +962,7 @@ def lint_component(component, ignore, warn_commented=True, require_config=False)
     except ValueError as e:
         report.error(f"metadata or nextflow.config is malformed: {e}")
         return report
+
     documented = {k: v for k, v in documented.items() if k not in skip}
     local = cfg.resolve()
     defaults, duplicates, inactive, malformed = fold(
@@ -822,17 +972,21 @@ def lint_component(component, ignore, warn_commented=True, require_config=False)
         # a commented param only counts when the meta.yml documents it
         and not (subworkflow and a.commented and a.name not in documented)
     )
+
     for name in sorted(set(duplicates)):
         report.warning(
             f"{name}: defined several times in nextflow.config, the last one is used"
         )
+
     for name in sorted(set(malformed)):
         report.error(f"{name}: the `// default:` note of nextflow.config is truncated")
+
     for name in sorted(set(defaults) - set(documented)):
         report.error(
             f"{name}: {kind} in nextflow.config, missing from meta.yml `{section}:`",
             meta_path,
         )
+
     for name in sorted(set(documented) - set(defaults)):
         report.error(
             f"{name}: documented in meta.yml `{section}:`, missing from nextflow.config"
@@ -851,10 +1005,12 @@ def lint_component(component, ignore, warn_commented=True, require_config=False)
             report.error(f"cannot read main.nf: {e}", main_path)
         except ValueError as e:
             report.error(f"cannot parse main.nf: {e}", main_path)
+
     for name in sorted(set(defaults) & set(documented)):
         meta_type, meta_default, mandatory = documented[name]
         config_default = defaults[name]
         state = " (commented)" if name in inactive else ""
+
         if mandatory is False:
             report.warning(
                 f"{name}: `mandatory: false` is implied when the key is omitted, remove it",
@@ -866,10 +1022,12 @@ def lint_component(component, ignore, warn_commented=True, require_config=False)
                     f"{name}: mandatory, but meta.yml gives a default: {show(meta_default)}",
                     meta_path,
                 )
+
             if not unset(config_default):
                 report.error(
                     f"{name}: mandatory, but nextflow.config gives a default: {show(config_default)}{state}"
                 )
+
             if main_scan and not stops_on(*main_scan, name):
                 report.warning(
                     f"{name}: mandatory, but main.nf has no `error` or `assert` naming it",
@@ -880,6 +1038,7 @@ def lint_component(component, ignore, warn_commented=True, require_config=False)
             report.error(
                 f"{name}: `mandatory` must be `true` (or omitted), got {got}", meta_path
             )
+
         if level := compare(meta_type, meta_default, config_default):
             differs = f"nextflow.config: {show(config_default)}{state}, meta.yml: {show(meta_default)}"
             report.add(level, f"{name}: default differs, {differs}")
@@ -887,29 +1046,17 @@ def lint_component(component, ignore, warn_commented=True, require_config=False)
             report.warning(
                 f"{name}: documented in meta.yml `{section}:`, commented in nextflow.config"
             )
+
     return report
-
-
-def find_components(paths):
-    """Component folders (holding a meta.yml) under the given paths, test folders excluded."""
-    out = []
-    for p in map(pathlib.Path, paths):
-        if (p / "meta.yml").exists() or (p / "main.nf").exists():
-            out.append(p)
-        else:
-            out += [
-                m.parent
-                for m in sorted(p.rglob("meta.yml"))
-                if "tests" not in m.parent.parts
-            ]
-    return sorted(dict.fromkeys(out))
 
 
 # ----------------------------------------------------------------------------- reporting
 def github_escape(text, property_value=False):
+    """Escape text for a GitHub Actions workflow command, its message or a property value."""
     text = str(text).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
     if property_value:
         text = text.replace(":", "%3A").replace(",", "%2C")
+
     return text
 
 
@@ -917,6 +1064,7 @@ def location(message):
     """{"file": ..., "line": ...} with the known parts of the location of a message."""
     path, line = getattr(message, "path", None), getattr(message, "line", None)
     found = {}
+
     if path:
         try:
             found["file"] = str(
@@ -924,12 +1072,15 @@ def location(message):
             )
         except ValueError:
             found["file"] = str(path)
+
     if line:
         found["line"] = line
+
     return found
 
 
 def github_annotation(level, message):
+    """Print a `::error` or `::warning` workflow command, located when the message is."""
     properties = ",".join(
         f"{k}={github_escape(v, True)}" for k, v in location(message).items()
     )
@@ -939,6 +1090,8 @@ def github_annotation(level, message):
 
 
 def write_tap(path, results, strict):
+    """Write a TAP 13 report, one test per component with its issues as a YAML diagnostic block. A
+    component fails on an error, or on any issue when strict."""
     with path.open("w", encoding="utf-8") as report:
         print(f"TAP version 13\n1..{len(results)}", file=report)
         for number, (component, issues) in enumerate(results, 1):
@@ -946,6 +1099,7 @@ def write_tap(path, results, strict):
             name = str(component).replace("\\", "\\\\").replace("#", "\\#")
             name = name.replace("\r", " ").replace("\n", " ")
             print(f"{'not ok' if failed else 'ok'} {number} - {name}", file=report)
+
             if issues:
                 details = [
                     {"severity": lvl, "message": str(msg), **location(msg)}
@@ -1005,6 +1159,7 @@ def main():
         help="also emit GitHub Actions error and warning annotations",
     )
     args = parser.parse_args()
+
     ignore = set(DEFAULT_IGNORE) | set(args.ignore or [])
 
     paths = [pathlib.Path(raw) for raw in args.paths]
@@ -1013,13 +1168,16 @@ def main():
         for p in paths
         if not p.is_dir()
     ]
+
     components = find_components(p for p in paths if p.is_dir())
     if not components and not results:
         results.append(("discovery", [("error", "no component with a meta.yml found")]))
+
     results += [
         (c, lint_component(c, ignore, args.warn_commented, args.require_config))
         for c in components
     ]
+
     n_err = n_warn = n_bad = 0
     for comp, issues in results:
         errors = sum(level == "error" for level, _ in issues)
@@ -1028,15 +1186,19 @@ def main():
             n_warn + len(issues) - errors,
             n_bad + bool(issues),
         )
+
         if issues or not args.quiet:
             print(f"{'✗' if errors else '!' if issues else '✓'} {comp}")
+
         for level, msg in issues:
             print(f"    {'error  ' if level == 'error' else 'warning'} {msg}")
             if args.github_actions:
                 github_annotation(level, msg)
+
     print(
         f"\n{len(components)} components checked, {n_bad} with issues: {n_err} errors, {n_warn} warnings"
     )
+
     if args.tap:
         try:
             write_tap(args.tap, results, args.strict)
@@ -1045,6 +1207,7 @@ def main():
             if args.github_actions:
                 github_annotation("error", f"cannot write TAP report {args.tap}: {e}")
             return 1
+
     return 1 if n_err or (args.strict and n_warn) else 0
 
 
