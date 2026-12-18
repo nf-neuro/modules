@@ -31,11 +31,11 @@ args:
       default: false
   - bet_topup_before_eddy_f:
       type: float
-      description: Fractional intensity threshold for BET before running topup
+      description: Fractional intensity threshold (0 to 1) for BET on the TOPUP-corrected b0, when TOPUP was run.
       default: 0.16
   - prefix_topup:
       type: string
-      description: Prefix for the topup output.
+      description: Prefix of the TOPUP outputs. Must match ext.prefix_topup of PREPROC_TOPUP.
       default: "topup_results"
   - b0_thr_extract_b0:
       type: integer
@@ -43,28 +43,31 @@ args:
       default: 10
   - encoding:
       type: string
-      description: Encoding direction of the forward DWI.
+      description: Encoding direction of the forward DWI. meta.dir, when set, takes precedence.
       default: "y"
-      choices: "x, y or z"
+      choices: ["x", "y", "z"]
   - readout:
       type: float
-      description: Total readout time from the DICOM metadata.
+      description: Total readout time from the DICOM metadata. meta.readout, when set, takes precedence.
       default: 0.062
   - dilate_b0_mask_prelim_brain_extraction:
       type: integer
-      description: Number of times to repeatedly apply the filter.
+      description: |
+        Number of dilation passes applied to the preliminary b0 brain mask, when TOPUP
+        was not run. 0 means no dilation; negative values are an error.
       default: 5
   - eddy_cmd:
       type: string
       description: Command to run Eddy.
       default: "eddy_cpu"
+      choices: ["eddy_cpu", "eddy_openmp", "eddy_cuda", "eddy_cuda8.0", "eddy_cuda9.1", "eddy_cuda10.2", "eddy"]
   - bet_prelim_f:
       type: float
-      description: Fractional intensity threshold for BET if TOPUP has not been run.
+      description: Fractional intensity threshold (0 to 1) for BET on the mean b0, when TOPUP was not run.
       default: 0.16
   - extra_args:
       type: string
-      description: Extra arguments for Eddy.
+      description: Extra arguments for Eddy (e.g. "--flm=linear --niter=2").
       default: ""
   - run_qc:
       type: boolean

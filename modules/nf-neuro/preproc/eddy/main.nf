@@ -23,17 +23,26 @@ process PREPROC_EDDY {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def slice_drop_flag = task.ext.slice_drop_correction ? "--slice_drop_correction " : ""
-    def bet_topup_before_eddy_f = task.ext.bet_topup_before_eddy_f ?: ""
-    def prefix_topup = task.ext.prefix_topup ? task.ext.prefix_topup : ""
-    def b0_thr_extract_b0 = task.ext.b0_thr_extract_b0 ? task.ext.b0_thr_extract_b0 : ""
-    def encoding = meta.dir ?: (task.ext.encoding ?: "")
-    def readout = meta.readout ?: (task.ext.readout ?: "")
-    def dilate_b0_mask_prelim_brain_extraction = task.ext.dilate_b0_mask_prelim_brain_extraction ? task.ext.dilate_b0_mask_prelim_brain_extraction : ""
-    def eddy_cmd = task.ext.eddy_cmd ? task.ext.eddy_cmd : "eddy_cpu"
-    def bet_prelim_f = task.ext.bet_prelim_f ? task.ext.bet_prelim_f : ""
-    def run_qc = task.ext.run_qc ? task.ext.run_qc : false
+    def slice_drop_flag = task.ext.slice_drop_flag ? "--slice_drop_correction " : ""
+    def bet_topup_before_eddy_f = !(task.ext.bet_topup_before_eddy_f in [null, ""]) ? task.ext.bet_topup_before_eddy_f : 0.16
+    def prefix_topup = task.ext.prefix_topup ?: "topup_results"
+    def b0_thr_extract_b0 = !(task.ext.b0_thr_extract_b0 in [null, ""]) ? task.ext.b0_thr_extract_b0 : 10
+    def encoding = meta.dir ?: (task.ext.encoding ?: "y")
+    def readout = meta.readout ?: (task.ext.readout ?: 0.062)
+    def dilate_b0_mask_prelim_brain_extraction = !(task.ext.dilate_b0_mask_prelim_brain_extraction in [null, ""]) ? task.ext.dilate_b0_mask_prelim_brain_extraction : 5
+    if ( dilate_b0_mask_prelim_brain_extraction < 0 ) error "[PREPROC_EDDY] ext.dilate_b0_mask_prelim_brain_extraction must be >= 0 (0 means no dilation), got: ${dilate_b0_mask_prelim_brain_extraction}."
+    def eddy_cmd = task.ext.eddy_cmd ?: "eddy_cpu"
+    def bet_prelim_f = !(task.ext.bet_prelim_f in [null, ""]) ? task.ext.bet_prelim_f : 0.16
+    def run_qc = task.ext.run_qc ? true : false
+    def encodings = ["x", "y", "z"]
+    def eddy_cmds = ["eddy_cpu", "eddy_openmp", "eddy_cuda", "eddy_cuda8.0", "eddy_cuda9.1", "eddy_cuda10.2", "eddy"]
+    if ( !(encoding in encodings) ) error "[PREPROC_EDDY] The encoding direction (meta.dir, or ext.encoding) must be one of ${encodings}, got: ${encoding}."
+    if ( !(eddy_cmd in eddy_cmds) ) error "[PREPROC_EDDY] ext.eddy_cmd must be one of ${eddy_cmds}, got: ${eddy_cmd}."
     def nthreads_mrtrix = task.ext.single_thread ? "-nthreads 0" : "-nthreads ${task.cpus}"
+    // maskfilter -npass needs >= 1: with 0, use the mask without dilation.
+    def dilate_b0_mask = dilate_b0_mask_prelim_brain_extraction == 0
+        ? "cp ${prefix}__b0_bet_mask.nii.gz ${prefix}__b0_bet_mask_dilated.nii.gz"
+        : "maskfilter ${prefix}__b0_bet_mask.nii.gz dilate ${prefix}__b0_bet_mask_dilated.nii.gz --npass ${dilate_b0_mask_prelim_brain_extraction} ${nthreads_mrtrix}"
     def nthreads = task.ext.single_thread ? 1 : task.cpus
     def extra_args = task.ext.extra_args ?: ""
     if (eddy_cmd == "eddy_cpu") {
@@ -88,8 +97,7 @@ process PREPROC_EDDY {
             --b0_threshold $b0_thr_extract_b0 --skip_b0_check
         bet ${prefix}__b0.nii.gz ${prefix}__b0_bet.nii.gz -m -R -f $bet_prelim_f
         scil_volume_math convert ${prefix}__b0_bet_mask.nii.gz ${prefix}__b0_bet_mask.nii.gz --data_type uint8 -f
-        maskfilter ${prefix}__b0_bet_mask.nii.gz dilate ${prefix}__b0_bet_mask_dilated.nii.gz\
-            --npass $dilate_b0_mask_prelim_brain_extraction ${nthreads_mrtrix}
+        ${dilate_b0_mask}
         scil_volume_math multiplication ${prefix}__b0.nii.gz ${prefix}__b0_bet_mask_dilated.nii.gz\
             ${prefix}__b0_bet.nii.gz --data_type float32 -f
 
@@ -196,6 +204,13 @@ process PREPROC_EDDY {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def encoding = meta.dir ?: (task.ext.encoding ?: "y")
+    def eddy_cmd = task.ext.eddy_cmd ?: "eddy_cpu"
+    def encodings = ["x", "y", "z"]
+    def eddy_cmds = ["eddy_cpu", "eddy_openmp", "eddy_cuda", "eddy_cuda8.0", "eddy_cuda9.1", "eddy_cuda10.2", "eddy"]
+    if ( !(encoding in encodings) ) error "[PREPROC_EDDY] The encoding direction (meta.dir, or ext.encoding) must be one of ${encodings}, got: ${encoding}."
+    if ( !(eddy_cmd in eddy_cmds) ) error "[PREPROC_EDDY] ext.eddy_cmd must be one of ${eddy_cmds}, got: ${eddy_cmd}."
+    if ( !(task.ext.dilate_b0_mask_prelim_brain_extraction in [null, ""]) && task.ext.dilate_b0_mask_prelim_brain_extraction < 0 ) error "[PREPROC_EDDY] ext.dilate_b0_mask_prelim_brain_extraction must be >= 0 (0 means no dilation), got: ${task.ext.dilate_b0_mask_prelim_brain_extraction}."
     def values = meta.values() as List
     prefix = values.size() > 1 ? "${meta.id}_${values[1]}" : meta.id
 
