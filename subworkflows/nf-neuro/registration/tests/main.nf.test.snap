@@ -89,11 +89,11 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-21T13:52:27.007661546",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.2"
-        }
+        },
+        "timestamp": "2026-12-21T13:52:27.007661546"
     },
     "registration - ANTs - SyNQuick - internal - two masks": {
         "content": [
@@ -175,11 +175,11 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-21T13:53:11.596823933",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.2"
-        }
+        },
+        "timestamp": "2026-12-21T13:53:11.596823933"
     },
     "registration - ANTs - SyNQuick - apriori - two masks": {
         "content": [
@@ -281,11 +281,11 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-21T13:52:53.42043644",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.2"
-        }
+        },
+        "timestamp": "2026-12-21T13:52:53.42043644"
     },
     "registration - easyreg - none - no mask": {
         "content": [
@@ -378,11 +378,11 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-24T14:41:14.255072449",
         "meta": {
             "nf-test": "0.9.3",
             "nextflow": "25.10.2"
-        }
+        },
+        "timestamp": "2026-11-24T14:41:14.255072449"
     },
     "registration - easyreg - apriori - two masks": {
         "content": [
@@ -495,11 +495,11 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-24T14:41:41.872596743",
         "meta": {
             "nf-test": "0.9.3",
             "nextflow": "25.10.2"
-        }
+        },
+        "timestamp": "2026-11-24T14:41:41.872596743"
     },
     "registration - Synthmorph - apriori - two masks": {
         "content": [
@@ -598,11 +598,11 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-24T14:42:05.648981367",
         "meta": {
             "nf-test": "0.9.3",
             "nextflow": "25.10.2"
-        }
+        },
+        "timestamp": "2026-11-24T14:42:05.648981367"
     },
     "registration - ANTs - Anat to DWI": {
         "content": [
@@ -715,11 +715,11 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-24T14:38:57.986289978",
         "meta": {
             "nf-test": "0.9.3",
             "nextflow": "25.10.2"
-        }
+        },
+        "timestamp": "2026-11-24T14:38:57.986289978"
     },
     "registration - ANTs - SyNQuick - both - two masks": {
         "content": [
@@ -821,10 +821,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-21T13:53:40.045742357",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.2"
-        }
+        },
+        "timestamp": "2026-12-21T13:53:40.045742357"
     }
 }
