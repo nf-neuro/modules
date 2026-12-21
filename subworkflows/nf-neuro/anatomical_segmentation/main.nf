@@ -50,10 +50,44 @@ workflow ANATOMICAL_SEGMENTATION {
 
         else {
             // ** FSL fast segmentation ** //
+            if ( options.image_type != null ) {
+                ch_image_type = ch_image
+                    .combine(channel.of(options.image_type))
+                    .map{ meta, _image, type -> [meta, type] }
+            } else {
+                ch_image_type = ch_image.map{ meta, image ->
+                    def fname = image.name.toLowerCase()
+                    def type = null
+
+                    // Try to extract BIDS suffix
+                    def bids = (fname =~ /_(t1w?|t2w?|pdw?)\.nii(\.gz)?$/)
+                    if ( bids ) {
+                        type = bids[0][1]
+                    }
+                    // Otherwise, try to extract from filename
+                    else if (fname =~ /(^|[_\-.])t1w?([_\-.]|$)/) {
+                        type = 't1'
+                    } else if (fname =~ /(^|[_\-.])t2w?([_\-.]|$)/) {
+                        type = 't2'
+                    } else if (fname =~ /(^|[_\-.])pdw?([_\-.]|$)/) {
+                        type = 'pd'
+                    }
+
+                    // Map to image type
+                    def key = type ? type.replaceFirst(/w$/, '') : null
+                    if (key == "t1") return [meta, "T1"]
+                    if (key == "t2") return [meta, "T2"]
+                    if (key == "pd") return [meta, "PD"]
+                    log.info "Image type not found, defaulting to T1."
+                    return [meta, "T1"]
+                }
+            }
+
             SEGMENTATION_FASTSEG (
                 ch_image
                     .join(ch_lesion, remainder: true)
                     .map{ it[0..1] + [it[2] ?: []] }
+                    .join(ch_image_type)
             )
             ch_versions = ch_versions.mix(SEGMENTATION_FASTSEG.out.versions.first())
 
