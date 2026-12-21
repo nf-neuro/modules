@@ -89,22 +89,22 @@ args:
   - nb_iter:
       type: integer
       description: |
-        Number of main-loop iterations during bias-field removal.
+        Number of main-loop iterations during bias-field removal. Integer >= 0.
       default: 4
   - low_pass:
       type: integer
       description: |
-        Bias field smoothing extent (FWHM) in mm.
+        Bias field smoothing extent (FWHM) in mm. Must be > 0.
       default: 20
   - fhard:
       type: float
       description: |
-        Initial segmentation spatial smoothness (during bias field estimation).
+        Initial segmentation spatial smoothness (during bias field estimation). Must be >= 0.
       default: 0.02
   - hyper:
       type: float
       description: |
-        Segmentation spatial smoothness.
+        Segmentation spatial smoothness. Must be >= 0.
       default: 0.1
   - nobias:
       type: boolean
@@ -114,17 +114,17 @@ args:
   - init:
       type: integer
       description: |
-        Number of segmentation-initialisation iterations.
+        Number of segmentation-initialisation iterations. Integer >= 0.
       default: 15
   - mixel:
       type: float
       description: |
-        Spatial smoothness for mixeltype.
+        Spatial smoothness for mixeltype. Must be >= 0.
       default: 0.3
   - fixed:
       type: integer
       description: |
-        Number of main-loop iterations after bias-field removal.
+        Number of main-loop iterations after bias-field removal. Integer >= 0.
       default: 4
 
 output:
