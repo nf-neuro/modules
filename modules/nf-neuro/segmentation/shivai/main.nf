@@ -21,30 +21,81 @@ process SEGMENTATION_SHIVAI {
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
 
-    def prediction  = task.ext.prediction  ?: 'all'
-    def input_type  = task.ext.input_type  ?: 'standard'
-    def brain_seg   = task.ext.brain_seg   ?: 'shiva'
+    // Option checks (same in script and stub). An unset option or "" passes nothing to SHiVAi.
+    def is_set = { v -> !(v in [null, ""]) }
+    def values_of = { v -> [v].flatten().findAll{ is_set(it) }.collect{ it.toString().trim().split(/[\s,]+/) }.flatten().findAll{ it } }
+    def predictions = ["PVS", "PVS2", "WMH", "CMB", "LAC", "all"]
+    def prediction_values = values_of(task.ext.prediction) ?: ["all"]
+    if ( !prediction_values.every{ it in predictions } ) {
+        error "[SEGMENTATION_SHIVAI] ext.prediction must be one or more of ${predictions} (e.g. 'WMH PVS'), got: ${task.ext.prediction}."
+    }
+    // Brain segmentation methods that need no extra input file.
+    def brain_segs = ["shiva", "shiva_gpu", "synthseg", "synthseg_cpu", "premasked"]
+    def brain_seg = task.ext.brain_seg ?: "shiva"
+    if ( !(brain_seg in brain_segs) ) {
+        error "[SEGMENTATION_SHIVAI] ext.brain_seg must be one of ${brain_segs} (the other SHiVAi methods need files this module does not take), got: ${brain_seg}."
+    }
+    if ( is_set(task.ext.input_type) && task.ext.input_type != "standard" ) {
+        log.warn "[SEGMENTATION_SHIVAI] the module always gives SHiVAi a 'standard' input folder: ext.input_type (${task.ext.input_type}) is ignored."
+    }
+    if ( task.ext.preproc_only && task.ext.postproc_only ) {
+        error "[SEGMENTATION_SHIVAI] ext.preproc_only and ext.postproc_only cannot both be true."
+    }
+    if ( is_set(task.ext.ai_threads) && !(task.ext.ai_threads.toString().isInteger() && (task.ext.ai_threads as int) >= 1) ) {
+        error "[SEGMENTATION_SHIVAI] ext.ai_threads must be an integer >= 1, got: ${task.ext.ai_threads}."
+    }
+    if ( task.ext.single_thread && is_set(task.ext.ai_threads) ) {
+        log.warn "[SEGMENTATION_SHIVAI] ext.single_thread = true runs on 1 thread: ext.ai_threads (${task.ext.ai_threads}) is ignored."
+    }
+    ["threshold", "threshold_pvs", "threshold_wmh", "threshold_cmb", "threshold_lac"].findAll{ is_set(task.ext[it]) }.each{ name ->
+        def v = task.ext[name].toString()
+        if ( !(v.isNumber() && (v as double) >= 0 && (v as double) <= 1) ) {
+            error "[SEGMENTATION_SHIVAI] ext.${name} must be a number between 0 and 1 (probability), got: ${v}."
+        }
+    }
+    if ( is_set(task.ext.percentile) && !(task.ext.percentile.toString().isNumber() && (task.ext.percentile as double) > 0 && (task.ext.percentile as double) <= 100) ) {
+        error "[SEGMENTATION_SHIVAI] ext.percentile must be a number > 0 and <= 100, got: ${task.ext.percentile}."
+    }
+    ["min_pvs_size", "min_wmh_size", "min_cmb_size", "min_lac_size"].findAll{ is_set(task.ext[it]) }.each{ name ->
+        def v = task.ext[name].toString()
+        if ( !(v.isInteger() && (v as int) >= 0) ) {
+            error "[SEGMENTATION_SHIVAI] ext.${name} must be an integer >= 0 (voxels), got: ${v}."
+        }
+    }
+    def final_dimensions_values = values_of(task.ext.final_dimensions)
+    if ( final_dimensions_values && !(final_dimensions_values.size() == 3 && final_dimensions_values.every{ it.isInteger() && (it as int) > 0 }) ) {
+        error "[SEGMENTATION_SHIVAI] ext.final_dimensions must be 3 positive integers (e.g. '160 214 176'), got: ${task.ext.final_dimensions}."
+    }
+    def voxels_size_values = values_of(task.ext.voxels_size)
+    if ( voxels_size_values && !(voxels_size_values.size() == 3 && voxels_size_values.every{ it.isNumber() && (it as double) > 0 }) ) {
+        error "[SEGMENTATION_SHIVAI] ext.voxels_size must be 3 numbers > 0 (mm, e.g. '1.0 1.0 1.0'), got: ${task.ext.voxels_size}."
+    }
+    def voxels_tolerance_values = values_of(task.ext.voxels_tolerance)
+    if ( voxels_tolerance_values && !(voxels_tolerance_values.size() == 3 && voxels_tolerance_values.every{ it.isNumber() && (it as double) >= 0 }) ) {
+        error "[SEGMENTATION_SHIVAI] ext.voxels_tolerance must be 3 numbers >= 0 (e.g. '0.01 0.01 0.01'), got: ${task.ext.voxels_tolerance}."
+    }
+    def prediction = prediction_values.join(" ")
 
     def inverse_t2       = task.ext.inverse_t2              ? '--inverse_t2'                                  : ''
     def use_t1           = task.ext.use_t1                  ? '--use_t1'                                      : ''
     def prereg_flair     = task.ext.prereg_flair            ? '--prereg_flair'                                : ''
     def preproc_only     = task.ext.preproc_only            ? '--preproc_only'                                : ''
     def postproc_only    = task.ext.postproc_only           ? '--postproc_only'                               : ''
-    def threads          = task.ext.single_thread           ? 1                                               : (task.ext.ai_threads ?: task.cpus)
+    def threads          = task.ext.single_thread           ? 1                                               : (is_set(task.ext.ai_threads) ? task.ext.ai_threads : task.cpus)
     def use_cpu          = task.ext.use_cpu         != null ? (task.ext.use_cpu ? '--use_cpu' : '')           : '--use_cpu'
-    def percentile       = task.ext.percentile      != null ? "--percentile ${task.ext.percentile}"           : ''   // default: 99
-    def threshold        = task.ext.threshold       != null ? "--threshold ${task.ext.threshold}"             : ''   // default: 0.5
-    def threshold_pvs    = task.ext.threshold_pvs   != null ? "--threshold_pvs ${task.ext.threshold_pvs}"     : ''   // default: 0.5
-    def threshold_wmh    = task.ext.threshold_wmh   != null ? "--threshold_wmh ${task.ext.threshold_wmh}"     : ''   // default: 0.5
-    def threshold_cmb    = task.ext.threshold_cmb   != null ? "--threshold_cmb ${task.ext.threshold_cmb}"     : ''   // default: 0.5
-    def threshold_lac    = task.ext.threshold_lac   != null ? "--threshold_lac ${task.ext.threshold_lac}"     : ''   // default: 0.5
-    def min_pvs_size     = task.ext.min_pvs_size    != null ? "--min_pvs_size ${task.ext.min_pvs_size}"       : ''   // default: 10 vox
-    def min_wmh_size     = task.ext.min_wmh_size    != null ? "--min_wmh_size ${task.ext.min_wmh_size}"       : ''   // default: 10 vox
-    def min_cmb_size     = task.ext.min_cmb_size    != null ? "--min_cmb_size ${task.ext.min_cmb_size}"       : ''   // default: 2 vox
-    def min_lac_size     = task.ext.min_lac_size    != null ? "--min_lac_size ${task.ext.min_lac_size}"       : ''   // default: 50 vox
-    def final_dimensions = task.ext.final_dimensions        ? "--final_dimensions ${task.ext.final_dimensions}" : '' // default: 160 214 176
-    def voxels_size      = task.ext.voxels_size             ? "--voxels_size ${task.ext.voxels_size}"         : ''   // default: 1.0 1.0 1.0
-    def voxels_tolerance = task.ext.voxels_tolerance        ? "--voxels_tolerance ${task.ext.voxels_tolerance}" : '' // default: 0.01 0.01 0.01
+    def percentile       = is_set(task.ext.percentile)     ? "--percentile ${task.ext.percentile}"           : ''
+    def threshold        = is_set(task.ext.threshold)      ? "--threshold ${task.ext.threshold}"             : ''
+    def threshold_pvs    = is_set(task.ext.threshold_pvs)  ? "--threshold_pvs ${task.ext.threshold_pvs}"     : ''
+    def threshold_wmh    = is_set(task.ext.threshold_wmh)  ? "--threshold_wmh ${task.ext.threshold_wmh}"     : ''
+    def threshold_cmb    = is_set(task.ext.threshold_cmb)  ? "--threshold_cmb ${task.ext.threshold_cmb}"     : ''
+    def threshold_lac    = is_set(task.ext.threshold_lac)  ? "--threshold_lac ${task.ext.threshold_lac}"     : ''
+    def min_pvs_size     = is_set(task.ext.min_pvs_size)   ? "--min_pvs_size ${task.ext.min_pvs_size}"       : ''
+    def min_wmh_size     = is_set(task.ext.min_wmh_size)   ? "--min_wmh_size ${task.ext.min_wmh_size}"       : ''
+    def min_cmb_size     = is_set(task.ext.min_cmb_size)   ? "--min_cmb_size ${task.ext.min_cmb_size}"       : ''
+    def min_lac_size     = is_set(task.ext.min_lac_size)   ? "--min_lac_size ${task.ext.min_lac_size}"       : ''
+    def final_dimensions = final_dimensions_values ? "--final_dimensions ${final_dimensions_values.join(' ')}" : ''
+    def voxels_size      = voxels_size_values      ? "--voxels_size ${voxels_size_values.join(' ')}"           : ''
+    def voxels_tolerance = voxels_tolerance_values ? "--voxels_tolerance ${voxels_tolerance_values.join(' ')}" : ''
     """
     export OMP_NUM_THREADS=${threads}
     export ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=${threads}
@@ -67,7 +118,7 @@ process SEGMENTATION_SHIVAI {
         --in shiva_input \
         --out shiva_out \
         --prediction $prediction \
-        --input_type $input_type \
+        --input_type standard \
         --brain_seg $brain_seg \
         --model /opt/shivai/models \
         --config /opt/shivai/shiva_config.yaml \
@@ -139,7 +190,61 @@ process SEGMENTATION_SHIVAI {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def prediction = task.ext.prediction ?: 'all'
+
+    // Option checks (same in script and stub). An unset option or "" passes nothing to SHiVAi.
+    def is_set = { v -> !(v in [null, ""]) }
+    def values_of = { v -> [v].flatten().findAll{ is_set(it) }.collect{ it.toString().trim().split(/[\s,]+/) }.flatten().findAll{ it } }
+    def predictions = ["PVS", "PVS2", "WMH", "CMB", "LAC", "all"]
+    def prediction_values = values_of(task.ext.prediction) ?: ["all"]
+    if ( !prediction_values.every{ it in predictions } ) {
+        error "[SEGMENTATION_SHIVAI] ext.prediction must be one or more of ${predictions} (e.g. 'WMH PVS'), got: ${task.ext.prediction}."
+    }
+    // Brain segmentation methods that need no extra input file.
+    def brain_segs = ["shiva", "shiva_gpu", "synthseg", "synthseg_cpu", "premasked"]
+    def brain_seg = task.ext.brain_seg ?: "shiva"
+    if ( !(brain_seg in brain_segs) ) {
+        error "[SEGMENTATION_SHIVAI] ext.brain_seg must be one of ${brain_segs} (the other SHiVAi methods need files this module does not take), got: ${brain_seg}."
+    }
+    if ( is_set(task.ext.input_type) && task.ext.input_type != "standard" ) {
+        log.warn "[SEGMENTATION_SHIVAI] the module always gives SHiVAi a 'standard' input folder: ext.input_type (${task.ext.input_type}) is ignored."
+    }
+    if ( task.ext.preproc_only && task.ext.postproc_only ) {
+        error "[SEGMENTATION_SHIVAI] ext.preproc_only and ext.postproc_only cannot both be true."
+    }
+    if ( is_set(task.ext.ai_threads) && !(task.ext.ai_threads.toString().isInteger() && (task.ext.ai_threads as int) >= 1) ) {
+        error "[SEGMENTATION_SHIVAI] ext.ai_threads must be an integer >= 1, got: ${task.ext.ai_threads}."
+    }
+    if ( task.ext.single_thread && is_set(task.ext.ai_threads) ) {
+        log.warn "[SEGMENTATION_SHIVAI] ext.single_thread = true runs on 1 thread: ext.ai_threads (${task.ext.ai_threads}) is ignored."
+    }
+    ["threshold", "threshold_pvs", "threshold_wmh", "threshold_cmb", "threshold_lac"].findAll{ is_set(task.ext[it]) }.each{ name ->
+        def v = task.ext[name].toString()
+        if ( !(v.isNumber() && (v as double) >= 0 && (v as double) <= 1) ) {
+            error "[SEGMENTATION_SHIVAI] ext.${name} must be a number between 0 and 1 (probability), got: ${v}."
+        }
+    }
+    if ( is_set(task.ext.percentile) && !(task.ext.percentile.toString().isNumber() && (task.ext.percentile as double) > 0 && (task.ext.percentile as double) <= 100) ) {
+        error "[SEGMENTATION_SHIVAI] ext.percentile must be a number > 0 and <= 100, got: ${task.ext.percentile}."
+    }
+    ["min_pvs_size", "min_wmh_size", "min_cmb_size", "min_lac_size"].findAll{ is_set(task.ext[it]) }.each{ name ->
+        def v = task.ext[name].toString()
+        if ( !(v.isInteger() && (v as int) >= 0) ) {
+            error "[SEGMENTATION_SHIVAI] ext.${name} must be an integer >= 0 (voxels), got: ${v}."
+        }
+    }
+    def final_dimensions_values = values_of(task.ext.final_dimensions)
+    if ( final_dimensions_values && !(final_dimensions_values.size() == 3 && final_dimensions_values.every{ it.isInteger() && (it as int) > 0 }) ) {
+        error "[SEGMENTATION_SHIVAI] ext.final_dimensions must be 3 positive integers (e.g. '160 214 176'), got: ${task.ext.final_dimensions}."
+    }
+    def voxels_size_values = values_of(task.ext.voxels_size)
+    if ( voxels_size_values && !(voxels_size_values.size() == 3 && voxels_size_values.every{ it.isNumber() && (it as double) > 0 }) ) {
+        error "[SEGMENTATION_SHIVAI] ext.voxels_size must be 3 numbers > 0 (mm, e.g. '1.0 1.0 1.0'), got: ${task.ext.voxels_size}."
+    }
+    def voxels_tolerance_values = values_of(task.ext.voxels_tolerance)
+    if ( voxels_tolerance_values && !(voxels_tolerance_values.size() == 3 && voxels_tolerance_values.every{ it.isNumber() && (it as double) >= 0 }) ) {
+        error "[SEGMENTATION_SHIVAI] ext.voxels_tolerance must be 3 numbers >= 0 (e.g. '0.01 0.01 0.01'), got: ${task.ext.voxels_tolerance}."
+    }
+    def prediction = prediction_values.join(" ")
 
     """
 

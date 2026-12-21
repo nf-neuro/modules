@@ -24,11 +24,22 @@ process SEGMENTATION_LSTAI {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    if ( !(task.ext.threshold in [null, ""]) && !(task.ext.threshold.toString().isNumber() && (task.ext.threshold as double) >= 0 && (task.ext.threshold as double) <= 1) ) {
+        error "[SEGMENTATION_LSTAI] ext.threshold must be a number between 0 and 1 (lesion probability), got: ${task.ext.threshold}."
+    }
+    if ( !(task.ext.lesion_threshold in [null, ""]) && !(task.ext.lesion_threshold.toString().isNumber() && (task.ext.lesion_threshold as double) >= 0) ) {
+        error "[SEGMENTATION_LSTAI] ext.lesion_threshold must be a number >= 0 (minimum lesion size in mm^3), got: ${task.ext.lesion_threshold}."
+    }
+    // --clipping: lower and upper percentiles, 0 <= lower < upper <= 100.
+    def clipping_values = [task.ext.clipping].flatten().findAll{ !(it in [null, ""]) }.collect{ it.toString().trim().split(/[\s,]+/) }.flatten().findAll{ it }
+    if ( clipping_values && !(clipping_values.size() == 2 && clipping_values.every{ it.isNumber() } && (clipping_values[0] as double) >= 0 && (clipping_values[0] as double) < (clipping_values[1] as double) && (clipping_values[1] as double) <= 100) ) {
+        error "[SEGMENTATION_LSTAI] ext.clipping must be 2 percentiles, lower then upper, with 0 <= lower < upper <= 100 (e.g. '0.5 99.5'), got: ${task.ext.clipping}."
+    }
     def device = task.ext.gpu ? "--device 0" : "--device cpu"
     def nthreads = task.ext.single_thread ? 1 : task.cpus
-    def threshold = task.ext.threshold != null ? "--threshold ${task.ext.threshold}" : ""
-    def lesion_threshold = task.ext.lesion_threshold != null ? "--lesion_threshold ${task.ext.lesion_threshold}" : ""
-    def clipping = task.ext.clipping ? "--clipping ${task.ext.clipping}" : ""
+    def threshold = !(task.ext.threshold in [null, ""]) ? "--threshold ${task.ext.threshold}" : ""
+    def lesion_threshold = !(task.ext.lesion_threshold in [null, ""]) ? "--lesion_threshold ${task.ext.lesion_threshold}" : ""
+    def clipping = clipping_values ? "--clipping ${clipping_values.join(" ")}" : ""
     def stripped = task.ext.stripped ? "--stripped" : ""
     def segment_only = task.ext.segment_only ? "--segment_only" : ""
     def fast_mode = task.ext.fast_mode ? "--fast-mode" : ""
@@ -73,6 +84,17 @@ process SEGMENTATION_LSTAI {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    if ( !(task.ext.threshold in [null, ""]) && !(task.ext.threshold.toString().isNumber() && (task.ext.threshold as double) >= 0 && (task.ext.threshold as double) <= 1) ) {
+        error "[SEGMENTATION_LSTAI] ext.threshold must be a number between 0 and 1 (lesion probability), got: ${task.ext.threshold}."
+    }
+    if ( !(task.ext.lesion_threshold in [null, ""]) && !(task.ext.lesion_threshold.toString().isNumber() && (task.ext.lesion_threshold as double) >= 0) ) {
+        error "[SEGMENTATION_LSTAI] ext.lesion_threshold must be a number >= 0 (minimum lesion size in mm^3), got: ${task.ext.lesion_threshold}."
+    }
+    // --clipping: lower and upper percentiles, 0 <= lower < upper <= 100.
+    def clipping_values = [task.ext.clipping].flatten().findAll{ !(it in [null, ""]) }.collect{ it.toString().trim().split(/[\s,]+/) }.flatten().findAll{ it }
+    if ( clipping_values && !(clipping_values.size() == 2 && clipping_values.every{ it.isNumber() } && (clipping_values[0] as double) >= 0 && (clipping_values[0] as double) < (clipping_values[1] as double) && (clipping_values[1] as double) <= 100) ) {
+        error "[SEGMENTATION_LSTAI] ext.clipping must be 2 percentiles, lower then upper, with 0 <= lower < upper <= 100 (e.g. '0.5 99.5'), got: ${task.ext.clipping}."
+    }
 
     """
     lst -h

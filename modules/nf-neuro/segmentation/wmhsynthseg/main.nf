@@ -18,7 +18,13 @@ process SEGMENTATION_WMHSYNTHSEG {
 
     script:
     def prefix   = task.ext.prefix ?: "${meta.id}"
-    def label_id = task.ext.label_id ?: 77
+    if ( !(task.ext.label_id in [null, ""]) && !(task.ext.label_id.toString().isInteger() && (task.ext.label_id as int) >= 1) ) {
+        error "[SEGMENTATION_WMHSYNTHSEG] ext.label_id must be an integer >= 1 (WMH label in the multiclass segmentation), got: ${task.ext.label_id}."
+    }
+    if ( task.ext.gpu && task.ext.single_thread ) {
+        log.warn "[SEGMENTATION_WMHSYNTHSEG] ext.single_thread only applies to CPU inference, but ext.gpu = true: ext.single_thread is ignored."
+    }
+    def label_id = !(task.ext.label_id in [null, ""]) ? task.ext.label_id : 77
     def gpu      = task.ext.gpu ?: false
     def threads  = (!gpu && task.ext.single_thread) ? 1 : task.cpus
     def device   = gpu ? "--device cuda" : "--device cpu --threads ${threads}"
@@ -63,6 +69,12 @@ process SEGMENTATION_WMHSYNTHSEG {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    if ( !(task.ext.label_id in [null, ""]) && !(task.ext.label_id.toString().isInteger() && (task.ext.label_id as int) >= 1) ) {
+        error "[SEGMENTATION_WMHSYNTHSEG] ext.label_id must be an integer >= 1 (WMH label in the multiclass segmentation), got: ${task.ext.label_id}."
+    }
+    if ( task.ext.gpu && task.ext.single_thread ) {
+        log.warn "[SEGMENTATION_WMHSYNTHSEG] ext.single_thread only applies to CPU inference, but ext.gpu = true: ext.single_thread is ignored."
+    }
 
     """
 

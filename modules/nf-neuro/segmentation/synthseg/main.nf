@@ -26,6 +26,11 @@ process SEGMENTATION_SYNTHSEG {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    // --crop takes 1 or 3 positive integers (e.g. 160 or "160 192 160").
+    def crop_values = [task.ext.crop].flatten().findAll{ it != null && it != "" }.collect{ it.toString().trim().split(/[\s,]+/) }.flatten().findAll{ it }
+    if ( crop_values && !(crop_values.size() in [1, 3] && crop_values.every{ it.isInteger() && (it as int) > 0 }) ) {
+        error "[SEGMENTATION_SYNTHSEG] ext.crop must be 1 or 3 positive integers (e.g. 160 or '160 192 160'), got: ${task.ext.crop}."
+    }
     def gpu = task.ext.gpu ? "" : "--cpu"
     def gm_parc = task.ext.gm_parc ? "--parc" : ""
     def robust = task.ext.robust ? "--robust" : ""
@@ -34,7 +39,7 @@ process SEGMENTATION_SYNTHSEG {
     def output_resample = task.ext.output_resample ? "--resample ${prefix}__resampled_image.nii.gz" : ""
     def output_volume = task.ext.output_volume ?  "--vol ${prefix}__volume.csv" : ""
     def output_qc_score = task.ext.output_qc_score ?  "--qc ${prefix}__qc_score.csv" : ""
-    def crop = task.ext.crop ? "--crop " + task.ext.crop: ""
+    def crop = crop_values ? "--crop " + crop_values.join(" ") : ""
     def nthreads = task.ext.single_thread ? 1 : task.cpus
 
     """
@@ -136,6 +141,11 @@ process SEGMENTATION_SYNTHSEG {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    // --crop takes 1 or 3 positive integers (e.g. 160 or "160 192 160").
+    def crop_values = [task.ext.crop].flatten().findAll{ it != null && it != "" }.collect{ it.toString().trim().split(/[\s,]+/) }.flatten().findAll{ it }
+    if ( crop_values && !(crop_values.size() in [1, 3] && crop_values.every{ it.isInteger() && (it as int) > 0 }) ) {
+        error "[SEGMENTATION_SYNTHSEG] ext.crop must be 1 or 3 positive integers (e.g. 160 or '160 192 160'), got: ${task.ext.crop}."
+    }
 
     """
     set +e
@@ -156,11 +166,10 @@ process SEGMENTATION_SYNTHSEG {
     touch ${prefix}__map_wm.nii.gz
     touch ${prefix}__map_gm.nii.gz
     touch ${prefix}__map_csf.nii.gz
-    touch ${prefix}__seg.nii.gz
-    touch ${prefix}__aparc_aseg.nii.gz
-    touch ${prefix}__resampled_image.nii.gz
-    touch ${prefix}__volume.csv
-    touch ${prefix}__qc_score.csv
+    touch ${prefix}__${task.ext.gm_parc ? "aparc_aseg" : "seg"}.nii.gz
+    ${task.ext.output_resample ? "touch ${prefix}__resampled_image.nii.gz" : ""}
+    ${task.ext.output_volume ? "touch ${prefix}__volume.csv" : ""}
+    ${task.ext.output_qc_score ? "touch ${prefix}__qc_score.csv" : ""}
 
 
     cat <<-END_VERSIONS > versions.yml
