@@ -25,6 +25,7 @@ process REGISTRATION_ANATTODWI {
         task.ext.when == null || task.ext.when
 
     script:
+    if ( task.ext.ants_rng_seed == 0 ) log.warn "[REGISTRATION_ANATTODWI] ext.ants_rng_seed = 0 does not fix the seed (ANTs treats 0 as no fixed seed). Use a non-zero value, or leave it unset."
     def prefix = task.ext.prefix ?: "${meta.id}"
     def suffix = task.ext.suffix ? "${task.ext.suffix}_warped" : "warped"
     def suffix_qc = task.ext.suffix_qc ? "${task.ext.suffix_qc}_": ""
@@ -35,7 +36,7 @@ process REGISTRATION_ANATTODWI {
     """
     export ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=${task.ext.single_thread ? 1 : task.cpus}
     export OMP_NUM_THREADS=${task.ext.single_thread ? 1 : task.cpus}
-    export ANTS_RANDOM_SEED=${task.ext.ants_rng_seed ? task.ext.ants_rng_seed : "1234"}
+    ${task.ext.ants_rng_seed != null ? "export ANTS_RANDOM_SEED=${task.ext.ants_rng_seed}" : ""}
 
     antsRegistration --dimensionality 3 --float 0\
         --output [forward,warped.nii.gz,inverse_warped.nii.gz]\
@@ -133,6 +134,7 @@ process REGISTRATION_ANATTODWI {
     """
 
     stub:
+    if ( task.ext.ants_rng_seed == 0 ) log.warn "[REGISTRATION_ANATTODWI] ext.ants_rng_seed = 0 does not fix the seed (ANTs treats 0 as no fixed seed). Use a non-zero value, or leave it unset."
     def prefix = task.ext.prefix ?: "${meta.id}"
     def suffix = task.ext.suffix ? "${task.ext.suffix}_warped" : "warped"
     def suffix_qc = task.ext.suffix_qc ? "${task.ext.suffix_qc}_" : ""

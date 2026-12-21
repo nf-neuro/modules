@@ -17,14 +17,31 @@ process REGISTRATION_ANTSAPPLYTRANSFORMS {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def interpolation_choices = ["Linear", "NearestNeighbor", "MultiLabel", "Gaussian", "BSpline", "CosineWindowedSinc", "WelchWindowedSinc", "HammingWindowedSinc", "LanczosWindowedSinc", "GenericLabel"]
+    def output_dtype_choices = ["char", "uchar", "short", "int", "float", "double", "default"]
+    if ( !(task.ext.dimensionality in [null, ""]) && !(task.ext.dimensionality.toString() in ["2", "3", "4"]) ) {
+        error "[REGISTRATION_ANTSAPPLYTRANSFORMS] ext.dimensionality must be 2, 3 or 4, got: ${task.ext.dimensionality}."
+    }
+    if ( !(task.ext.image_type in [null, ""]) && !(task.ext.image_type.toString() in ["0", "1", "2", "3", "4", "5"]) ) {
+        error "[REGISTRATION_ANTSAPPLYTRANSFORMS] ext.image_type must be one of [0, 1, 2, 3, 4, 5] (scalar, vector, tensor, time series, multichannel, five-dimensional), got: ${task.ext.image_type}."
+    }
+    if ( !(task.ext.interpolation in [null, ""]) && !(task.ext.interpolation.toString().tokenize("[")[0] in interpolation_choices) ) {
+        error "[REGISTRATION_ANTSAPPLYTRANSFORMS] ext.interpolation must be one of ${interpolation_choices} (with optional [parameters], e.g. 'BSpline[3]'), got: ${task.ext.interpolation}."
+    }
+    if ( !(task.ext.output_dtype in [null, ""]) && !(task.ext.output_dtype in output_dtype_choices) ) {
+        error "[REGISTRATION_ANTSAPPLYTRANSFORMS] ext.output_dtype must be one of ${output_dtype_choices}, got: ${task.ext.output_dtype}."
+    }
+    if ( !(task.ext.default_val in [null, ""]) && !task.ext.default_val.toString().isNumber() ) {
+        error "[REGISTRATION_ANTSAPPLYTRANSFORMS] ext.default_val must be a number, got: ${task.ext.default_val}."
+    }
     def suffix = task.ext.suffix ?: "warped"
     def suffix_qc = task.ext.suffix_qc ? "_${task.ext.suffix_qc}" : ""
 
-    def dimensionality = "-d ${task.ext.dimensionality ?: 3}"
-    def image_type = "-e ${task.ext.image_type ?: 0}"
-    def interpolation = "-n ${task.ext.interpolation ?: "Linear"}"
-    def output_dtype = "-u ${task.ext.output_dtype ?: "default"}"
-    def default_val = "-f ${task.ext.default_val ?: 0}"
+    def dimensionality = "-d ${!(task.ext.dimensionality in [null, ""]) ? task.ext.dimensionality : 3}"
+    def image_type = "-e ${!(task.ext.image_type in [null, ""]) ? task.ext.image_type : 0}"
+    def interpolation = "-n ${!(task.ext.interpolation in [null, ""]) ? task.ext.interpolation : "Linear"}"
+    def output_dtype = "-u ${!(task.ext.output_dtype in [null, ""]) ? task.ext.output_dtype : "default"}"
+    def default_val = "-f ${!(task.ext.default_val in [null, ""]) ? task.ext.default_val : 0}"
     def run_qc = task.ext.run_qc as Boolean || false
 
     """
@@ -107,6 +124,23 @@ process REGISTRATION_ANTSAPPLYTRANSFORMS {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def interpolation_choices = ["Linear", "NearestNeighbor", "MultiLabel", "Gaussian", "BSpline", "CosineWindowedSinc", "WelchWindowedSinc", "HammingWindowedSinc", "LanczosWindowedSinc", "GenericLabel"]
+    def output_dtype_choices = ["char", "uchar", "short", "int", "float", "double", "default"]
+    if ( !(task.ext.dimensionality in [null, ""]) && !(task.ext.dimensionality.toString() in ["2", "3", "4"]) ) {
+        error "[REGISTRATION_ANTSAPPLYTRANSFORMS] ext.dimensionality must be 2, 3 or 4, got: ${task.ext.dimensionality}."
+    }
+    if ( !(task.ext.image_type in [null, ""]) && !(task.ext.image_type.toString() in ["0", "1", "2", "3", "4", "5"]) ) {
+        error "[REGISTRATION_ANTSAPPLYTRANSFORMS] ext.image_type must be one of [0, 1, 2, 3, 4, 5] (scalar, vector, tensor, time series, multichannel, five-dimensional), got: ${task.ext.image_type}."
+    }
+    if ( !(task.ext.interpolation in [null, ""]) && !(task.ext.interpolation.toString().tokenize("[")[0] in interpolation_choices) ) {
+        error "[REGISTRATION_ANTSAPPLYTRANSFORMS] ext.interpolation must be one of ${interpolation_choices} (with optional [parameters], e.g. 'BSpline[3]'), got: ${task.ext.interpolation}."
+    }
+    if ( !(task.ext.output_dtype in [null, ""]) && !(task.ext.output_dtype in output_dtype_choices) ) {
+        error "[REGISTRATION_ANTSAPPLYTRANSFORMS] ext.output_dtype must be one of ${output_dtype_choices}, got: ${task.ext.output_dtype}."
+    }
+    if ( !(task.ext.default_val in [null, ""]) && !task.ext.default_val.toString().isNumber() ) {
+        error "[REGISTRATION_ANTSAPPLYTRANSFORMS] ext.default_val must be a number, got: ${task.ext.default_val}."
+    }
     def suffix = task.ext.suffix ?: "warped"
     def suffix_qc = task.ext.suffix_qc ? "_${task.ext.suffix_qc}" : ""
     def run_qc = task.ext.run_qc as Boolean || false

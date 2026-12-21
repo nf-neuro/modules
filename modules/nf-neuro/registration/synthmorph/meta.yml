@@ -50,7 +50,9 @@ args:
   - models:
       type: list
       description: List of transformation models to apply to the moving image in series.
-      default: '["affine", "deform"]'
+      default:
+        - affine
+        - deform
       choices:
         - rigid
         - affine
@@ -59,21 +61,21 @@ args:
   - weights:
       type: list
       description: |
-        List of weights to apply to each model. Must supply one per model on none.
+        List of weights to apply to each model. Must supply one per model or none.
         Use "none" to specify no weight for a given model. When using the "joint"
         model, you must add 2 weights in the list for affine and warp.
-      default: ""
+      default: null
   - use_gpu:
       type: boolean
       description: Use GPU to accelerate computations (must enable GPU support).
       default: false
   - regularization:
       type: float
-      description: Regularizationto add to deformation steps.
+      description: Regularization weight (lambda) of the deformation steps. Must be strictly between 0 and 1.
       default: 0.5
   - steps:
       type: integer
-      description: Number of iteration for the optimisation of deformations.
+      description: Number of integration steps for the deformations. Must be >= 5.
       default: 7
   - extent:
       type: integer
@@ -96,6 +98,7 @@ args:
         Custom suffix to add to the output file name. In any case, the suffix "_warped"
         will be appended to the supplied suffix or directly used to prevent overwriting input files.
         e.g. : the suffix `to_T1w` will result in the name `image_to_T1w_warped.nii.gz`.
+      default: ""
 output:
   image_warped:
     - - meta:

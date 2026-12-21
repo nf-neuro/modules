@@ -506,7 +506,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.failed },
-                { assert process.errorReport.contains("Input and output transformation types must differ: ras.") }
+                { assert process.errorReport.contains("Input and output warp transformation types must differ: ras.") }
             )
         }
     }
