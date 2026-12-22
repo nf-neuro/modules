@@ -97,11 +97,12 @@ jobs:
           NFCORE_SUBWORKFLOWS_BRANCH: main
         run: poetry run nf-core --verbose ${{ inputs.type }}s lint ${{ inputs.component }}
 
-      # Runs after nf-core lint, which reports a missing or invalid meta.yml first:
-      # this step only checks that meta.yml and nextflow.config agree. The suite also
+      # Runs after nf-core lint, which reports a missing or invalid meta.yml first.
+      # The suite also
       # lints components that use a changed one: those are only checked if the PR
       # changes them too (always checked when there is no base, e.g. a manual run).
       - name: Lint ${{ inputs.type }} ${{ inputs.component }} meta.yml and nextflow.config
+        id: meta-config-lint
         env:
           COMPONENT_DIR: ${{ inputs.type }}s/nf-neuro/${{ inputs.component }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
@@ -113,7 +114,17 @@ jobs:
             echo "$COMPONENT_DIR is not changed by this PR: meta.yml/nextflow.config check skipped."
             exit 0
           fi
-          poetry run nf-neuro-lint-meta-config "$COMPONENT_DIR"
+          poetry run nf-neuro-lint-meta-config --github-actions --tap meta-config.tap "$COMPONENT_DIR"
+
+      - name: Install gawk for lint summary
+        if: ${{ !cancelled() && hashFiles('meta-config.tap') != '' }}
+        run: command -v gawk >/dev/null || (sudo apt-get update && sudo apt-get -y install gawk)
+
+      - name: Summarize meta/config lint
+        if: ${{ !cancelled() && hashFiles('meta-config.tap') != '' }}
+        uses: pcolby/tap-summary@0959cbe1d4422e62afc65778cdaea6716c41d936 # v1.1.1
+        with:
+          path: meta-config.tap
 
       - name: Convert component meta.yml to markdown
         run: |
