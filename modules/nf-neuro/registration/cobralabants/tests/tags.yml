@@ -1,0 +1,2 @@
+registration/cobralabants:
+  - "modules/nf-neuro/registration/cobralabants/**"

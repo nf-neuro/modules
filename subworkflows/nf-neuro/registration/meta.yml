@@ -37,6 +37,12 @@ description: |
     Run ANTs registration using antsRegistrationSyN.sh (quick version also available).
 
     NOTE : Transformation to DWI space is available. To trigger it, supply a metric file (metric) in DWI space (e.g. FA map) in addition to the moving (ch_moving_image) and fixed (ch_fixed_image) images.
+
+  - CoBrALab ANTs: params.method = "cobralabants"
+
+    module: REGISTRATION_COBRALABANTS
+
+    Run ANTs registration using CoBrALab's antsRegistration_affine_SyN.sh with optimized multi-resolution scale-space pyramids.
 keywords:
   - Registration
   - Transformation
@@ -47,6 +53,7 @@ components:
   - registration/antsapplytransforms
   - registration/anattodwi
   - registration/ants
+  - registration/cobralabants
   - registration/convert
   - registration/easyreg
   - registration/synthmorph
@@ -177,13 +184,13 @@ input:
             Masking strategy to use for registration. Options are:
               none: do not use any masks.
               apriori: multiply the inputs by the masks before registration, then warp the unmasked images again. The masked results go to *_warped_masked.
-              internal: give the masks to ANTs only. Only works with method=ants.
-              both: do both. Only works with method=ants.
+              internal: give the masks to ANTs only. Only works with method=ants or method=cobralabants.
+              both: do both. Only works with method=ants or method=cobralabants.
           default: "none"
         method:
           type: string
-          choices: [ants, easyreg, synthmorph]
-          description: Registration method to use. Options are 'ants', 'easyreg', or 'synthmorph'.
+          choices: [ants, cobralabants, easyreg, synthmorph]
+          description: Registration method to use. Options are 'ants', 'cobralabants', 'easyreg', or 'synthmorph'.
           default: ants
 output:
   - image_warped:

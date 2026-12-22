@@ -15,6 +15,7 @@ nextflow_workflow {
     tag "registration/anattodwi"
     tag "registration/ants"
     tag "registration/antsapplytransforms"
+    tag "registration/cobralabants"
     tag "registration/convert"
     tag "registration/easyreg"
     tag "registration/synthmorph"
@@ -336,6 +337,200 @@ nextflow_workflow {
                 input[6] = channel.empty()
                 input[7] = channel.empty()
                 input[8] = [ "masking_strategy": "both" ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert workflow.success},
+                { assert snapshot(
+                    workflow.out
+                        .findAll{ channel -> !channel.key.isInteger() && channel.value  }
+                        .collectEntries{ channel ->
+                            [(channel.key): ["versions"].contains(channel.key)
+                                ? channel.value
+                                : channel.value.collect{ subject ->
+                                    [ subject[0] ] + subject[1..-1].flatten().collect{ entry -> entry ? file(entry).name : "" }
+                            } ]
+                        }
+                ).match() },
+                { assert workflow.out
+                    .findAll{ channel -> !channel.key.isInteger() }
+                    .every{ channel -> ["fixed_segmentation",
+                                        "moving_segmentation"].contains(channel.key)
+                        ? channel.value.size() == 0
+                        : channel.value.every{ subject -> subject instanceof ArrayList
+                            ? subject.every()
+                            : subject } } }
+            )
+        }
+    }
+
+    test("registration - cobralabants - apriori - two masks") {
+        when {
+            workflow {
+                """
+                ch_split_test_data = LOAD_DATA.out.test_data_directory
+                    .branch{
+                        fixed: it.simpleName == "mni_152_sym_09c"
+                        moving: it.simpleName == "WB-common"
+                    }
+                input[0] = ch_split_test_data.fixed.map{
+                    test_data_directory -> [
+                        [ id:'test' ],
+                        file("\${test_data_directory}/t1/t1_template.nii.gz")
+                    ]}
+                input[1] = ch_split_test_data.moving.map{
+                    test_data_directory -> [
+                        [ id:'test' ],
+                        file("\${test_data_directory}/t1_with_skull.nii.gz")
+                    ]}
+                input[2] = channel.empty()
+                input[3] = ch_split_test_data.fixed.map{
+                    test_data_directory -> [
+                        [ id:'test' ],
+                        file("\${test_data_directory}/t1/t1_brain_mask.nii.gz")
+                    ]}
+                input[4] = ch_split_test_data.moving.map{
+                    test_data_directory -> [
+                        [ id:'test' ],
+                        file("\${test_data_directory}/brainmask.nii.gz")
+                    ]}
+                input[5] = channel.empty()
+                input[6] = channel.empty()
+                input[7] = channel.empty()
+                input[8] = [ "method": "cobralabants",
+                            "masking_strategy": "apriori" ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert workflow.success},
+                { assert snapshot(
+                    workflow.out
+                        .findAll{ channel -> !channel.key.isInteger() && channel.value  }
+                        .collectEntries{ channel ->
+                            [(channel.key): ["versions"].contains(channel.key)
+                                ? channel.value
+                                : channel.value.collect{ subject ->
+                                    [ subject[0] ] + subject[1..-1].flatten().collect{ entry -> entry ? file(entry).name : "" }
+                            } ]
+                        }
+                ).match() },
+                { assert workflow.out
+                    .findAll{ channel -> !channel.key.isInteger() }
+                    .every{ channel -> ["fixed_segmentation",
+                                        "moving_segmentation"].contains(channel.key)
+                        ? channel.value.size() == 0
+                        : channel.value.every{ subject -> subject instanceof ArrayList
+                            ? subject.every()
+                            : subject } } }
+            )
+        }
+    }
+
+    test("registration - cobralabants - internal - two masks") {
+        when {
+            workflow {
+                """
+                ch_split_test_data = LOAD_DATA.out.test_data_directory
+                    .branch{
+                        fixed: it.simpleName == "mni_152_sym_09c"
+                        moving: it.simpleName == "WB-common"
+                    }
+                input[0] = ch_split_test_data.fixed.map{
+                    test_data_directory -> [
+                        [ id:'test' ],
+                        file("\${test_data_directory}/t1/t1_template.nii.gz")
+                    ]}
+                input[1] = ch_split_test_data.moving.map{
+                    test_data_directory -> [
+                        [ id:'test' ],
+                        file("\${test_data_directory}/t1_with_skull.nii.gz")
+                    ]}
+                input[2] = channel.empty()
+                input[3] = ch_split_test_data.fixed.map{
+                    test_data_directory -> [
+                        [ id:'test' ],
+                        file("\${test_data_directory}/t1/t1_brain_mask.nii.gz")
+                    ]}
+                input[4] = ch_split_test_data.moving.map{
+                    test_data_directory -> [
+                        [ id:'test' ],
+                        file("\${test_data_directory}/brainmask.nii.gz")
+                    ]}
+                input[5] = channel.empty()
+                input[6] = channel.empty()
+                input[7] = channel.empty()
+                input[8] = [ "method": "cobralabants",
+                            "masking_strategy": "internal" ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert workflow.success},
+                { assert snapshot(
+                    workflow.out
+                        .findAll{ channel -> !channel.key.isInteger() && channel.value  }
+                        .collectEntries{ channel ->
+                            [(channel.key): ["versions"].contains(channel.key)
+                                ? channel.value
+                                : channel.value.collect{ subject ->
+                                    [ subject[0] ] + subject[1..-1].flatten().collect{ entry -> entry ? file(entry).name : "" }
+                            } ]
+                        }
+                ).match() },
+                { assert workflow.out
+                    .findAll{ channel -> !channel.key.isInteger() }
+                    .every{ channel -> ["fixed_segmentation",
+                                        "moving_segmentation",
+                                        "image_warped_masked",
+                                        "fixed_warped_masked"].contains(channel.key)
+                        ? channel.value.size() == 0
+                        : channel.value.every{ subject -> subject instanceof ArrayList
+                            ? subject.every()
+                            : subject } } }
+            )
+        }
+    }
+
+    test("registration - cobralabants - both - two masks") {
+        when {
+            workflow {
+                """
+                ch_split_test_data = LOAD_DATA.out.test_data_directory
+                    .branch{
+                        fixed: it.simpleName == "mni_152_sym_09c"
+                        moving: it.simpleName == "WB-common"
+                    }
+                input[0] = ch_split_test_data.fixed.map{
+                    test_data_directory -> [
+                        [ id:'test' ],
+                        file("\${test_data_directory}/t1/t1_template.nii.gz")
+                    ]}
+                input[1] = ch_split_test_data.moving.map{
+                    test_data_directory -> [
+                        [ id:'test' ],
+                        file("\${test_data_directory}/t1_with_skull.nii.gz")
+                    ]}
+                input[2] = channel.empty()
+                input[3] = ch_split_test_data.fixed.map{
+                    test_data_directory -> [
+                        [ id:'test' ],
+                        file("\${test_data_directory}/t1/t1_brain_mask.nii.gz")
+                    ]}
+                input[4] = ch_split_test_data.moving.map{
+                    test_data_directory -> [
+                        [ id:'test' ],
+                        file("\${test_data_directory}/brainmask.nii.gz")
+                    ]}
+                input[5] = channel.empty()
+                input[6] = channel.empty()
+                input[7] = channel.empty()
+                input[8] = [ "method": "cobralabants",
+                            "masking_strategy": "both" ]
                 """
             }
         }
