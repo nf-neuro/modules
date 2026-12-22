@@ -2,13 +2,13 @@
     "io - nii2dcm - stub-run": {
         "content": [
             [
-                "versions.yml:md5,2a0917bc2c5956d3d1928328f8d7edfb"
+                "versions.yml:md5,6967b944425ccbdfdbc652496b987863"
             ]
         ],
+        "timestamp": "2026-12-21T15:12:12.894280412",
         "meta": {
-            "nf-test": "0.9.0",
-            "nextflow": "25.04.2"
-        },
-        "timestamp": "2025-05-30T18:34:16.80484783"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.2"
+        }
     }
 }

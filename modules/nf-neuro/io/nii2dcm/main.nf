@@ -2,7 +2,7 @@ process IO_NII2DCM {
     tag "$meta.id"
     label 'process_single'
 
-    container "onsetlab/nii2dcm:0.2.2"
+    container "onsetlab/nii2dcm:0.2.4"
 
     input:
     tuple val(meta), path(niftis), path(dicom)
@@ -45,7 +45,7 @@ process IO_NII2DCM {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        mrtrix: \$(mrcalc -version | grep mrcalc | cut -d" " -f3)
+        mrtrix: \$(mrconvert -version | grep mrconvert | cut -d" " -f3)
         nii2dcm: \$(convert_nii2dcm.py -v)
     END_VERSIONS
     """
@@ -65,7 +65,7 @@ process IO_NII2DCM {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        mrtrix: \$(mrcalc -version | grep mrcalc | cut -d" " -f3)
+        mrtrix: \$(mrconvert -version | grep mrconvert | cut -d" " -f3)
         nii2dcm: \$(convert_nii2dcm.py -v)
     END_VERSIONS
     """
