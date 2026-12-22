@@ -14,40 +14,40 @@ tools:
 args:
   - b0_threshold:
       type: integer
-      description: "Threshold for the b0 mask."
+      description: "Volumes with b-values up to this threshold are considered b0 (scil_qball_metrics --b0_threshold)."
       default: 20
+  - sh_order:
+      type: integer
+      description: "Spherical harmonics order. Must be an even integer >= 0."
+      default: 4
   - use_qball:
       type: boolean
-      description: "If set, qball will be used as the odf reconstruction model instead of CSA."
-      default: false
-  - gfa:
-      type: boolean
-      description: "Compute the generalized fractional anisotropy."
-      default: false
-  - peaks:
-      type: boolean
-      description: "Compute the peaks."
-      default: false
-  - peaks_indices:
-      type: boolean
-      description: "Compute the peaks indices on the sphere."
+      description: "If true, the Analytical Q-ball model is used as the ODF reconstruction model instead of CSA."
       default: false
   - qball:
       type: boolean
-      description: "Compute the qball spherical harmonics."
-      default: false
+      description: "Compute the ODF spherical harmonics coefficients. Set to false to skip it."
+      default: true
+  - gfa:
+      type: boolean
+      description: "Compute the generalized fractional anisotropy. Set to false to skip it."
+      default: true
+  - peaks:
+      type: boolean
+      description: "Compute the peaks. Set to false to skip it."
+      default: true
+  - peak_indices:
+      type: boolean
+      description: "Compute the peak indices on the sphere. Set to false to skip it."
+      default: true
   - nufo:
       type: boolean
-      description: "Compute the NUFO."
-      default: false
+      description: "Compute the NuFO map. Set to false to skip it."
+      default: true
   - a_power:
       type: boolean
-      description: "Compute the anisotropy power."
-      default: false
-  - sh_order:
-      type: integer
-      description: "Spherical harmonics order. Must be a positive even number."
-      default: 4
+      description: "Compute the anisotropic power map. Set to false to skip it."
+      default: true
   - single_thread:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.

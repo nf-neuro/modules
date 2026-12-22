@@ -77,10 +77,10 @@ nextflow_process {
                         file("\${test_data_directory}/dwi.bvec", checkIfExists: true),
                         file("\${test_data_directory}/mask.nii.gz", checkIfExists: true),
                         [],
-                        0.0017e-3,  // para_diff
-                        0.003,      // iso_diff
-                        0.001,      // perp_diff_min
-                        0.007       // perp_diff_max
+                        1.7e-3,     // para_diff
+                        3e-3,       // iso_diff
+                        0.1e-3,     // perp_diff_min
+                        0.7e-3      // perp_diff_max
                     ]}
                 """
             }

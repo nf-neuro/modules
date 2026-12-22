@@ -246,6 +246,20 @@
                         "test__vf_rgb.nii.gz"
                     ]
                 ],
+                "global_mqc": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__local_tracking_stats.json"
+                    ],
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__pft_tracking_stats.json"
+                    ]
+                ],
                 "gm_fodf": [
                     [
                         {
@@ -270,6 +284,38 @@
                         "test__mask_gm.nii.gz"
                     ]
                 ],
+                "local_config": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__local_tracking_config.json"
+                    ]
+                ],
+                "local_seeding_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__local_seeding_mask.nii.gz"
+                    ]
+                ],
+                "local_tracking_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__local_tracking_mask.nii.gz"
+                    ]
+                ],
+                "local_tractogram": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__local_tracking.trk"
+                    ]
+                ],
                 "mqc": [
                     [
                         {
@@ -288,6 +334,18 @@
                             "id": "test"
                         },
                         "test__dwi_eddy_restricted_movement_rms.txt"
+                    ],
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__local_tracking_mqc.png"
+                    ],
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__pft_tracking_mqc.png"
                     ],
                     [
                         {
@@ -318,6 +376,46 @@
                         "test__nufo.nii.gz"
                     ]
                 ],
+                "pft_config": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__pft_tracking_config.json"
+                    ]
+                ],
+                "pft_map_exclude": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__map_exclude.nii.gz"
+                    ]
+                ],
+                "pft_map_include": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__map_include.nii.gz"
+                    ]
+                ],
+                "pft_seeding_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__pft_seeding_mask.nii.gz"
+                    ]
+                ],
+                "pft_tractogram": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__pft_tracking.trk"
+                    ]
+                ],
                 "pulsation_in_b0": [
                     [
                         {
@@ -332,6 +430,14 @@
                             "id": "test"
                         },
                         "test__pulsation_std_dwi.nii.gz"
+                    ]
+                ],
+                "qball": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__qball.nii.gz"
                     ]
                 ],
                 "qball_a_power": [
@@ -392,7 +498,9 @@
                 ],
                 "versions": [
                     "versions.yml:md5,229b67add04c70923f1bca378b7b2187",
+                    "versions.yml:md5,35eb6cc8d3a3b200123613abf38d6c98",
                     "versions.yml:md5,68aaff09474ed3ae149c1cffb0651f0d",
+                    "versions.yml:md5,772acc9a4938fc99817db1c00efd2100",
                     "versions.yml:md5,7c2302570358741fd2c8a9c5f9df41cb",
                     "versions.yml:md5,7cabc91ec64b5e824e9b8f60d7dcf930",
                     "versions.yml:md5,7fae1f6758d48901013496c0a680b81b",
@@ -441,7 +549,7 @@
             "nf-test": "0.9.3",
             "nextflow": "25.10.2"
         },
-        "timestamp": "2026-09-22T07:35:51.959860566"
+        "timestamp": "2026-12-16T18:18:42.73465011"
     },
     "tractoflow - no rev": {
         "content": [

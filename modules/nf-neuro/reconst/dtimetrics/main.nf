@@ -45,43 +45,60 @@ process RECONST_DTIMETRICS {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def dwi_shell_tolerance = task.ext.dwi_shell_tolerance ? "--tolerance " + task.ext.dwi_shell_tolerance : ""
-    def max_dti_shell_value = task.ext.max_dti_shell_value ?: 1500
-    def b0_thr_extract_b0 = task.ext.b0_thr_extract_b0 ?: 10
-    def b0_threshold = task.ext.b0_thr_extract_b0 ? "--b0_threshold $task.ext.b0_thr_extract_b0" : ""
-    def allowed_methods = ["WLS", "LS", "NLLS", "restore"]
-    if ( task.ext.method && !allowed_methods.contains(task.ext.method.toString()) ) {
-        error "Invalid tensor fit method '${task.ext.method}'. Allowed methods are: ${allowed_methods.join(', ')}."
-    }
-    def method = task.ext.method ? "--method ${task.ext.method}" : ""
-    def dti_shells = task.ext.dti_shells ?: "\$(cut -d ' ' --output-delimiter=\$'\\n' -f 1- $bval | awk -F' ' '{v=int(\$1)}{if(v<=$max_dti_shell_value|| v<=$b0_thr_extract_b0)print v}' | sort | uniq)"
+    // Numeric options use `!= null`: 0 is a valid value for scilpy.
+    def dwi_shell_tolerance = task.ext.dwi_shell_tolerance != null ? task.ext.dwi_shell_tolerance : 20
+    def max_dti_shell_value = task.ext.max_dti_shell_value != null ? task.ext.max_dti_shell_value : 1500
+    def b0_thr_extract_b0 = task.ext.b0_thr_extract_b0 != null ? task.ext.b0_thr_extract_b0 : 20
+    def method = task.ext.method ?: "WLS"
     def run_qc = task.ext.run_qc ?: false
 
+    def allowed_methods = ["WLS", "LS", "NLLS", "restore"]
+    if ( !allowed_methods.contains(method.toString()) ) {
+        error "[RECONST_DTIMETRICS] ext.method must be one of ${allowed_methods}, got: ${method}."
+    }
+    if ( !task.ext.dti_shells && max_dti_shell_value <= b0_thr_extract_b0 ) {
+        error "[RECONST_DTIMETRICS] ext.max_dti_shell_value (${max_dti_shell_value}) must be greater than ext.b0_thr_extract_b0 (${b0_thr_extract_b0}), otherwise no DTI shell is selected."
+    }
+
+    // Metrics: unset means computed, set false to skip it.
+    def metrics = [
+        ad          : [task.ext.ad, "--ad"],
+        evecs       : [task.ext.evecs, "--evecs"],
+        evals       : [task.ext.evals, "--evals"],
+        fa          : [task.ext.fa, "--fa"],
+        ga          : [task.ext.ga, "--ga"],
+        rgb         : [task.ext.rgb, "--rgb"],
+        md          : [task.ext.md, "--md"],
+        mode        : [task.ext.mode, "--mode"],
+        norm        : [task.ext.norm, "--norm"],
+        rd          : [task.ext.rd, "--rd"],
+        tensor      : [task.ext.tensor, "--tensor"],
+        nonphysical : [task.ext.nonphysical, "--non-physical"],
+        pulsation   : [task.ext.pulsation, "--pulsation"],
+        residual    : [task.ext.residual, "--residual"]
+    ].findAll { _name, opt -> opt[0] == null || opt[0] }
+    if ( !metrics ) {
+        error "[RECONST_DTIMETRICS] All metrics are disabled: set at least one of ext.ad, ext.evecs, ext.evals, ext.fa, ext.ga, ext.rgb, ext.md, ext.mode, ext.norm, ext.rd, ext.tensor, ext.nonphysical, ext.pulsation or ext.residual to true."
+    }
+    if ( run_qc && !metrics.keySet().any { it in ["fa", "ad", "rd", "md", "rgb", "residual"] } ) {
+        log.warn "[RECONST_DTIMETRICS] ext.run_qc is ignored: the QC needs at least one of ext.fa, ext.ad, ext.rd, ext.md, ext.rgb or ext.residual."
+        run_qc = false
+    }
+
+    def dti_shells = task.ext.dti_shells ?: "\$(cut -d ' ' --output-delimiter=\$'\\n' -f 1- $bval | awk -F' ' '{v=int(\$1)}{if(v<=$max_dti_shell_value|| v<=$b0_thr_extract_b0)print v}' | sort | uniq)"
+
     if ( b0mask ) args += " --mask $b0mask"
-    if ( task.ext.ad ) args += " --ad ${prefix}__ad.nii.gz"
-    if ( task.ext.evecs ) args += " --evecs ${prefix}__evecs.nii.gz"
-    if ( task.ext.evals ) args += " --evals ${prefix}__evals.nii.gz"
-    if ( task.ext.fa ) args += " --fa ${prefix}__fa.nii.gz"
-    if ( task.ext.ga ) args += " --ga ${prefix}__ga.nii.gz"
-    if ( task.ext.rgb ) args += " --rgb ${prefix}__rgb.nii.gz"
-    if ( task.ext.md ) args += " --md ${prefix}__md.nii.gz"
-    if ( task.ext.mode ) args += " --mode ${prefix}__mode.nii.gz"
-    if ( task.ext.norm ) args += " --norm ${prefix}__norm.nii.gz"
-    if ( task.ext.rd ) args += " --rd ${prefix}__rd.nii.gz"
-    if ( task.ext.tensor ) args += " --tensor ${prefix}__tensor.nii.gz"
-    if ( task.ext.nonphysical ) args += " --non-physical ${prefix}__nonphysical.nii.gz"
-    if ( task.ext.pulsation ) args += " --pulsation ${prefix}__pulsation.nii.gz"
-    if ( task.ext.residual ) args += " --residual ${prefix}__residual.nii.gz"
+    metrics.each { name, opt -> args += " ${opt[1]} ${prefix}__${name}.nii.gz" }
 
     """
     export OMP_NUM_THREADS=${task.ext.single_thread ? 1 : task.cpus}
 
     scil_dwi_extract_shell $dwi $bval $bvec $dti_shells \
                 dwi_dti_shells.nii.gz bval_dti_shells bvec_dti_shells \
-                $dwi_shell_tolerance -f
+                --tolerance $dwi_shell_tolerance -f
 
     scil_dti_metrics dwi_dti_shells.nii.gz bval_dti_shells bvec_dti_shells \
-        --not_all $args $b0_threshold $method -f
+        --not_all $args --b0_threshold $b0_thr_extract_b0 --method $method -f
 
     ransac_metrics=\$(echo "$args" | awk '{for(i=1; i<NF; i++) if (\$i ~ /^--(ad|rd|md)\$/) print \$(i+1)}')
     for metrics in \${ransac_metrics};
@@ -154,6 +171,23 @@ process RECONST_DTIMETRICS {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def max_dti_shell_value = task.ext.max_dti_shell_value != null ? task.ext.max_dti_shell_value : 1500
+    def b0_thr_extract_b0 = task.ext.b0_thr_extract_b0 != null ? task.ext.b0_thr_extract_b0 : 20
+    def method = task.ext.method ?: "WLS"
+    def allowed_methods = ["WLS", "LS", "NLLS", "restore"]
+    if ( !allowed_methods.contains(method.toString()) ) {
+        error "[RECONST_DTIMETRICS] ext.method must be one of ${allowed_methods}, got: ${method}."
+    }
+    if ( !task.ext.dti_shells && max_dti_shell_value <= b0_thr_extract_b0 ) {
+        error "[RECONST_DTIMETRICS] ext.max_dti_shell_value (${max_dti_shell_value}) must be greater than ext.b0_thr_extract_b0 (${b0_thr_extract_b0}), otherwise no DTI shell is selected."
+    }
+    def metric_options = [
+        task.ext.ad, task.ext.evecs, task.ext.evals, task.ext.fa, task.ext.ga, task.ext.rgb, task.ext.md,
+        task.ext.mode, task.ext.norm, task.ext.rd, task.ext.tensor, task.ext.nonphysical, task.ext.pulsation, task.ext.residual
+    ]
+    if ( !metric_options.any { it == null || it } ) {
+        error "[RECONST_DTIMETRICS] All metrics are disabled: set at least one of ext.ad, ext.evecs, ext.evals, ext.fa, ext.ga, ext.rgb, ext.md, ext.mode, ext.norm, ext.rd, ext.tensor, ext.nonphysical, ext.pulsation or ext.residual to true."
+    }
 
     """
     set +e

@@ -91,7 +91,7 @@ nextflow_process {
 
     test("reconst - noddi - with priors") {
         when {
-            config "./nextflow_extract_metrics.config"
+            config "./nextflow_extract_metrics_priors.config"
             process {
             """
                 input[0] = LOAD_DATA.out.test_data_directory
