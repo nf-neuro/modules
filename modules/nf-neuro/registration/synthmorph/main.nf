@@ -31,10 +31,17 @@ process REGISTRATION_SYNTHMORPH {
     if ( !models.every{ it in model_choices } ) {
         error "[REGISTRATION_SYNTHMORPH] ext.models must be a list of ${model_choices}, got: ${task.ext.models}."
     }
-    def weight_values = [task.ext.weights].flatten().findAll{ !(it in [null, ""]) }
+    def weight_values = task.ext.weights in [null, "", []] ? [] : [task.ext.weights].flatten().collect{ it in [null, ""] ? "none" : it.toString() }
     def weights_needed = models.size() + models.count{ it == "joint" }
     if ( weight_values && weight_values.size() != weights_needed ) {
         error "[REGISTRATION_SYNTHMORPH] ext.weights must have one entry per model (two for 'joint', 'none' for the default weights): ${weights_needed} expected for ${models}, got: ${task.ext.weights}."
+    }
+    def weight_idx = 0
+    models.each{ m ->
+        if ( m == "joint" && weight_values && ((weight_values[weight_idx] == "none") != (weight_values[weight_idx + 1] == "none")) ) {
+            error "[REGISTRATION_SYNTHMORPH] ext.weights for 'joint' must be 2 weights (affine and deformable) or 2 'none', got: ${weight_values[weight_idx..weight_idx + 1]}."
+        }
+        weight_idx += m == "joint" ? 2 : 1
     }
     if ( !(task.ext.regularization in [null, ""]) && !(task.ext.regularization.toString().isNumber() && (task.ext.regularization as double) > 0 && (task.ext.regularization as double) < 1) ) {
         error "[REGISTRATION_SYNTHMORPH] ext.regularization must be a number strictly between 0 and 1, got: ${task.ext.regularization}."
@@ -46,7 +53,7 @@ process REGISTRATION_SYNTHMORPH {
         error "[REGISTRATION_SYNTHMORPH] ext.extent must be 192 or 256, got: ${task.ext.extent}."
     }
     def suffix = task.ext.suffix ? "${task.ext.suffix}_warped" : "warped"
-    def weights = (weight_values ?: [null] * weights_needed).collect{ it && it != "none" ? it : "none" }.join(" ")
+    def weights = (weight_values ?: ["none"] * weights_needed).join(" ")
     def use_gpu = task.ext.use_gpu ? "-g" : ""
     def regularization = "-r ${!(task.ext.regularization in [null, ""]) ? task.ext.regularization : 0.5}"
     def steps = "-n ${!(task.ext.steps in [null, ""]) ? task.ext.steps : 7}"
@@ -96,14 +103,7 @@ process REGISTRATION_SYNTHMORPH {
             # Pre-incrementation ensure no error on first index = 0
             ((++skip))
             if [ "\${weights[i + skip]}" != "none" ]; then
-                if [ -z "\$weight" ]; then
-                    echo "Joint deformations need 2 weights, only 1 given"
-                    exit 1
-                fi
                 weight="\$weight -w \${weights[i + skip]}"
-            elif [ -n "\$weight" ]; then
-                echo "Joint deformations need 2 weights, only 1 given"
-                exit 1
             fi
         fi
 
@@ -199,10 +199,17 @@ process REGISTRATION_SYNTHMORPH {
     if ( !models.every{ it in model_choices } ) {
         error "[REGISTRATION_SYNTHMORPH] ext.models must be a list of ${model_choices}, got: ${task.ext.models}."
     }
-    def weight_values = [task.ext.weights].flatten().findAll{ !(it in [null, ""]) }
+    def weight_values = task.ext.weights in [null, "", []] ? [] : [task.ext.weights].flatten().collect{ it in [null, ""] ? "none" : it.toString() }
     def weights_needed = models.size() + models.count{ it == "joint" }
     if ( weight_values && weight_values.size() != weights_needed ) {
         error "[REGISTRATION_SYNTHMORPH] ext.weights must have one entry per model (two for 'joint', 'none' for the default weights): ${weights_needed} expected for ${models}, got: ${task.ext.weights}."
+    }
+    def weight_idx = 0
+    models.each{ m ->
+        if ( m == "joint" && weight_values && ((weight_values[weight_idx] == "none") != (weight_values[weight_idx + 1] == "none")) ) {
+            error "[REGISTRATION_SYNTHMORPH] ext.weights for 'joint' must be 2 weights (affine and deformable) or 2 'none', got: ${weight_values[weight_idx..weight_idx + 1]}."
+        }
+        weight_idx += m == "joint" ? 2 : 1
     }
     if ( !(task.ext.regularization in [null, ""]) && !(task.ext.regularization.toString().isNumber() && (task.ext.regularization as double) > 0 && (task.ext.regularization as double) < 1) ) {
         error "[REGISTRATION_SYNTHMORPH] ext.regularization must be a number strictly between 0 and 1, got: ${task.ext.regularization}."
