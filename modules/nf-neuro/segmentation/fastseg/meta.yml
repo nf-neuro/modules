@@ -92,7 +92,7 @@ args:
         Number of main-loop iterations during bias-field removal. Integer >= 0.
       default: 4
   - low_pass:
-      type: integer
+      type: float
       description: |
         Bias field smoothing extent (FWHM) in mm. Must be > 0.
       default: 20
