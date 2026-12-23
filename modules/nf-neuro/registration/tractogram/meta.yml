@@ -70,8 +70,8 @@ args:
       description: |
         How to manage invalid streamlines after applying the transform. Either 'keep' invalid
         streamlines in the tractogram, 'cut' invalid segments and keep the remainder or 'remove'
-        invalid streamlines entierly. NOTE : selecting 'keep' disables overlapping and single-point
-        streamlines detection.
+        invalid streamlines entirely. NOTE : selecting 'keep' disables overlapping and single-point
+        streamlines detection (those options are then ignored with a warning).
       default: "cut"
       choices:
         - keep
@@ -100,6 +100,12 @@ args:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.
       default: false
+  - suffix:
+      type: string
+      description: |
+        Suffix to add to the output file name to prevent overwriting the input files.
+        e.g. : the suffix `warped` will result in the name `<prefix>_<tractogram>_warped.trk`.
+      default: "warped"
 output:
   tractogram:
     - - meta:

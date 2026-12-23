@@ -16,18 +16,32 @@ process REGISTRATION_TRACTOGRAM {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def invalid_choices = ["keep", "cut", "remove"]
+    def invalid_management = !(task.ext.invalid_streamlines in [null, ""]) ? task.ext.invalid_streamlines.toString() : "cut"
+    if ( !(invalid_management in invalid_choices) ) {
+        error "[REGISTRATION_TRACTOGRAM] ext.invalid_streamlines must be one of ${invalid_choices}, got: ${task.ext.invalid_streamlines}."
+    }
+    if ( !(task.ext.threshold in [null, ""]) && !(task.ext.threshold.toString().isNumber() && (task.ext.threshold as double) >= 0) ) {
+        error "[REGISTRATION_TRACTOGRAM] ext.threshold must be a number >= 0 (mm), got: ${task.ext.threshold}."
+    }
+    def cleaning_options = ["remove_single_point", "remove_overlapping_points", "no_empty"].findAll{ task.ext[it] }
+    if ( cleaning_options && invalid_management == "keep" ) {
+        log.warn "[REGISTRATION_TRACTOGRAM] ext.${cleaning_options.join(', ext.')} not used with ext.invalid_streamlines = 'keep' (no invalid streamline detection): ignored."
+    }
+    if ( cleaning_options && [tractograms].flatten().any{ it.name.endsWith(".h5") } ) {
+        log.warn "[REGISTRATION_TRACTOGRAM] ext.${cleaning_options.join(', ext.')} not used for .h5 inputs (scil_tractogram_apply_transform_to_hdf5 has no such option): ignored for them."
+    }
     def suffix = task.ext.suffix ?: "warped"
     trk_reference = "$trk_reference" ? "--reference $trk_reference" : ""
     def inverse = task.ext.inverse ? "--inverse" : ""
     def reverse_operation = task.ext.reverse_operation ? "--reverse_operation" : ""
 
-    def invalid_management = task.ext.invalid_streamlines ?: "cut"
     def cut_invalid = invalid_management == "cut" ? "--cut_invalid" : ""
     def keep_invalid = invalid_management == "keep" ? "--keep_invalid" : ""
     def remove_invalid = invalid_management == "remove" ? "--remove_invalid" : ""
     def remove_single_point = task.ext.remove_single_point ? "--remove_single_point" : ""
     def remove_overlapping_points = task.ext.remove_overlapping_points ? "--remove_overlapping_points" : ""
-    def threshold = task.ext.threshold ? "--threshold " + task.ext.threshold : ""
+    def threshold = !(task.ext.threshold in [null, ""]) ? "--threshold ${task.ext.threshold}" : ""
     def no_empty = task.ext.no_empty ? "--no_empty" : ""
 
     // Validate transformations when size is 2
@@ -113,6 +127,21 @@ process REGISTRATION_TRACTOGRAM {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def invalid_choices = ["keep", "cut", "remove"]
+    def invalid_management = !(task.ext.invalid_streamlines in [null, ""]) ? task.ext.invalid_streamlines.toString() : "cut"
+    if ( !(invalid_management in invalid_choices) ) {
+        error "[REGISTRATION_TRACTOGRAM] ext.invalid_streamlines must be one of ${invalid_choices}, got: ${task.ext.invalid_streamlines}."
+    }
+    if ( !(task.ext.threshold in [null, ""]) && !(task.ext.threshold.toString().isNumber() && (task.ext.threshold as double) >= 0) ) {
+        error "[REGISTRATION_TRACTOGRAM] ext.threshold must be a number >= 0 (mm), got: ${task.ext.threshold}."
+    }
+    def cleaning_options = ["remove_single_point", "remove_overlapping_points", "no_empty"].findAll{ task.ext[it] }
+    if ( cleaning_options && invalid_management == "keep" ) {
+        log.warn "[REGISTRATION_TRACTOGRAM] ext.${cleaning_options.join(', ext.')} not used with ext.invalid_streamlines = 'keep' (no invalid streamline detection): ignored."
+    }
+    if ( cleaning_options && [tractograms].flatten().any{ it.name.endsWith(".h5") } ) {
+        log.warn "[REGISTRATION_TRACTOGRAM] ext.${cleaning_options.join(', ext.')} not used for .h5 inputs (scil_tractogram_apply_transform_to_hdf5 has no such option): ignored for them."
+    }
     def suffix = task.ext.suffix ?: "warped"
     """
     scil_tractogram_apply_transform -h

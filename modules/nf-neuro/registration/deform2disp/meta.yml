@@ -15,6 +15,14 @@ tools:
       homepage: https://www.mrtrix.org/
       doi: 10.1016/j.neuroimage.2019.116137
       identifier: ""
+args:
+  - suffix:
+      type: string
+      description: |
+        Custom suffix to add to the output file name. In any case, the suffix "_displacement_out_warp"
+        will be appended to the supplied suffix or directly used.
+        e.g. : the suffix `to_T1w` will result in the name `<prefix>_to_T1w_displacement_out_warp.nii.gz`.
+      default: ""
 input:
   - - meta:
         type: map

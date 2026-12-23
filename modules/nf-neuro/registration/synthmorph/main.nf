@@ -26,20 +26,44 @@ process REGISTRATION_SYNTHMORPH {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def model_choices = ["rigid", "affine", "deform", "joint"]
+    def models = [task.ext.models].flatten().findAll{ !(it in [null, ""]) }.collect{ it.toString() } ?: ["affine", "deform"]
+    if ( !models.every{ it in model_choices } ) {
+        error "[REGISTRATION_SYNTHMORPH] ext.models must be a list of ${model_choices}, got: ${task.ext.models}."
+    }
+    def weight_values = task.ext.weights in [null, "", []] ? [] : [task.ext.weights].flatten().collect{ it in [null, ""] ? "none" : it.toString() }
+    def weights_needed = models.size() + models.count{ it == "joint" }
+    if ( weight_values && weight_values.size() != weights_needed ) {
+        error "[REGISTRATION_SYNTHMORPH] ext.weights must have one entry per model (two for 'joint', 'none' for the default weights): ${weights_needed} expected for ${models}, got: ${task.ext.weights}."
+    }
+    def weight_idx = 0
+    models.each{ m ->
+        if ( m == "joint" && weight_values && ((weight_values[weight_idx] == "none") != (weight_values[weight_idx + 1] == "none")) ) {
+            error "[REGISTRATION_SYNTHMORPH] ext.weights for 'joint' must be 2 weights (affine and deformable) or 2 'none', got: ${weight_values[weight_idx..weight_idx + 1]}."
+        }
+        weight_idx += m == "joint" ? 2 : 1
+    }
+    if ( !(task.ext.regularization in [null, ""]) && !(task.ext.regularization.toString().isNumber() && (task.ext.regularization as double) > 0 && (task.ext.regularization as double) < 1) ) {
+        error "[REGISTRATION_SYNTHMORPH] ext.regularization must be a number strictly between 0 and 1, got: ${task.ext.regularization}."
+    }
+    if ( !(task.ext.steps in [null, ""]) && !(task.ext.steps.toString().isInteger() && (task.ext.steps as int) >= 5) ) {
+        error "[REGISTRATION_SYNTHMORPH] ext.steps must be an integer >= 5 (integration steps), got: ${task.ext.steps}."
+    }
+    if ( !(task.ext.extent in [null, ""]) && !(task.ext.extent.toString() in ["192", "256"]) ) {
+        error "[REGISTRATION_SYNTHMORPH] ext.extent must be 192 or 256, got: ${task.ext.extent}."
+    }
     def suffix = task.ext.suffix ? "${task.ext.suffix}_warped" : "warped"
-    def models = task.ext.models ?: ["affine", "deform"]
-    models = models instanceof String ? [models] : models
-    def weights = (task.ext.weights ?: [null] * models.size()).collect{ it ? "-w $it" : "none" }.join(" ")
+    def weights = (weight_values ?: ["none"] * weights_needed).join(" ")
     def use_gpu = task.ext.use_gpu ? "-g" : ""
-    def regularization = "-r ${task.ext.regularization ?: 0.5}"
-    def steps = "-n ${task.ext.steps ?: 7 }"
-    def extent = "-e ${task.ext.extent ?: 256}"
+    def regularization = "-r ${!(task.ext.regularization in [null, ""]) ? task.ext.regularization : 0.5}"
+    def steps = "-n ${!(task.ext.steps in [null, ""]) ? task.ext.steps : 7}"
+    def extent = "-e ${!(task.ext.extent in [null, ""]) ? task.ext.extent : 256}"
     def update_header = task.ext.disable_resampling ? "-H" : ""
     def nthreads = task.ext.single_thread ? 1 : task.cpus
 
     """
     export OMP_NUM_THREADS=${task.ext.single_thread ? 1 : task.cpus}
-    export CUDA_VISIBLE_DEVICES="-1"
+    ${task.ext.use_gpu ? "" : 'export CUDA_VISIBLE_DEVICES="-1"'}
 
     echo "Available memory : ${task.memory}"
 
@@ -70,19 +94,16 @@ process REGISTRATION_SYNTHMORPH {
         # Post-incrementation ensure no error on last index = 0
         ((j--))
 
+        # One weight entry per model, two for "joint" (affine and deformable), "none" for the default weights.
         weight=""
         if [ "\${weights[i + skip]}" != "none" ]; then
             weight="-w \${weights[i + skip]}"
-
-            if [ "\$model" = "joint" ]; then
-                # Pre-incrementation ensure no error on first index = 0
-                ((++skip))
-                if [ "\${weights[i + skip]}" = "none" ]; then
-                    echo "Joint deformations need 2 weights, only 1 given"
-                    exit 1
-                else
-                    weight="\$weight -w \${weights[i + skip]}"
-                fi
+        fi
+        if [ "\$model" = "joint" ]; then
+            # Pre-incrementation ensure no error on first index = 0
+            ((++skip))
+            if [ "\${weights[i + skip]}" != "none" ]; then
+                weight="\$weight -w \${weights[i + skip]}"
             fi
         fi
 
@@ -173,6 +194,32 @@ process REGISTRATION_SYNTHMORPH {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def model_choices = ["rigid", "affine", "deform", "joint"]
+    def models = [task.ext.models].flatten().findAll{ !(it in [null, ""]) }.collect{ it.toString() } ?: ["affine", "deform"]
+    if ( !models.every{ it in model_choices } ) {
+        error "[REGISTRATION_SYNTHMORPH] ext.models must be a list of ${model_choices}, got: ${task.ext.models}."
+    }
+    def weight_values = task.ext.weights in [null, "", []] ? [] : [task.ext.weights].flatten().collect{ it in [null, ""] ? "none" : it.toString() }
+    def weights_needed = models.size() + models.count{ it == "joint" }
+    if ( weight_values && weight_values.size() != weights_needed ) {
+        error "[REGISTRATION_SYNTHMORPH] ext.weights must have one entry per model (two for 'joint', 'none' for the default weights): ${weights_needed} expected for ${models}, got: ${task.ext.weights}."
+    }
+    def weight_idx = 0
+    models.each{ m ->
+        if ( m == "joint" && weight_values && ((weight_values[weight_idx] == "none") != (weight_values[weight_idx + 1] == "none")) ) {
+            error "[REGISTRATION_SYNTHMORPH] ext.weights for 'joint' must be 2 weights (affine and deformable) or 2 'none', got: ${weight_values[weight_idx..weight_idx + 1]}."
+        }
+        weight_idx += m == "joint" ? 2 : 1
+    }
+    if ( !(task.ext.regularization in [null, ""]) && !(task.ext.regularization.toString().isNumber() && (task.ext.regularization as double) > 0 && (task.ext.regularization as double) < 1) ) {
+        error "[REGISTRATION_SYNTHMORPH] ext.regularization must be a number strictly between 0 and 1, got: ${task.ext.regularization}."
+    }
+    if ( !(task.ext.steps in [null, ""]) && !(task.ext.steps.toString().isInteger() && (task.ext.steps as int) >= 5) ) {
+        error "[REGISTRATION_SYNTHMORPH] ext.steps must be an integer >= 5 (integration steps), got: ${task.ext.steps}."
+    }
+    if ( !(task.ext.extent in [null, ""]) && !(task.ext.extent.toString() in ["192", "256"]) ) {
+        error "[REGISTRATION_SYNTHMORPH] ext.extent must be 192 or 256, got: ${task.ext.extent}."
+    }
     def suffix = task.ext.suffix ? "${task.ext.suffix}_warped" : "warped"
 
     """

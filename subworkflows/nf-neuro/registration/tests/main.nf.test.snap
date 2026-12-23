@@ -15,8 +15,7 @@
                         {
                             "id": "test"
                         },
-                        "test_backward0_affine.mat",
-                        "test_backward1_warp.nii.gz"
+                        "test_backward0_affine.mat"
                     ]
                 ],
                 "backward_tractogram_transform": [
@@ -24,16 +23,7 @@
                         {
                             "id": "test"
                         },
-                        "test_forward0_warp.nii.gz",
                         "test_forward1_affine.mat"
-                    ]
-                ],
-                "backward_warp": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_backward1_warp.nii.gz"
                     ]
                 ],
                 "fixed_warped": [
@@ -65,7 +55,6 @@
                         {
                             "id": "test"
                         },
-                        "test_forward0_warp.nii.gz",
                         "test_forward1_affine.mat"
                     ]
                 ],
@@ -74,16 +63,7 @@
                         {
                             "id": "test"
                         },
-                        "test_backward0_affine.mat",
-                        "test_backward1_warp.nii.gz"
-                    ]
-                ],
-                "forward_warp": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_forward0_warp.nii.gz"
+                        "test_backward0_affine.mat"
                     ]
                 ],
                 "image_warped": [
@@ -110,10 +90,10 @@
             }
         ],
         "meta": {
-            "nf-test": "0.9.3",
+            "nf-test": "0.9.5",
             "nextflow": "25.10.2"
         },
-        "timestamp": "2026-11-24T14:39:30.22847072"
+        "timestamp": "2026-12-21T13:52:27.007661546"
     },
     "registration - ANTs - SyNQuick - internal - two masks": {
         "content": [
@@ -131,8 +111,7 @@
                         {
                             "id": "test"
                         },
-                        "test_backward0_affine.mat",
-                        "test_backward1_warp.nii.gz"
+                        "test_backward0_affine.mat"
                     ]
                 ],
                 "backward_tractogram_transform": [
@@ -140,16 +119,7 @@
                         {
                             "id": "test"
                         },
-                        "test_forward0_warp.nii.gz",
                         "test_forward1_affine.mat"
-                    ]
-                ],
-                "backward_warp": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_backward1_warp.nii.gz"
                     ]
                 ],
                 "fixed_warped": [
@@ -173,7 +143,6 @@
                         {
                             "id": "test"
                         },
-                        "test_forward0_warp.nii.gz",
                         "test_forward1_affine.mat"
                     ]
                 ],
@@ -182,16 +151,7 @@
                         {
                             "id": "test"
                         },
-                        "test_backward0_affine.mat",
-                        "test_backward1_warp.nii.gz"
-                    ]
-                ],
-                "forward_warp": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_forward0_warp.nii.gz"
+                        "test_backward0_affine.mat"
                     ]
                 ],
                 "image_warped": [
@@ -216,10 +176,10 @@
             }
         ],
         "meta": {
-            "nf-test": "0.9.3",
+            "nf-test": "0.9.5",
             "nextflow": "25.10.2"
         },
-        "timestamp": "2026-11-24T14:40:25.620730617"
+        "timestamp": "2026-12-21T13:53:11.596823933"
     },
     "registration - ANTs - SyNQuick - apriori - two masks": {
         "content": [
@@ -237,8 +197,7 @@
                         {
                             "id": "test"
                         },
-                        "test_backward0_affine.mat",
-                        "test_backward1_warp.nii.gz"
+                        "test_backward0_affine.mat"
                     ]
                 ],
                 "backward_tractogram_transform": [
@@ -246,16 +205,7 @@
                         {
                             "id": "test"
                         },
-                        "test_forward0_warp.nii.gz",
                         "test_forward1_affine.mat"
-                    ]
-                ],
-                "backward_warp": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_backward1_warp.nii.gz"
                     ]
                 ],
                 "fixed_warped": [
@@ -287,7 +237,6 @@
                         {
                             "id": "test"
                         },
-                        "test_forward0_warp.nii.gz",
                         "test_forward1_affine.mat"
                     ]
                 ],
@@ -296,16 +245,7 @@
                         {
                             "id": "test"
                         },
-                        "test_backward0_affine.mat",
-                        "test_backward1_warp.nii.gz"
-                    ]
-                ],
-                "forward_warp": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_forward0_warp.nii.gz"
+                        "test_backward0_affine.mat"
                     ]
                 ],
                 "image_warped": [
@@ -342,10 +282,10 @@
             }
         ],
         "meta": {
-            "nf-test": "0.9.3",
+            "nf-test": "0.9.5",
             "nextflow": "25.10.2"
         },
-        "timestamp": "2026-11-24T14:40:03.386392093"
+        "timestamp": "2026-12-21T13:52:53.42043644"
     },
     "registration - easyreg - none - no mask": {
         "content": [
@@ -797,8 +737,7 @@
                         {
                             "id": "test"
                         },
-                        "test_backward0_affine.mat",
-                        "test_backward1_warp.nii.gz"
+                        "test_backward0_affine.mat"
                     ]
                 ],
                 "backward_tractogram_transform": [
@@ -806,16 +745,7 @@
                         {
                             "id": "test"
                         },
-                        "test_forward0_warp.nii.gz",
                         "test_forward1_affine.mat"
-                    ]
-                ],
-                "backward_warp": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_backward1_warp.nii.gz"
                     ]
                 ],
                 "fixed_warped": [
@@ -847,7 +777,6 @@
                         {
                             "id": "test"
                         },
-                        "test_forward0_warp.nii.gz",
                         "test_forward1_affine.mat"
                     ]
                 ],
@@ -856,16 +785,7 @@
                         {
                             "id": "test"
                         },
-                        "test_backward0_affine.mat",
-                        "test_backward1_warp.nii.gz"
-                    ]
-                ],
-                "forward_warp": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_forward0_warp.nii.gz"
+                        "test_backward0_affine.mat"
                     ]
                 ],
                 "image_warped": [
@@ -902,9 +822,9 @@
             }
         ],
         "meta": {
-            "nf-test": "0.9.3",
+            "nf-test": "0.9.5",
             "nextflow": "25.10.2"
         },
-        "timestamp": "2026-11-24T14:40:53.979070925"
+        "timestamp": "2026-12-21T13:53:40.045742357"
     }
 }

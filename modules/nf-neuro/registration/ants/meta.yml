@@ -44,11 +44,11 @@ args:
       default: false
   - repro_mode:
       type: boolean
-      description: "Run in reproducibility mode (single threaded)."
+      description: "Run in reproducibility mode (-y 1: GC metric for the linear stages and a fixed random seed)."
       default: false
   - histogram_matching:
       type: boolean
-      description: "Perform histogram matching between images before registration."
+      description: "Perform histogram matching between images before registration (-j 1)."
       default: false
   - transform:
       type: string
@@ -83,20 +83,26 @@ args:
         - intensities
         - origin
   - dimension:
-      type: int
-      description: "Number of spatial dimensions of the images"
+      type: integer
+      description: "Number of spatial dimensions of the images."
       default: 3
+      choices:
+        - 2
+        - 3
   - gradient_step:
       type: float
-      description: "Gradient step size for the optimization of SyN and B-spline SyN."
-      default: 0.1
+      description: "Gradient step size for the optimization of SyN and B-spline SyN. Must be > 0."
+      default: 0.2
   - histogram_bins:
-      type: int
-      description: "Number of histogram bins when using the Mutual Information metric with SyN and B-spline SyN."
-      default: 32
+      type: integer
+      description: |
+        Number of histogram bins for the Mutual Information metric. Only used with `quick`
+        (antsRegistrationSyN.sh reads the same flag as the CC radius, so it is ignored with a
+        warning otherwise). When unset, ANTs uses 32.
+      default: null
   - spline_distance:
       type: float
-      description: "Distance between control points for B-spline SyN."
+      description: "Distance between control points for B-spline SyN. Must be > 0."
       default: 26
   - suffix:
       type: string
@@ -104,7 +110,7 @@ args:
         Custom suffix to add to the output file name. In any case, the suffix "_warped"
         will be appended to the supplied suffix or directly used to prevent overwriting input files.
         e.g. : the suffix `to_T1w` will result in the name `image_to_T1w_warped.nii.gz`.
-      default: "warped"
+      default: ""
   - run_qc:
       type: boolean
       description: "Run quality control (QC) to generate a MultiQC report."
@@ -115,18 +121,14 @@ args:
       default: ""
   - precision:
       type: string
-      description: "Precision of the output image."
-      default: "float"
+      description: "Precision of the registration (passed as -p f or -p d)."
+      default: "double"
       choices:
         - float
         - double
-  - collapse_output:
-      type: boolean
-      description: "Collapse output transformations into a single file."
-      default: false
   - ants_rng_seed:
-      type: int
-      description: "Random seed for reproducibility."
+      type: integer
+      description: Random seed for ANTs (ANTS_RANDOM_SEED). Set it to null for no fixed seed (results are then not reproducible). With 0, ANTs also uses no fixed seed (a warning is printed), so use a non-zero value to fix it.
       default: 1234
   - single_thread:
       type: boolean
