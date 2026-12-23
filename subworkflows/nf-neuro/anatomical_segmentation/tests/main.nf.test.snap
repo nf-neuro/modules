@@ -31,23 +31,15 @@
                 ]
             }
         ],
+        "timestamp": "2026-02-26T22:40:09.808919854",
         "meta": {
             "nf-test": "0.9.3",
             "nextflow": "25.10.2"
-        },
-        "timestamp": "2026-02-26T22:40:09.808919854"
+        }
     },
     "anatomical_segmentation - synthseg": {
         "content": [
             {
-                "aparc_aseg": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test__aparc_aseg.nii.gz"
-                    ]
-                ],
                 "csf_map": [
                     [
                         {
@@ -133,11 +125,11 @@
                 ]
             }
         ],
+        "timestamp": "2026-12-21T10:39:40.463243272",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "25.04.7"
-        },
-        "timestamp": "2025-09-30T16:36:51.005323"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.2"
+        }
     },
     "anatomical_segmentation - fslfast": {
         "content": [
@@ -195,11 +187,11 @@
                 ]
             }
         ],
+        "timestamp": "2026-02-26T22:40:02.385387997",
         "meta": {
             "nf-test": "0.9.3",
             "nextflow": "25.10.2"
-        },
-        "timestamp": "2026-02-26T22:40:02.385387997"
+        }
     },
     "anatomical_segmentation - both": {
         "content": [
@@ -258,10 +250,10 @@
                 ]
             }
         ],
+        "timestamp": "2026-02-26T22:40:17.333903176",
         "meta": {
             "nf-test": "0.9.3",
             "nextflow": "25.10.2"
-        },
-        "timestamp": "2026-02-26T22:40:17.333903176"
+        }
     }
 }

@@ -115,8 +115,8 @@ nextflow_process {
                     file(process.out.csf_map.get(0).get(1)).name,
                     file(process.out.aparc_aseg.get(0).get(1)).name,
                     niftiMD5SUM(process.out.resample.get(0).get(1)),
-                    process.out.volume,
-                    process.out.qc_score,
+                    file(process.out.volume.get(0).get(1)).name,
+                    file(process.out.qc_score.get(0).get(1)).name,
                     process.out.versions
                 ).match() }
             )

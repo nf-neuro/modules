@@ -20,7 +20,8 @@ process SEGMENTATION_FSRECONALL {
     // Removed here.
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def dev_debug_test = task.ext.debug ? task.ext.debug : ""  // If true, we will only run the help (for unit tests )
+    // ext.debug (developers, unit tests): only set up the subject (-autorecon1 -dontrun).
+    def dev_debug_test = task.ext.debug ? "true" : ""
     """
     export OMP_NUM_THREADS=${task.ext.single_thread ? 1 : task.cpus}
 
@@ -45,10 +46,8 @@ process SEGMENTATION_FSRECONALL {
         recon-all -i $anat -s ${prefix}__recon_all -autorecon1 -dontrun
     fi
 
-    # Remove the license
-    if [ ! $fs_license = [] ]; then
-        rm .license
-    fi
+    # Remove the license copy (only made when a license is given)
+    rm -f .license
 
 
     # Finish

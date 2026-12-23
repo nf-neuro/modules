@@ -67,17 +67,15 @@ args:
   - prediction:
       type: string
       description: |
-        Which lesion types to predict. Common values: 'all', 'PVS', 'WMH', 'CMB', 'LAC'.
+        Which lesion types to predict: one or more of 'PVS', 'PVS2', 'WMH', 'CMB', 'LAC'
+        (space separated, e.g. 'WMH PVS'), or 'all'.
       default: "all"
-  - input_type:
-      type: string
-      description: |
-        Input type descriptor passed to shivai (e.g. 'BIDS', 'swomed').
-      default: "standard"
   - brain_seg:
       type: string
       description: |
-        Brain segmentation method: 'shiva' (internal U-Net) or 'synthseg_cpu' (FreeSurfer SynthSeg on CPU).
+        Brain segmentation method: 'shiva' (internal U-Net), 'shiva_gpu' (same, on GPU),
+        'synthseg' (FreeSurfer SynthSeg, on GPU), 'synthseg_cpu' (SynthSeg on CPU) or
+        'premasked' (inputs are already brain-extracted).
       default: "shiva"
   - use_cpu:
       type: boolean
@@ -109,7 +107,7 @@ args:
       default: false
   - ai_threads:
       type: integer
-      description: Number of threads for AI inference (defaults to task.cpus when unset).
+      description: Number of threads for AI inference (integer >= 1). When null, task.cpus is used. Ignored when single_thread is true.
   - percentile:
       type: float
       description: Percentile used for image intensity normalization.
