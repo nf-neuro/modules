@@ -45,6 +45,47 @@ input:
         pattern: "*.txt"
         ontologies: []
 args:
+  - gpu:
+      type: boolean
+      description: If true, run SynthSeg on the GPU. If false, `--cpu` is passed to run it on the CPU.
+      default: false
+  - gm_parc:
+      type: boolean
+      description: |
+        If true, also parcellate the cortex (`--parc`). The segmentation is then written
+        as `*__aparc_aseg.nii.gz` (instead of `*__seg.nii.gz`) and the GM mask includes
+        the cortical parcels.
+      default: false
+  - robust:
+      type: boolean
+      description: If true, use the robust version of SynthSeg (`--robust`), slower but better on low quality or clinical data.
+      default: false
+  - fast:
+      type: boolean
+      description: If true, bypass some processing for a faster prediction (`--fast`).
+      default: false
+  - ct:
+      type: boolean
+      description: If true, clip CT scans in Hounsfield scale to [0, 80] (`--ct`).
+      default: false
+  - output_resample:
+      type: boolean
+      description: If true, save the input image resampled to 1 mm (`--resample`) as `*__resampled_image.nii.gz`.
+      default: false
+  - output_volume:
+      type: boolean
+      description: If true, save the volume of each structure (`--vol`) as `*__volume.csv`.
+      default: false
+  - output_qc_score:
+      type: boolean
+      description: If true, save the automated QC scores (`--qc`) as `*__qc_score.csv`.
+      default: false
+  - crop:
+      type: string
+      description: |
+        Only analyse a centered patch of the given size (`--crop`): 1 or 3 positive
+        integers, e.g. 160 or "160 192 160". When null, the whole image is analysed.
+      default: null
   - single_thread:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.

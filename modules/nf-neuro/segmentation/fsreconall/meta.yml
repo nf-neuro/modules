@@ -36,6 +36,12 @@ input:
         pattern: "*.txt"
         ontologies: []
 args:
+  - debug:
+      type: boolean
+      description: |
+        For developers (unit tests): only set up the subject with
+        `recon-all -autorecon1 -dontrun` instead of running the full reconstruction.
+      default: false
   - single_thread:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.

@@ -77,10 +77,10 @@ args:
       description: Threshold applied to the lesion posterior probability to produce the
         final lesion segmentation.
       default: 0.3
-  - random_seed:
+  - samseg_rng_seed:
       type: integer
-      description: Random seed used by SAMSEG for the stochastic lesion sampling.
-      default: 12345
+      description: Random seed for the stochastic lesion sampling of SAMSEG. If set to null, SAMSEG uses its own default seed (12345).
+      default: 1234
   - single_thread:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default,

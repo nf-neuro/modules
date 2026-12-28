@@ -22,19 +22,32 @@ process SEGMENTATION_FASTSEG {
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
     def allowed_image_types = ["T1", "T2", "PD"]
-    def image_type_str = (image_type != null && image_type != "" && image_type != []) ? image_type : "T1"
-    if ( !allowed_image_types.contains(image_type_str) ) {
-        error "Invalid image type '${image_type_str}'. Allowed types are: T1, T2, PD."
+    def image_type_str = !(image_type in [null, "", []]) ? image_type.toString() : "T1"
+    if ( !(image_type_str in allowed_image_types) ) {
+        error "[SEGMENTATION_FASTSEG] Invalid image type '${image_type_str}'. Allowed types are: T1, T2, PD."
+    }
+    if ( !(task.ext.nb_class in [null, ""]) && !(task.ext.nb_class.toString() in ["2", "3", "4"]) ) {
+        error "[SEGMENTATION_FASTSEG] ext.nb_class must be 2, 3 or 4, got: ${task.ext.nb_class}."
+    }
+    ["nb_iter", "init", "fixed"].each { opt ->
+        def v = task.ext."${opt}"
+        if ( !(v in [null, ""]) && !(v.toString().isInteger() && (v as int) >= 0) ) {
+            error "[SEGMENTATION_FASTSEG] ext.${opt} must be an integer >= 0 (number of iterations), got: ${v}."
+        }
+    }
+    if ( !(task.ext.low_pass in [null, ""]) && !(task.ext.low_pass.toString().isNumber() && (task.ext.low_pass as double) > 0) ) {
+        error "[SEGMENTATION_FASTSEG] ext.low_pass must be a number > 0 (FWHM in mm), got: ${task.ext.low_pass}."
+    }
+    ["fhard", "hyper", "mixel"].each { opt ->
+        def v = task.ext."${opt}"
+        if ( !(v in [null, ""]) && !(v.toString().isNumber() && (v as double) >= 0) ) {
+            error "[SEGMENTATION_FASTSEG] ext.${opt} must be a number >= 0 (smoothness), got: ${v}."
+        }
     }
     def image_type_int = allowed_image_types.indexOf(image_type_str) + 1
     def image_type_flag = "-t ${image_type_int}"
-
-    def nb_class_int = (task.ext.nb_class != null && task.ext.nb_class != "" && task.ext.nb_class != []) ? task.ext.nb_class.toInteger() : 3
+    def nb_class_int = !(task.ext.nb_class in [null, ""]) ? task.ext.nb_class.toString().toInteger() : 3
     def nb_class = "-n $nb_class_int"
-    def allowed_n_classes = [2, 3, 4]
-    if ( !allowed_n_classes.contains(nb_class_int) ) {
-        error "Invalid number of classes '${nb_class_int}'. Allowed values are 2, 3 and 4."
-    }
 
     // Fast produces segmentation that are indexed from 0 to nb_class - 1.
     // Sorting is by ascending intensity means for T1w and PDw, but descending for T2w.
@@ -59,14 +72,14 @@ process SEGMENTATION_FASTSEG {
     ]
     def class_idx = image_type_index[image_type_int][nb_class_int]
 
-    def nb_iter = task.ext.nb_iter != null ? "-I $task.ext.nb_iter" : ""
-    def low_pass = task.ext.low_pass != null ? "-l $task.ext.low_pass" : ""
-    def fhard = task.ext.fhard != null ? "-f $task.ext.fhard" : ""
-    def hyper = task.ext.hyper != null ? "-H $task.ext.hyper" : ""
+    def nb_iter = !(task.ext.nb_iter in [null, ""]) ? "-I $task.ext.nb_iter" : ""
+    def low_pass = !(task.ext.low_pass in [null, ""]) ? "-l $task.ext.low_pass" : ""
+    def fhard = !(task.ext.fhard in [null, ""]) ? "-f $task.ext.fhard" : ""
+    def hyper = !(task.ext.hyper in [null, ""]) ? "-H $task.ext.hyper" : ""
     def nobias = task.ext.nobias ? "-N" : ""
-    def init = task.ext.init != null ? "-W $task.ext.init" : ""
-    def mixel = task.ext.mixel != null ? "-R $task.ext.mixel" : ""
-    def fixed = task.ext.fixed != null ? "-O $task.ext.fixed" : ""
+    def init = !(task.ext.init in [null, ""]) ? "-W $task.ext.init" : ""
+    def mixel = !(task.ext.mixel in [null, ""]) ? "-R $task.ext.mixel" : ""
+    def fixed = !(task.ext.fixed in [null, ""]) ? "-O $task.ext.fixed" : ""
 
     """
     export OMP_NUM_THREADS=${task.ext.single_thread ? 1 : task.cpus}
@@ -105,6 +118,29 @@ process SEGMENTATION_FASTSEG {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def allowed_image_types = ["T1", "T2", "PD"]
+    def image_type_str = !(image_type in [null, "", []]) ? image_type.toString() : "T1"
+    if ( !(image_type_str in allowed_image_types) ) {
+        error "[SEGMENTATION_FASTSEG] Invalid image type '${image_type_str}'. Allowed types are: T1, T2, PD."
+    }
+    if ( !(task.ext.nb_class in [null, ""]) && !(task.ext.nb_class.toString() in ["2", "3", "4"]) ) {
+        error "[SEGMENTATION_FASTSEG] ext.nb_class must be 2, 3 or 4, got: ${task.ext.nb_class}."
+    }
+    ["nb_iter", "init", "fixed"].each { opt ->
+        def v = task.ext."${opt}"
+        if ( !(v in [null, ""]) && !(v.toString().isInteger() && (v as int) >= 0) ) {
+            error "[SEGMENTATION_FASTSEG] ext.${opt} must be an integer >= 0 (number of iterations), got: ${v}."
+        }
+    }
+    if ( !(task.ext.low_pass in [null, ""]) && !(task.ext.low_pass.toString().isNumber() && (task.ext.low_pass as double) > 0) ) {
+        error "[SEGMENTATION_FASTSEG] ext.low_pass must be a number > 0 (FWHM in mm), got: ${task.ext.low_pass}."
+    }
+    ["fhard", "hyper", "mixel"].each { opt ->
+        def v = task.ext."${opt}"
+        if ( !(v in [null, ""]) && !(v.toString().isNumber() && (v as double) >= 0) ) {
+            error "[SEGMENTATION_FASTSEG] ext.${opt} must be a number >= 0 (smoothness), got: ${v}."
+        }
+    }
 
     """
     set +e

@@ -22,6 +22,8 @@ process SEGMENTATION_FASTSURFER {
     def hypvinn = task.ext.hypvinn ? "" : "--no_hypothal"
     def seg_only = task.ext.seg_only ? "--seg_only" : ""
     def nthreads = task.ext.single_thread ? 1 : task.cpus
+    // The license is optional (it can already be set in the container).
+    def license = fs_license ? "--fs_license \$(realpath $fs_license)" : ""
     def FASTSURFER_HOME = "/fastsurfer"
     def SUBJECTS_DIR = "${prefix}_fastsurfer"
 
@@ -31,7 +33,7 @@ process SEGMENTATION_FASTSURFER {
     mkdir ${prefix}_fastsurfer/
     $FASTSURFER_HOME/run_fastsurfer.sh  --allow_root \
                                         --sd \$(realpath ${SUBJECTS_DIR}) \
-                                        --fs_license \$(realpath $fs_license) \
+                                        $license \
                                         --t1 \$(realpath ${anat}) \
                                         --sid ${prefix} \
                                         --threads $nthreads \
@@ -62,13 +64,13 @@ process SEGMENTATION_FASTSURFER {
 
     $FASTSURFER_HOME/run_fastsurfer.sh --version
 
-    mkdir -p ${prefix}__fastsurfer/${prefix}/mri/transforms \
-        ${prefix}__fastsurfer/${prefix}/label/ \
-        ${prefix}__fastsurfer/${prefix}/surf/ \
-        ${prefix}__fastsurfer/${prefix}/stats/ \
-        ${prefix}__fastsurfer/${prefix}/scripts/ \
-        ${prefix}__fastsurfer/${prefix}/tmp/ \
-        ${prefix}__fastsurfer/${prefix}/touch/
+    mkdir -p ${prefix}_fastsurfer/${prefix}/mri/transforms \
+        ${prefix}_fastsurfer/${prefix}/label/ \
+        ${prefix}_fastsurfer/${prefix}/surf/ \
+        ${prefix}_fastsurfer/${prefix}/stats/ \
+        ${prefix}_fastsurfer/${prefix}/scripts/ \
+        ${prefix}_fastsurfer/${prefix}/tmp/ \
+        ${prefix}_fastsurfer/${prefix}/touch/
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
