@@ -3,7 +3,7 @@
 with the same default values.
 
 Modules
-    meta.yml `args:`  <->  `ext.<name>` assignments of the module nextflow.config.
+    meta.yml `args:`  <->  `process.ext.<name>` assignments of the module nextflow.config.
     The config default of an option is the value of its active line (`ext.name = value`). A commented
     line (`// ext.name = null`) has no default, unless its note gives the value the module uses when
     the option is unset (`// default: value`).
@@ -12,8 +12,10 @@ Subworkflows
     meta.yml `params:` (or `args:` if there is no `params:` section)  <->  `params` of the subworkflow
     nextflow.config. Params inherited from included configs are not checked here: each component
     documents its own nextflow.config. Mandatory process `args` in included module metadata must be
-    bound to a constant or a declared parameter. Undefined `ext` bindings are warnings. Local config
-    includes and nested subworkflows are followed.
+    bound to a constant or an already declared parameter; closures may use later declarations.
+    Only `process.ext` settings reach processes. Undocumented `ext` bindings are warnings unless
+    ignored; their parameter references are always checked. Local config includes and nested
+    subworkflows are followed.
 
 Config reading
     Blocks are flattened to dotted keys as Nextflow does: `params { a = 1 }` is `params.a`, and
@@ -48,6 +50,7 @@ usage
 """
 
 import argparse
+import os
 import pathlib
 import re
 import sys
@@ -56,25 +59,45 @@ from dataclasses import dataclass
 import yaml
 
 DEFAULT_IGNORE = ["when", "prefix", "args", "args2", "args3"]
+COMPONENT_FILES = ("main.nf", "meta.yml")
 # sentinel for a key absent from the meta.yml, distinct from `null`
 NO_DEFAULT = object()
 
 # Groovy lexing: string literals, one token per match, and slashy regex literals
 STRING = (
-    r'"""(?:\\.|(?!""")[\s\S])*"""'
-    r"|'''(?:\\.|(?!''')[\s\S])*'''"
-    r'|"(?:\\.|[^"\\])*"'
-    r"|'(?:\\.|[^'\\])*'"
+    r'"""(?:\\[\s\S]|(?!""")[^\\])*"""'
+    r"|'''(?:\\[\s\S]|(?!''')[^\\])*'''"
+    r'|"(?:\\[\s\S]|[^"\\])*"'
+    r"|'(?:\\[\s\S]|[^'\\])*'"
 )
+IDENTIFIER = r"[A-Za-z_]\w*"
+NUMBER = r"\d+(?:\.\d+)?(?:[eE][-+]?\d+)?"
+NUMERIC_EXPRESSION = re.compile(rf"[-+]?{NUMBER}(?:(?:[-+*/%]|\.\.<?)[-+]?{NUMBER})+")
 TOKEN = re.compile(
     rf"(?P<newline>\n)|[^\S\n]+|(?P<comment>//[^\n]*)|(?P<block>/\*[\s\S]*?\*/)"
     rf"|(?P<string>{STRING})|(?P<unclosed>/\*|\"\"\"|'''|[\"'])"
-    rf"|(?P<word>[A-Za-z_]\w*|\d+(?:\.\d+)?)|(?P<operator>\S)"
+    rf"|(?P<word>{IDENTIFIER}|{NUMBER})"
+    rf"|(?P<operator>\.\.<?|>>>=|<<=|>>=|\*\*=|==~|<=>|===|!==|[=!<>]=|=~|[-+*/%&|^]=|\S)"
 )
 SLASHY = re.compile(r"/(?:\\.|[^/\\])*/")
+# Groovy string escapes; any other escaped character keeps its backslash
+ESCAPE = re.compile(r"\\(u+[0-9a-fA-F]{4}|[0-3][0-7]{2}|[0-7]{1,2}|\r?\n|.)")
+ESCAPES = dict(zip("bfnrst\\'\"$", "\b\f\n\r \t\\'\"$"))
+# Groovy keywords opening a statement block, not a config scope: `else { ... }`
+KEYWORDS = ("else", "try", "finally", "do")
 
-# flattened config keys checked by the linter
-KEY = re.compile(r"(?:process\.)?ext\.(?P<ext>\w+)|params\.(?P<param>\w+)")
+# Java POSIX character classes used in withName patterns
+JAVA_CLASSES = {
+    "Upper": "A-Z",
+    "Lower": "a-z",
+    "Alpha": "A-Za-z",
+    "Digit": "0-9",
+    "Alnum": "A-Za-z0-9",
+    "XDigit": "0-9A-Fa-f",
+}
+
+# flattened config keys checked by the linter; a root `ext.*` does not reach processes
+KEY = re.compile(r"process\.ext\.(?P<ext>\w+)|params\.(?P<param>\w+)")
 
 
 # ----------------------------------------------------------------------------- types
@@ -103,6 +126,9 @@ class Report(list):
     def warning(self, *args):
         self.add("warning", *args)
 
+    def unchecked(self, what, path, line):
+        self.warning(f"{what} cannot be checked statically", path, line)
+
 
 @dataclass(frozen=True)
 class Token:
@@ -112,7 +138,6 @@ class Token:
     line: int
     string: bool = False
     comment: bool = False
-    standalone: bool = False  # a comment alone on its line
 
 
 class Computed(str):
@@ -130,6 +155,7 @@ class Assignment:
     path: pathlib.Path
     line: int
     note: str | None = None
+    block: int = -1  # config order of the first withName block of `selector`
 
     @property
     def commented(self):
@@ -175,12 +201,20 @@ def lex(text, tolerant=False):
     """Tokenize Groovy, keeping line comments and newlines. In tolerant mode (used to read the
     content of a comment) unclosed strings run to the end and `/*` opens no block comment.
     """
-    out, pos, line, has_code = [], 0, 1, False
+    out, pos, line = [], 0, 1
 
     while pos < len(text):
         kind, value = (m := TOKEN.match(text, pos)).lastgroup, m.group()
-        if value == "/" and out and out[-1].value in ("~", "("):  # noqa: SIM102
-            if slashy := SLASHY.match(text, pos):  # a regex literal: `x =~ /.../`
+        # STRING ends a GString at the first quote of a string nested in a `${...}` part
+        if value.startswith('"') and (end := gstring_end(text, pos)):
+            kind, value = "string", text[pos:end]
+
+        if value == "/":
+            # a regex literal where an operand is expected: `x =~ /.../`, `withName: /.../`
+            operand = not out or (
+                not out[-1].comment and out[-1].value[-1] in "~(:=,[{?!&|"
+            )
+            if operand and (slashy := SLASHY.match(text, pos)):
                 kind, value = "string", slashy.group()
 
         if tolerant and value.startswith("/*"):
@@ -193,20 +227,57 @@ def lex(text, tolerant=False):
             kind, value = "string", text[pos:]
 
         if kind == "comment":
-            out.append(Token(value, line, comment=True, standalone=not has_code))
+            out.append(Token(value, line, comment=True))
         elif kind == "block":
-            out.extend([Token("\n", line + n) for n in range(value.count("\n"))])
+            out.extend(Token("\n", line + n) for n in range(value.count("\n")))
         elif kind:
             out.append(Token(value, line, string=kind == "string"))
-
-        if "\n" in value and kind != "string":
-            has_code = False
-        elif kind in ("string", "word", "operator"):
-            has_code = True
 
         pos, line = pos + len(value), line + value.count("\n")
 
     return out
+
+
+def gstring_end(source, pos):
+    """End of the double-quoted string starting at `pos`, read through its `${...}` parts, which
+    can hold braces and nested strings; None if it is not closed."""
+    quote = '"""' if source.startswith('"""', pos) else '"'
+    i = pos + len(quote)
+
+    while i is not None and i < len(source):
+        if source.startswith(quote, i):
+            return i + len(quote)
+
+        if source[i] == "\\":
+            i += 2
+        elif source.startswith("${", i):
+            i = interpolation_end(source, i + 2)
+        else:
+            i += 1
+
+    return None
+
+
+def interpolation_end(source, pos):
+    """End of the `${...}` part whose code starts at `pos`, past its closing brace; None if it is
+    not closed."""
+    depth = 1
+
+    while depth and pos is not None:
+        if source.startswith('"', pos):
+            pos = gstring_end(source, pos)
+            continue
+
+        m = TOKEN.match(source, pos)
+        if m is None or m.lastgroup == "unclosed":
+            return None
+
+        if m.lastgroup == "operator":
+            depth += (m.group() == "{") - (m.group() == "}")
+
+        pos = m.end()
+
+    return pos
 
 
 def code(tokens, newlines=False):
@@ -214,9 +285,27 @@ def code(tokens, newlines=False):
     return [t for t in tokens if not t.comment and (newlines or t.value != "\n")]
 
 
+def next_code(items, i, end):
+    """Index of the next token other than a comment or newline, or `end` if there is none."""
+    while i < end and (items[i].comment or items[i].value == "\n"):
+        i += 1
+
+    return i
+
+
 def text(tokens):
     """The source of the tokens, whitespace dropped."""
     return "".join(t.value for t in tokens)
+
+
+def dotted(tokens):
+    """The `a.b.c` key spelled by the tokens, or None if they are not identifiers joined by dots
+    (e.g. `def name`)."""
+    words = " ".join(t.value for t in tokens)
+    if re.fullmatch(rf"{IDENTIFIER}( \. {IDENTIFIER})*", words):
+        return words.replace(" ", "")
+
+    return None
 
 
 def bracket_pairs(items):
@@ -243,29 +332,27 @@ def bracket_pairs(items):
 
 
 def statement_end(items, start, end, pairs):
-    """Index of the newline or `;` ending the statement at `start`, across continued lines."""
+    """Index of the newline or `;` ending the statement at `start`, across continued lines: a line
+    ends with an operator or the next one starts with `?:+&|.`, comments aside."""
     i = start
+    after_operator = start > 0 and items[start - 1].value == "="
 
     while i < end:
-        if i in pairs:
-            i = pairs[i] + 1
+        i = pairs.get(i, i)
+        token = items[i]
+        if token.value == ";":
+            break
+
+        if token.value == "\n":
+            j = next_code(items, i + 1, end)
+            if not after_operator and (j == end or items[j].value[0] not in "?:+&|."):
+                break
+
+            i = j
             continue
 
-        if not items[i].comment and items[i].value in ("\n", ";"):
-            following = i + 1
-            while following < end and items[following].value == "\n":
-                following += 1
-
-            previous = i - 1
-            while previous >= start and items[previous].value == "\n":
-                previous -= 1
-
-            continued = (
-                previous >= 0 and items[previous].value in tuple("?:+-*/&|=.")
-            ) or (following < end and items[following].value in tuple("?:+&|."))
-
-            if items[i].value == ";" or not continued:
-                break
+        if not token.comment:
+            after_operator = not token.string and token.value[-1] in "?:+-*/%&|^=.!~<>"
 
         i += 1
 
@@ -273,6 +360,24 @@ def statement_end(items, start, end, pairs):
 
 
 # ----------------------------------------------------------------------------- values
+def decode_escape(match):
+    escape = match[1]
+    if escape.endswith("\n"):
+        return ""
+    if escape.startswith("u") and len(escape) > 1:
+        return chr(int(escape[-4:], 16))
+    if escape[0] in "01234567":
+        return chr(int(escape, 8))
+
+    return ESCAPES.get(escape, match[0])
+
+
+def slashy_value(source):
+    """A slashy string only escapes `/`; a trailing `$` can be a regex anchor."""
+    body = source[1:-1].replace("\\/", "/")
+    return Computed(source) if re.search(r"\$[A-Za-z_{]", body) else body
+
+
 def parse_value(source):
     """Turn a config literal into a Python value; anything else is returned as Computed."""
     v = source.strip()
@@ -304,12 +409,13 @@ def parse_value(source):
         return int(v)
     if re.fullmatch(r"[-+]?(\d+\.\d*|\.\d+|\d+)([eE][-+]?\d+)?", v):
         return float(v)
-    if m := re.fullmatch(r"'((?:[^'\\]|\\.)*)'", v):
-        return m.group(1).replace("\\'", "'")
+    if re.fullmatch(STRING, v):
+        width = 3 if v[:3] in ('"""', "'''") else 1
+        body = v[width:-width]
+        if v[0] == '"' and re.search(r"(?<!\\)(?:\\\\)*\$", body):
+            return Computed(v)  # an interpolated GString
 
-    m = re.fullmatch(r'"((?:[^"\\]|\\.)*)"', v)
-    if m and "$" not in m.group(1):
-        return m.group(1).replace('\\"', '"')
+        return ESCAPE.sub(decode_escape, body)
 
     return Computed(v)
 
@@ -387,16 +493,51 @@ def compare(meta_type, m, c):
 
 
 # ----------------------------------------------------------------------------- config
+def selector_pattern(tokens):
+    """The pattern of the `: selector` tokens that follow `withName`, read from a name, a quoted
+    string or a slashy regex literal; Computed when it is only known at runtime."""
+    if len(tokens) != 2 or tokens[0].value != ":":
+        return Computed(text(tokens))
+
+    token = tokens[1]
+    if not token.string:
+        return token.value
+    if token.value.startswith("/"):
+        return slashy_value(token.value)
+
+    return parse_value(token.value)
+
+
 def selector_regex(selector):
     """(negated, pattern) of a withName selector; a leading `!` negates it, as in Nextflow."""
     negated = selector.startswith("!")
-    return negated, re.compile(selector[1:].strip() if negated else selector)
+    pattern = selector[1:].strip() if negated else selector
+    in_class = False
+
+    def expand(match):
+        nonlocal in_class
+        if match[0] in ("[", "]"):
+            in_class = match[0] == "["
+
+        chars = JAVA_CLASSES.get(match[2])
+        if not chars or (in_class and match[1] == "P"):
+            return match[0]
+        if in_class:
+            return chars
+
+        return f"[{'^' if match[1] == 'P' else ''}{chars}]"
+
+    if "\\p{" in pattern or "\\P{" in pattern:
+        pattern = re.sub(r"\\([pP])\{(\w+)\}|\\.|\[|\]", expand, pattern)
+
+    return negated, re.compile(pattern)
 
 
-def read_config(path, report, stack=(), prefix="", selector=None):
+def read_config(path, report, stack=(), prefix="", selector=None, blocks=None):
     """Every `ext.*` and `params.*` assignment of a config and of its local includes, including the
-    commented ones, in file order."""
-    path = path.resolve()
+    commented ones, in file order. `blocks` numbers the withName patterns by their first block,
+    across includes."""
+    path, blocks = path.resolve(), {} if blocks is None else blocks
 
     if path in stack:
         report.error("includeConfig cycle", path)
@@ -406,18 +547,29 @@ def read_config(path, report, stack=(), prefix="", selector=None):
         items = lex(path.read_text())
         pairs = bracket_pairs(items)
     except (OSError, UnicodeError, ValueError) as e:
-        report.error(f"cannot parse config: {e}", path)
+        report.error(f"cannot parse config: {file_error(e)}", path)
         return []
 
+    stack = (*stack, path)
     found = []
 
-    def record(key, expression, line, selector, note=None):
+    def record(prefix, target, expression, line, selector, note=None):
+        """Keep the assignment if its `target` tokens, prefixed, spell a key checked by the
+        linter."""
+        name = dotted(target)
+        if not name:
+            return
+
+        key = prefix + name
+        # Even a non-ext setting establishes order, but an empty or inactive block does not.
+        if selector is not None and note is None and key.startswith("process."):
+            blocks.setdefault(selector, len(blocks))
+
         if match := KEY.fullmatch(key):
             kind = match.lastgroup
+            expr, block = tuple(expression), blocks.get(selector, -1)
             found.append(
-                Assignment(
-                    kind, match[kind], tuple(expression), selector, path, line, note
-                )
+                Assignment(kind, match[kind], expr, selector, path, line, note, block)
             )
 
     def scan(start, end, prefix, selector):
@@ -428,15 +580,15 @@ def read_config(path, report, stack=(), prefix="", selector=None):
         while i < end:
             token = items[i]
 
-            if token.comment and token.standalone:
+            if token.comment and (i == 0 or items[i - 1].value == "\n"):
                 body = lex(token.value[2:], tolerant=True)
                 words = code(body)
 
                 if "=" in (values := [t.value for t in words]):
                     split = values.index("=")
                     note = next((t.value[2:].strip() for t in body if t.comment), "")
-                    key = prefix + text(words[:split])
-                    record(key, words[split + 1 :], token.line, selector, note)
+                    target, expression = words[:split], words[split + 1 :]
+                    record(prefix, target, expression, token.line, selector, note)
 
             if token.comment or token.value in ("\n", ";"):
                 i += 1
@@ -445,75 +597,70 @@ def read_config(path, report, stack=(), prefix="", selector=None):
             if token.value == "includeConfig":
                 stop = statement_end(items, i + 1, end, pairs)
                 value = code(items[i + 1 : stop])
+                if len(value) == 3 and (value[0].value, value[2].value) == ("(", ")"):
+                    value = value[1:2]  # includeConfig('file.config')
+
                 literal = len(value) == 1 and value[0].string
                 target = parse_value(value[0].value) if literal else Computed("")
 
                 if isinstance(target, Computed):
-                    report.warning(
-                        "dynamic includeConfig cannot be checked statically",
-                        path,
-                        token.line,
-                    )
+                    report.unchecked("dynamic includeConfig", path, token.line)
                 else:
-                    stack_ = (*stack, path)
+                    child = path.parent / target
                     found.extend(
-                        read_config(
-                            path.parent / target, report, stack_, prefix, selector
-                        )
+                        read_config(child, report, stack, prefix, selector, blocks)
                     )
 
                 i = stop
                 continue
 
             head = i
-            while i < end and (
-                items[i].comment or items[i].value not in ("=", "{", "\n", ";")
-            ):
-                i += 1
+            while i < end and items[i].value not in ("=", "{", "\n", ";"):
+                # an `if (a == b)` condition or an `[...]` index is skipped whole
+                i = pairs.get(i, i) + 1
 
             if i == end:
                 break
 
-            key = text(code(items[head:i]))
+            words = code(items[head:i])
             if items[i].value == "=":
                 stop = statement_end(items, i + 1, end, pairs)
-                record(prefix + key, code(items[i + 1 : stop]), token.line, selector)
+                record(prefix, words, code(items[i + 1 : stop]), token.line, selector)
                 i = stop
                 continue
 
-            if items[i].value != "{":
+            brace = next_code(items, i, end)
+            if brace == end or items[brace].value != "{":
                 i += 1
                 continue
 
-            stop, parts = pairs[i], code(items[head:i])
-            first = parts[0].value if parts else ""
+            stop, key = pairs[brace], text(words)
+            pattern = selector_pattern(words[1:]) if token.value == "withName" else None
 
-            if first == "withName" and len(parts) == 3 and parts[1].value == ":":
-                pattern = parts[2].value[1:-1] if parts[2].string else parts[2].value
+            if isinstance(pattern, Computed):
+                report.unchecked("dynamic process selector", path, token.line)
+            elif pattern is not None:
                 try:
                     selector_regex(pattern)
                 except re.error as e:
-                    report.error(f"invalid process selector: {e}", path, token.line)
+                    if e.msg.startswith(
+                        ("bad escape \\p", "bad escape \\P", "bad escape \\Q")
+                    ):
+                        report.warning(
+                            f"Java selector {pattern!r} cannot be checked statically: {e}",
+                            path,
+                            token.line,
+                        )
+                    else:
+                        report.error(f"invalid process selector: {e}", path, token.line)
                 else:
-                    scan(i + 1, stop, prefix, pattern)
-            elif first == "withName":
-                report.warning(
-                    "dynamic process selector cannot be checked statically",
-                    path,
-                    token.line,
-                )
-            elif re.fullmatch(r"\w+", key):
-                scan(i + 1, stop, f"{prefix}{key}.", selector)
+                    scan(brace + 1, stop, prefix, pattern)
+            elif re.fullmatch(r"\w+", key) and key not in KEYWORDS:
+                scan(brace + 1, stop, f"{prefix}{key}.", selector)
             elif any(
-                t.value in ("ext", "params", "includeConfig")
-                for t in code(items[i:stop])
-                if not t.string
+                t.value in ("ext", "params", "includeConfig") for t in items[brace:stop]
             ):
-                report.warning(
-                    f"config block {key!r} cannot be checked statically",
-                    path,
-                    token.line,
-                )
+                report.unchecked(f"config block {key!r}", path, token.line)
 
             i = stop + 1
 
@@ -522,26 +669,24 @@ def read_config(path, report, stack=(), prefix="", selector=None):
 
 
 def fold(assignments):
-    """({name: default}, duplicates, commented-only names, truncated notes) of assignments in file
-    order: an active line wins over a commented one, and a name defined twice in the same state is a
-    duplicate whose last definition is used."""
-    defaults, duplicates, inactive, malformed = {}, [], set(), []
+    """({name: assignment used}, duplicate definitions, commented-only names, assignments with a
+    truncated note) of assignments in file order: an active line wins over a commented one, and a
+    name defined twice in the same state is a duplicate, its last definition used."""
+    used, duplicates, malformed = {}, [], []
 
     for a in assignments:
-        if a.name in defaults:
-            if a.commented and a.name not in inactive:
+        if previous := used.get(a.name):
+            if a.commented == previous.commented:
+                duplicates.append(a)
+            elif a.commented:
                 continue
 
-            if a.commented == (a.name in inactive):
-                duplicates.append(a.name)
-
-        defaults[a.name] = a.default
-        (inactive.add if a.commented else inactive.discard)(a.name)
-
+        used[a.name] = a
         if a.malformed:
-            malformed.append(a.name)
+            malformed.append(a)
 
-    return defaults, duplicates, inactive, malformed
+    inactive = {name for name, a in used.items() if a.commented}
+    return used, duplicates, inactive, malformed
 
 
 # ----------------------------------------------------------------------------- meta.yml
@@ -563,9 +708,8 @@ def meta_entries(meta, sections):
     if entries is None:
         entries = []
     elif isinstance(entries, dict):
-        entries = [{k: v} for k, v in entries.items()]
-
-    if not isinstance(entries, list):
+        entries = [entries]
+    elif not isinstance(entries, list):
         raise ValueError(f"meta.yml `{section}:` must be a list or mapping")
 
     out = {}
@@ -593,30 +737,33 @@ def meta_entries(meta, sections):
 
 # ----------------------------------------------------------------------------- component discovery
 def find_components(paths):
-    """Component folders (holding a meta.yml) under the given paths, test folders excluded."""
-    out = []
+    """Folders with a main.nf or meta.yml, excluding tests below each search root."""
+    found = set()
 
-    for p in map(pathlib.Path, paths):
-        if (p / "meta.yml").exists() or (p / "main.nf").exists():
-            out.append(p)
-        else:
-            out += [
-                m.parent
-                for m in sorted(p.rglob("meta.yml"))
-                if "tests" not in m.parent.parts
-            ]
+    for root in map(pathlib.Path, paths):
+        if any((root / f).exists() for f in COMPONENT_FILES):
+            found.add(root)
+            continue
 
-    return sorted(dict.fromkeys(out))
+        for p in root.rglob("*"):
+            if p.name in COMPONENT_FILES and "tests" not in p.relative_to(root).parts:
+                found.add(p.parent)
+
+    return sorted(found)
 
 
 def is_subworkflow(component):
-    return "subworkflows" in component.parts
+    """True if the nearest `modules` or `subworkflows` folder on the component path is
+    `subworkflows`; folders above the checkout do not count."""
+    kinds = [p for p in component.resolve().parts if p in ("modules", "subworkflows")]
+    return kinds[-1:] == ["subworkflows"]
 
 
 # ----------------------------------------------------------------------------- subworkflow bindings
 def included_processes(component, report):
-    """The processes a subworkflow main.nf reaches through local includes, nested ones included."""
-    processes = []
+    """(processes a subworkflow main.nf reaches through local includes, nested ones included,
+    whether every include could be followed)."""
+    processes, issues = [], len(report)
 
     def walk(path, prefix, stack):
         """Collect the processes included by a main.nf; `prefix` is the qualified name of its
@@ -630,7 +777,7 @@ def included_processes(component, report):
             items = code(lex(path.read_text()))
             pairs = bracket_pairs(items)
         except (OSError, UnicodeError, ValueError) as e:
-            report.error(f"cannot read subworkflow imports: {e}", path)
+            report.error(f"cannot read subworkflow imports: {file_error(e)}", path)
             return
 
         if not stack:
@@ -648,14 +795,18 @@ def included_processes(component, report):
 
             prefix = names[0]
 
+        depth = 0
         for i, token in enumerate(items):
-            if token.value != "include" or token.string:
+            if not token.string:
+                depth += (token.value in "([{") - (token.value in ")]}")
+
+            # only a top-level statement imports: not `params.include` nor one in a workflow body
+            top_level = not depth and not (i and items[i - 1].value == ".")
+            if token.value != "include" or token.string or not top_level:
                 continue
 
             if i + 1 == len(items) or items[i + 1].value != "{":
-                report.warning(
-                    "dynamic import cannot be checked statically", path, token.line
-                )
+                report.unchecked("dynamic import", path, token.line)
                 continue
 
             closing = pairs[i + 1]
@@ -676,11 +827,7 @@ def included_processes(component, report):
 
             target = parse_value(source[1].value)
             if isinstance(target, Computed) or not target.startswith((".", "/")):
-                report.warning(
-                    "non-local or dynamic import cannot be checked statically",
-                    path,
-                    token.line,
-                )
+                report.unchecked("non-local or dynamic import", path, token.line)
                 continue
 
             target = path.parent / target
@@ -691,7 +838,9 @@ def included_processes(component, report):
 
             if not target.is_file():
                 report.error(
-                    f"included main.nf does not exist: {target}", path, token.line
+                    f"included main.nf does not exist: {display(target)}",
+                    path,
+                    token.line,
                 )
                 continue
 
@@ -706,63 +855,134 @@ def included_processes(component, report):
                     )
 
     walk(component / "main.nf", "", ())
-    return processes
+    # walk only reports an include it cannot follow
+    return processes, len(report) == issues
+
+
+def binding_body(items):
+    """Strip enclosing parentheses and closure braces. Only a whole closure defers the lookup:
+    `({ params.x })` is deferred, `{ params.x }()` is not."""
+    pairs = bracket_pairs(items)
+    start, end, deferred = 0, len(items), False
+    while start < end and items[start].value in ("(", "{") and pairs[start] == end - 1:
+        deferred |= items[start].value == "{"
+        start, end = start + 1, end - 1
+
+    return items[start:end], deferred
+
+
+def binding_value(items):
+    """Fold simple constant bindings without treating the source of an expression as its value."""
+    items, _ = binding_body(items)
+    if len(items) == 1 and items[0].string and items[0].value.startswith("/"):
+        return slashy_value(items[0].value)
+
+    if len(items) >= 3:
+        tokens = [t.value for t in items]
+        if (
+            tokens[0] in ("true", "false")
+            and tokens[1] == "?"
+            and tokens.count("?") == tokens.count(":") == 1
+        ):
+            i = tokens.index(":")
+            if i > 2:
+                branch = items[2:i] if tokens[0] == "true" else items[i + 1 :]
+                return binding_value(branch)
+
+        if len(items) % 2 and all(op == "+" for op in tokens[1::2]):
+            values = [parse_value(v) for v in tokens[::2]]
+            if all(type(v) is str for v in values):
+                return "".join(values)
+
+    return parse_value(text(items))
 
 
 def analyze_expression(items):
     """(referenced params, whether only literals and params are used, parsed constant) of an `ext`
-    value; a closure `{ ... }` is read through its body. Anything else (variables, method calls,
-    `task.*`) makes the expression unsupported, i.e. not statically checkable."""
-    interpolation = re.compile(r"\$(?:\{([^}]*)\}|([A-Za-z_]\w*(?:\.\w+)*))")
+    value. A parameter lookup needs a literal key; other method calls, variables and `task.*` are
+    not statically checkable."""
+
+    def interpolations(content, slashy):
+        """The sources interpolated in a GString content (`${...}` or `$name.path`), or None if a
+        `$` starts neither; ValueError if a `${` is not closed."""
+        found, i = [], 0
+
+        while i < len(content):
+            if content[i] == "\\" and not slashy:
+                i += 2
+            elif content[i] != "$":
+                i += 1
+            elif content.startswith("{", i + 1):
+                start, i = i + 2, interpolation_end(content, i + 2)
+                if i is None:
+                    raise ValueError("unclosed interpolation")
+
+                found.append(content[start : i - 1])
+            elif m := re.match(rf"{IDENTIFIER}(\.{IDENTIFIER})*", content[i + 1 :]):
+                found.append(m.group())
+                i += 1 + m.end()
+            elif slashy:
+                i += 1
+            else:
+                return None
+
+        return found
 
     def inspect(tokens):
-        """(params referenced, supported) of tokens, recursing into `${...}` interpolations."""
+        """(params referenced, supported) of tokens, recursing into GString interpolations."""
         refs, supported, i = set(), True, 0
 
         while i < len(tokens):
-            token = tokens[i]
+            token, previous = tokens[i], tokens[i - 1].value if i else ""
             i += 1
 
-            if token.string and token.value.startswith('"'):
+            if token.string and token.value.startswith(('"', "/")):
                 width = 3 if token.value.startswith('"""') else 1
                 content = token.value[width:-width]
-                supported &= "$" not in interpolation.sub("", content)
+                sources = interpolations(content, token.value[0] == "/")
+                supported &= sources is not None
 
-                for match in interpolation.finditer(content):
-                    nested_refs, nested_supported = inspect(
-                        code(lex(match[1] or match[2]))
-                    )
+                for source in sources or ():
+                    nested_refs, nested_supported = inspect(code(lex(source)))
                     refs |= nested_refs
                     supported &= nested_supported
-            elif (
-                token.value == "params"
-                and i + 1 < len(tokens)
-                and tokens[i].value == "."
-            ):
-                if re.fullmatch(r"[A-Za-z_]\w*", tokens[i + 1].value):
-                    refs.add(tokens[i + 1].value)
-                    i += 2
+            elif token.value == "params" and previous != ".":
+                match [t.value for t in tokens[i : i + 5]]:
+                    case ["[", key, "]", *_]:
+                        name, size = parse_value(key), 3
+                    case [".", "get", "(", key, ")"]:
+                        name, size = parse_value(key), 5
+                    case [".", _, "(", *_]:
+                        supported = False  # a method name is not a parameter
+                        continue
+                    case [".", key, *_] if re.fullmatch(IDENTIFIER, key):
+                        name, size = key, 2
+                    case _:
+                        supported = False
+                        continue
+
+                if type(name) is str:
+                    refs.add(name)
+                    i += size
                 else:
-                    supported = False
+                    supported = False  # still inspect the dynamic key for references
             elif not (
                 token.string
-                or token.value in ("true", "false", "null")
-                or re.fullmatch(r"\d+(?:\.\d+)?|[()\[\]{}?:+\-*/%<>=!&|,]", token.value)
+                or token.value in ("true", "false", "null", "..", "..<")
+                or re.fullmatch(NUMBER + r"|[()\[\]{}?:+\-*/%<>=!&|,]+", token.value)
             ):
                 supported = False
 
         return refs, supported
 
-    value = text(items)
-    if value.startswith("{") and value.endswith("}"):
-        value = value[1:-1].strip()
-
-    return (*inspect(code(items)), parse_value(value))
+    tokens = code(items)
+    return (*inspect(tokens), binding_value(tokens))
 
 
 def selector_rank(selector, process):
     """How specifically a withName selector names the process (3 qualified name, 2 alias, 1 name,
-    0 no selector), or -1 if it does not match."""
+    0 no selector), or -1 if it does not match. As in Nextflow, each name is matched on its own, so
+    `!PARENT:FIRST` still applies to PARENT:FIRST through its alias and name."""
     if selector is None:
         return 0
 
@@ -774,99 +994,115 @@ def selector_rank(selector, process):
     return -1
 
 
-def lint_bindings(component, report, assignments):
-    """Check the `ext` bindings of a subworkflow config against the modules it includes. As in
-    Nextflow, a process takes the most specific selector, then the last one defined."""
-    processes = included_processes(component, report)
-    bindings = [a for a in assignments if a.kind == "ext" and not a.commented]
-    params = {a.name for a in assignments if a.kind == "param" and not a.commented}
+def lint_bindings(component, report, assignments, ignore):
+    """Check the `ext` bindings of a subworkflow config against the modules it includes; options in
+    `ignore` need no documentation. As in Nextflow, a process takes its most specific selector;
+    among equals, the selector whose first block comes last, then its last binding."""
+    processes, resolved = included_processes(component, report)
+    active = [a for a in assignments if not a.commented]
+    all_params = {a.name for a in active if a.kind == "param"}
     config = component / "nextflow.config"
     fallback = config if config.exists() else component / "main.nf"
-    metadata, matched, order = {}, set(), {}
+    metadata, bindings, unmatched, declared = {}, [], {}, set()
 
     for path in dict.fromkeys(p.metadata for p in processes):
         try:
             metadata[path] = meta_entries(load_meta(path), ["args"])[0]
         except (OSError, UnicodeError, yaml.YAMLError, ValueError) as e:
-            report.error(f"cannot read module metadata: {e}", path)
+            report.error(f"cannot read module metadata: {file_error(e)}", path)
 
-    for i, binding in enumerate(bindings):
-        order.setdefault(binding.selector, i)
-
-    for process in processes:
-        if (documented := metadata.get(process.metadata)) is None:
+    # Check every binding once in config order, even if a later assignment overrides it.
+    for b in active:
+        if b.kind == "param":
+            declared.add(b.name)
             continue
 
+        if b.selector is not None:
+            unmatched.setdefault(b.selector, b)
+
+        try:
+            refs, supported, value = analyze_expression(b.expression)
+        except ValueError as e:
+            report.error(f"ext.{b.name} has malformed expression: {e}", b.path, b.line)
+            bindings.append((b, False, False))
+            continue
+
+        missing = refs - declared
+        if missing:
+            _, deferred = binding_body(b.expression)
+            if deferred:
+                missing -= all_params
+
+        for name in sorted(missing):
+            reason = f"undefined params.{name}"
+            if name in all_params:
+                reason = f"params.{name} before its declaration"
+
+            report.error(f"ext.{b.name} binds {reason}", b.path, b.line)
+
+        if isinstance(value, Computed):
+            supported = supported and bool(refs or NUMERIC_EXPRESSION.fullmatch(value))
+            covered = supported and not missing
+        else:
+            covered = not unset(value)
+
+        bindings.append((b, supported, covered))
+
+    for process in processes:
+        documented, effective = metadata.get(process.metadata), {}
         ranked = sorted(
-            (selector_rank(b.selector, process), order[b.selector], i)
-            for i, b in enumerate(bindings)
+            (selector_rank(b.selector, process), b.block, i)
+            for i, (b, _, _) in enumerate(bindings)
         )
 
-        effective, analyses = {}, {}
         for rank, _, i in ranked:
             if rank < 0:
                 continue
 
-            b = effective[bindings[i].name] = bindings[i]
-            matched.add(i)
+            b = bindings[i][0]
+            effective[b.name] = bindings[i]
+            unmatched.pop(b.selector, None)
 
-            if b.name not in documented:
-                report.warning(
-                    f"{process.qualified}: undefined ext.{b.name} (not in {process.metadata})",
-                    b.path,
-                    b.line,
-                )
+            if documented is None or b.name in documented or b.name in ignore:
+                continue
 
-        for name, b in effective.items():
-            try:
-                analyses[name] = analyze_expression(b.expression)
-            except ValueError as e:
-                report.error(
-                    f"{process.qualified}: ext.{name} has malformed expression: {e}",
-                    b.path,
-                    b.line,
-                )
-                analyses[name] = set(), False, Computed("")
+            report.warning(
+                f"{process.qualified}: undefined ext.{b.name} (not in {display(process.metadata)})",
+                b.path,
+                b.line,
+            )
 
-            for missing in sorted(analyses[name][0] - params):
-                report.error(
-                    f"{process.qualified}: ext.{name} binds undefined params.{missing}",
-                    b.path,
-                    b.line,
-                )
+        if documented is None:
+            continue  # its meta.yml cannot be read, as already reported
 
         for name, (_, _, mandatory) in documented.items():
             if mandatory is not True:
                 continue
 
-            covered, b = False, effective.get(name)
-            if b:
-                refs, supported, value = analyses[name]
-                covered = (refs and refs <= params and supported) or not (
-                    isinstance(value, Computed) or unset(value)
-                )
-                if isinstance(value, Computed) and not (refs and supported):
-                    report.warning(
-                        f"{process.qualified}: ext.{name} cannot be checked statically",
-                        b.path,
-                        b.line,
-                    )
+            path, line = fallback, None
+            if name in effective:
+                b, supported, covered = effective[name]
+                if not supported:
+                    report.unchecked(f"{process.qualified}: ext.{name}", b.path, b.line)
 
-            if not covered:
-                path, line = (b.path, b.line) if b else (fallback, None)
-                report.error(
-                    f"{process.qualified}: mandatory ext.{name} has no constant or declared-param binding",
-                    path,
-                    line,
-                )
+                if covered:
+                    continue
 
-    for i, b in enumerate(bindings):
-        if i not in matched and b.selector is not None:
-            report.warning(
-                f"process selector {b.selector!r} matches no included process",
-                b.path,
-                b.line,
+                path, line = b.path, b.line
+
+            report.error(
+                f"{process.qualified}: mandatory ext.{name} has no constant or declared-param binding",
+                path,
+                line,
             )
+
+    if not resolved:
+        return  # a selector can name a process of an include that could not be followed
+
+    for selector, b in unmatched.items():
+        report.warning(
+            f"process selector {selector!r} matches no included process", b.path, b.line
+        )
 
 
 # ----------------------------------------------------------------------------- linting
@@ -874,29 +1110,9 @@ def stops_on(items, pairs, name):
     """True if Groovy code calls `error` or `assert` naming the option, in the statement itself or in
     the condition of the `if` it belongs to."""
     word = re.compile(rf"\b{re.escape(name)}\b")
-    conditions = []
+    stops = [i for i, t in enumerate(items) if t.value in ("error", "assert")]
 
-    for i, token in enumerate(items[:-1]):
-        if (
-            token.value != "if"
-            or items[i + 1].value != "("
-            or (end := pairs.get(i + 1)) is None
-        ):
-            continue
-
-        body = end + 1
-        while body < len(items) and items[body].value == "\n":
-            body += 1
-
-        close = (
-            pairs.get(body) if body < len(items) and items[body].value == "{" else None
-        )
-        conditions.append((i, end, body, close, items[i + 2 : end]))
-
-    for i, token in enumerate(items):
-        if token.value not in ("error", "assert"):
-            continue
-
+    for i in stops:
         statement = items[i : statement_end(items, i + 1, len(items), pairs)]
         if any(
             word.search(t.value)
@@ -905,14 +1121,20 @@ def stops_on(items, pairs, name):
         ):
             return True
 
-        for start, condition_end, body, close, condition in conditions:
-            inside = (
-                body < i < close
-                if close is not None
-                else (items[start].line == token.line and condition_end < i)
-            )
-            if inside and any(word.search(t.value) for t in condition):
+    for i, token in enumerate(items[:-1]):
+        if token.value != "if" or items[i + 1].value != "(":
+            continue
+
+        end = pairs[i + 1]
+        if not any(word.search(t.value) for t in items[i + 2 : end]):
+            continue
+
+        body = next_code(items, end + 1, len(items))
+        if body < len(items) and items[body].value == "{":
+            if any(body < j < pairs[body] for j in stops):
                 return True
+        elif any(end < j and items[j].line == token.line for j in stops):
+            return True
 
     return False
 
@@ -941,7 +1163,8 @@ def lint_component(component, ignore, warn_commented=True, require_config=False)
             meta = load_meta(meta_path)
         except (OSError, UnicodeError, yaml.YAMLError) as e:
             report.error(
-                f"meta.yml is not valid YAML or cannot be read: {e}", meta_path
+                f"meta.yml is not valid YAML or cannot be read: {file_error(e)}",
+                meta_path,
             )
         except ValueError as e:
             report.error(str(e), meta_path)
@@ -950,7 +1173,7 @@ def lint_component(component, ignore, warn_commented=True, require_config=False)
     if cfg.is_file() and (meta is not None or subworkflow):
         assignments = read_config(cfg, report)
     if subworkflow and main_path.is_file():
-        lint_bindings(component, report, assignments)
+        lint_bindings(component, report, assignments, ignore)
     if meta is None or not cfg.is_file():
         return report
 
@@ -960,12 +1183,12 @@ def lint_component(component, ignore, warn_commented=True, require_config=False)
             meta, ["params", "args"] if subworkflow else ["args"]
         )
     except ValueError as e:
-        report.error(f"metadata or nextflow.config is malformed: {e}")
+        report.error(str(e), meta_path)
         return report
 
     documented = {k: v for k, v in documented.items() if k not in skip}
     local = cfg.resolve()
-    defaults, duplicates, inactive, malformed = fold(
+    used, duplicates, inactive, malformed = fold(
         a
         for a in assignments
         if a.path == local and a.kind == kind and a.name not in skip
@@ -973,42 +1196,50 @@ def lint_component(component, ignore, warn_commented=True, require_config=False)
         and not (subworkflow and a.commented and a.name not in documented)
     )
 
-    for name in sorted(set(duplicates)):
+    # one warning per name, on its last duplicate definition
+    for a in {a.name: a for a in duplicates}.values():
         report.warning(
-            f"{name}: defined several times in nextflow.config, the last one is used"
+            f"{a.name}: defined several times in nextflow.config, the last one is used",
+            a.path,
+            a.line,
         )
 
-    for name in sorted(set(malformed)):
-        report.error(f"{name}: the `// default:` note of nextflow.config is truncated")
+    for a in malformed:
+        report.error(
+            f"{a.name}: the `// default:` note of nextflow.config is truncated",
+            a.path,
+            a.line,
+        )
 
-    for name in sorted(set(defaults) - set(documented)):
+    for name in sorted(used.keys() - documented.keys()):
         report.error(
             f"{name}: {kind} in nextflow.config, missing from meta.yml `{section}:`",
             meta_path,
         )
 
-    for name in sorted(set(documented) - set(defaults)):
+    for name in sorted(documented.keys() - used.keys()):
         report.error(
             f"{name}: documented in meta.yml `{section}:`, missing from nextflow.config"
         )
 
+    common = sorted(used.keys() & documented.keys())
     main_scan = None
     if (
         not subworkflow
         and main_path.is_file()
-        and any(documented[n][2] is True for n in defaults if n in documented)
+        and any(documented[n][2] is True for n in common)
     ):
         try:
             items = code(lex(main_path.read_text()), newlines=True)
             main_scan = items, bracket_pairs(items)
         except (OSError, UnicodeError) as e:
-            report.error(f"cannot read main.nf: {e}", main_path)
+            report.error(f"cannot read main.nf: {file_error(e)}", main_path)
         except ValueError as e:
             report.error(f"cannot parse main.nf: {e}", main_path)
 
-    for name in sorted(set(defaults) & set(documented)):
+    for name in common:
         meta_type, meta_default, mandatory = documented[name]
-        config_default = defaults[name]
+        a, config_default = used[name], used[name].default
         state = " (commented)" if name in inactive else ""
 
         if mandatory is False:
@@ -1025,7 +1256,9 @@ def lint_component(component, ignore, warn_commented=True, require_config=False)
 
             if not unset(config_default):
                 report.error(
-                    f"{name}: mandatory, but nextflow.config gives a default: {show(config_default)}{state}"
+                    f"{name}: mandatory, but nextflow.config gives a default: {show(config_default)}{state}",
+                    a.path,
+                    a.line,
                 )
 
             if main_scan and not stops_on(*main_scan, name):
@@ -1041,10 +1274,12 @@ def lint_component(component, ignore, warn_commented=True, require_config=False)
 
         if level := compare(meta_type, meta_default, config_default):
             differs = f"nextflow.config: {show(config_default)}{state}, meta.yml: {show(meta_default)}"
-            report.add(level, f"{name}: default differs, {differs}")
+            report.add(level, f"{name}: default differs, {differs}", a.path, a.line)
         elif state and warn_commented:
             report.warning(
-                f"{name}: documented in meta.yml `{section}:`, commented in nextflow.config"
+                f"{name}: documented in meta.yml `{section}:`, commented in nextflow.config",
+                a.path,
+                a.line,
             )
 
     return report
@@ -1060,21 +1295,30 @@ def github_escape(text, property_value=False):
     return text
 
 
+def display(path):
+    """Show paths relative to the working directory, unless they are on another drive."""
+    try:
+        return os.path.relpath(path)
+    except ValueError:
+        return str(path)
+
+
+def file_error(error):
+    """Keep filenames in I/O errors relative, just like their annotation locations."""
+    if isinstance(error, OSError) and error.filename:
+        return f"{display(error.filename)}: {error.strerror}"
+
+    return str(error)
+
+
 def location(message):
     """{"file": ..., "line": ...} with the known parts of the location of a message."""
-    path, line = getattr(message, "path", None), getattr(message, "line", None)
-    found = {}
+    if not isinstance(message, Message):
+        return {}
 
-    if path:
-        try:
-            found["file"] = str(
-                path.resolve().relative_to(pathlib.Path.cwd().resolve())
-            )
-        except ValueError:
-            found["file"] = str(path)
-
-    if line:
-        found["line"] = line
+    found = {"file": display(message.path)} if message.path else {}
+    if message.line:
+        found["line"] = message.line
 
     return found
 
@@ -1096,7 +1340,7 @@ def write_tap(path, results, strict):
         print(f"TAP version 13\n1..{len(results)}", file=report)
         for number, (component, issues) in enumerate(results, 1):
             failed = any(level == "error" or strict for level, _ in issues)
-            name = str(component).replace("\\", "\\\\").replace("#", "\\#")
+            name = display(component).replace("\\", "\\\\").replace("#", "\\#")
             name = name.replace("\r", " ").replace("\n", " ")
             print(f"{'not ok' if failed else 'ok'} {number} - {name}", file=report)
 
@@ -1108,13 +1352,8 @@ def write_tap(path, results, strict):
                 dump = yaml.safe_dump(
                     {"issues": details}, allow_unicode=True, sort_keys=False
                 )
-                print(
-                    "  ---",
-                    *(f"  {line}" for line in dump.splitlines()),
-                    "  ...",
-                    sep="\n",
-                    file=report,
-                )
+                block = "\n".join(f"  {line}" for line in dump.splitlines())
+                print(f"  ---\n{block}\n  ...", file=report)
 
 
 def main():
@@ -1129,7 +1368,8 @@ def main():
         "--ignore",
         action="append",
         metavar="NAME",
-        help=f"module option to skip, repeatable (default: {' '.join(DEFAULT_IGNORE)})",
+        help="skip documentation checks for a module option, repeatable "
+        f"(default: {' '.join(DEFAULT_IGNORE)})",
     )
     parser.add_argument("--strict", action="store_true", help="fail on warnings too")
     parser.add_argument(
@@ -1162,53 +1402,64 @@ def main():
 
     ignore = set(DEFAULT_IGNORE) | set(args.ignore or [])
 
-    paths = [pathlib.Path(raw) for raw in args.paths]
-    results = [
-        (p, [("error", Message("path is not an existing directory", p))])
-        for p in paths
-        if not p.is_dir()
-    ]
+    # results follow the order of the paths; a component found twice is checked once
+    results, components = [], set()
+    for p in map(pathlib.Path, args.paths):
+        if not p.is_dir():
+            message = Message("path is not an existing directory", p)
+            results.append((p, [("error", message)]))
+            continue
 
-    components = find_components(p for p in paths if p.is_dir())
-    if not components and not results:
-        results.append(("discovery", [("error", "no component with a meta.yml found")]))
+        for component in find_components([p.resolve()]):
+            if component in components:
+                continue
 
-    results += [
-        (c, lint_component(c, ignore, args.warn_commented, args.require_config))
-        for c in components
-    ]
+            components.add(component)
+            issues = lint_component(
+                component, ignore, args.warn_commented, args.require_config
+            )
+            results.append((component, issues))
+
+    if not results:
+        message = Message("no component with a meta.yml found")
+        results.append(("discovery", [("error", message)]))
 
     n_err = n_warn = n_bad = 0
     for comp, issues in results:
         errors = sum(level == "error" for level, _ in issues)
-        n_err, n_warn, n_bad = (
-            n_err + errors,
-            n_warn + len(issues) - errors,
-            n_bad + bool(issues),
-        )
+        if comp in components:
+            n_err += errors
+            n_warn += len(issues) - errors
+            n_bad += bool(issues)
 
         if issues or not args.quiet:
-            print(f"{'✗' if errors else '!' if issues else '✓'} {comp}")
+            print(f"{'✗' if errors else '!' if issues else '✓'} {display(comp)}")
 
         for level, msg in issues:
             print(f"    {'error  ' if level == 'error' else 'warning'} {msg}")
             if args.github_actions:
                 github_annotation(level, msg)
 
-    print(
-        f"\n{len(components)} components checked, {n_bad} with issues: {n_err} errors, {n_warn} warnings"
-    )
+    # an invalid path or a failed discovery is not a component, but still fails the run
+    summary = f"{len(components)} components checked, {n_bad} with issues: {n_err} errors, {n_warn} warnings"
+    if n_path := len(results) - len(components):
+        summary += f"; path errors: {n_path}"
+
+    print(f"\n{summary}")
 
     if args.tap:
         try:
             write_tap(args.tap, results, args.strict)
         except (OSError, UnicodeError) as e:
-            print(f"error: cannot write TAP report {args.tap}: {e}", file=sys.stderr)
+            reason = e.strerror if isinstance(e, OSError) else str(e)
+            message = Message(f"cannot write TAP report {display(args.tap)}: {reason}")
+            print(f"error: {message}", file=sys.stderr)
             if args.github_actions:
-                github_annotation("error", f"cannot write TAP report {args.tap}: {e}")
+                github_annotation("error", message)
+
             return 1
 
-    return 1 if n_err or (args.strict and n_warn) else 0
+    return 1 if n_err or n_path or (args.strict and n_warn) else 0
 
 
 if __name__ == "__main__":
