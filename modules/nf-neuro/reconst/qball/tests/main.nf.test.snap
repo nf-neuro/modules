@@ -19,7 +19,7 @@
     },
     "reconst - qball_gfa": {
         "content": [
-            "test__gfa.nii.gz:md5:header,c9e720b9a8acfe45a617e6486ebb8de0,data,9aae9f383d12ea7a163997474ff6ece5",
+            "test__gfa.nii.gz:md5:header,c9e720b9a8acfe45a617e6486ebb8de0,data,f3e04340ac1269be55165657eff214e1",
             [
                 "versions.yml:md5,4b0b743814a98c6eebf89a64e24c8de0"
             ]
@@ -28,7 +28,7 @@
             "nf-test": "0.9.3",
             "nextflow": "25.10.2"
         },
-        "timestamp": "2026-02-26T14:57:26.563166644"
+        "timestamp": "2026-12-16T18:13:30.930642346"
     },
     "reconst - stub-run qball": {
         "content": [

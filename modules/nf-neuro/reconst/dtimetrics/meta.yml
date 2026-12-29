@@ -15,20 +15,20 @@ tools:
 args:
   - dwi_shell_tolerance:
       type: integer
-      description: "Tolerance for the shell detection algorithm."
+      description: "Volumes with b-values that differ by up to this tolerance are considered part of the same shell when extracting the DTI shells (scil_dwi_extract_shell --tolerance)."
       default: 20
   - max_dti_shell_value:
       type: integer
-      description: "Maximum value for the DTI shell."
+      description: "Maximum b-value of the shells used for the DTI fit. Only used when dti_shells is not set."
       default: 1500
   - b0_thr_extract_b0:
       type: integer
-      description: "Threshold for the b0 extraction."
-      default: 0
-  - b0_threshold:
-      type: integer
-      description: "Threshold for the b0 mask."
-      default: 0
+      description: "Volumes with b-values up to this threshold are considered b0 (scil_dti_metrics --b0_threshold). Also used to select the b0 volumes when dti_shells is not set."
+      default: 20
+  - dti_shells:
+      type: string
+      description: 'Space-separated list of b-values to use for the DTI fit (e.g. "0 1000"). If not set, all shells up to max_dti_shell_value are used.'
+      default: null
   - method:
       type: string
       description: "Method to use for tensor fitting (WLS: weighted least squares, LS: ordinary least squares, NLLS: non-linear least squares, restore: RESTORE robust tensor fitting)."
@@ -38,70 +38,66 @@ args:
         - NLLS
         - restore
       default: "WLS"
-  - dti_shells:
-      type: string
-      description: "List of b-values to use for the DTI computation."
-      default: "0 1000"
-  - b0mask:
-      type: boolean
-      description: "Use the b0 mask to mask the input image."
-      default: true
   - ad:
       type: boolean
-      description: "Compute the axial diffusivity."
+      description: "Compute the axial diffusivity. Set to false to skip it."
       default: true
   - evecs:
       type: boolean
-      description: "Compute the eigenvectors of the tensor."
+      description: "Compute the eigenvectors of the tensor. Set to false to skip it."
       default: true
   - evals:
       type: boolean
-      description: "Compute the eigenvalues of the tensor."
+      description: "Compute the eigenvalues of the tensor. Set to false to skip it."
       default: true
   - fa:
       type: boolean
-      description: "Compute the fractional anisotropy."
+      description: "Compute the fractional anisotropy. Set to false to skip it."
       default: true
   - ga:
       type: boolean
-      description: "Compute the geodesic anisotropy."
+      description: "Compute the geodesic anisotropy. Set to false to skip it."
       default: true
   - rgb:
       type: boolean
-      description: "Compute the colored fractional anisotropy."
+      description: "Compute the colored fractional anisotropy. Set to false to skip it."
       default: true
   - md:
       type: boolean
-      description: "Compute the mean diffusivity."
+      description: "Compute the mean diffusivity. Set to false to skip it."
       default: true
   - mode:
       type: boolean
-      description: "Compute the mode."
+      description: "Compute the mode. Set to false to skip it."
       default: true
   - norm:
       type: boolean
-      description: "Compute the tensor norm."
+      description: "Compute the tensor norm. Set to false to skip it."
       default: true
   - rd:
       type: boolean
-      description: "Compute the radial diffusivity."
+      description: "Compute the radial diffusivity. Set to false to skip it."
       default: true
   - tensor:
       type: boolean
-      description: "Compute the tensor coefficients."
+      description: "Compute the tensor coefficients. Set to false to skip it."
       default: true
   - nonphysical:
       type: boolean
-      description: "Compute the nonphysical voxels."
+      description: "Compute the map of voxels with physically implausible signals. Set to false to skip it."
       default: true
   - pulsation:
       type: boolean
-      description: "Compute the pulsation."
+      description: "Compute the pulsation and misalignment maps (standard deviation across DWI and b0 volumes). Set to false to skip it."
       default: true
   - residual:
       type: boolean
-      description: "Compute the residual."
+      description: "Compute the residual of the tensor fit and its statistics. Set to false to skip it."
       default: true
+  - run_qc:
+      type: boolean
+      description: "If true, create a QC mosaic of the FA, AD, RD, MD, RGB and residual maps that are computed. Ignored, with a warning, when none of them is computed."
+      default: false
   - single_thread:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.

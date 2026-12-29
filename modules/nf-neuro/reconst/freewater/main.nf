@@ -23,14 +23,28 @@ process RECONST_FREEWATER {
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
 
-    def para_diff_str = task.ext.para_diff ? "--para_diff " + task.ext.para_diff : para_diff ? "--para_diff " + para_diff : ""
-    def iso_diff_str = task.ext.iso_diff ? "--iso_diff " + task.ext.iso_diff : iso_diff ? "--iso_diff " + iso_diff : ""
-    def perp_diff_min_str = task.ext.perp_diff_min ? "--perp_diff_min " + task.ext.perp_diff_min : perp_diff_min ? "--perp_diff_min " + perp_diff_min : ""
-    def perp_diff_max_str = task.ext.perp_diff_max ? "--perp_diff_max " + task.ext.perp_diff_max : perp_diff_max ? "--perp_diff_max " + perp_diff_max : ""
-    def lambda1 = task.ext.fw_lambda1 ? "--lambda1 " + task.ext.fw_lambda1 : ""
-    def lambda2 = task.ext.fw_lambda2 ? "--lambda2 " + task.ext.fw_lambda2 : ""
+    // scil_freewater_maps --b_thr only accepts integers.
+    if ( task.ext.b_thr != null && !( "${task.ext.b_thr}".isInteger() && (task.ext.b_thr as int) >= 0 ) ) {
+        error "[RECONST_FREEWATER] ext.b_thr must be an integer >= 0 (b-value tolerance in s/mm2), got: ${task.ext.b_thr}."
+    }
+    // The para_diff, iso_diff, perp_diff_min and perp_diff_max inputs take precedence;
+    // the ext options of the same name are the fallback.
+    def priors = [para_diff: para_diff, iso_diff: iso_diff, perp_diff_min: perp_diff_min, perp_diff_max: perp_diff_max]
+    def priors_args = priors.collect { name, input_value ->
+        def ext_value = task.ext[name]
+        def input_given = !(input_value in [null, [], ""])
+        if ( ext_value != null && input_given ) {
+            log.warn "[RECONST_FREEWATER] the ${name} input (${input_value}) is given: ext.${name} (${ext_value}) is ignored."
+        }
+        input_given ? "--${name} ${input_value}" : ext_value != null ? "--${name} ${ext_value}" : ""
+    }.join(" ")
+    if ( task.ext.compute_only && kernels ) {
+        log.warn "[RECONST_FREEWATER] ext.compute_only is ignored: the kernels input is given, so the kernels are loaded and the maps are fitted."
+    }
+    def lambda1 = task.ext.fw_lambda1 != null ? "--lambda1 " + task.ext.fw_lambda1 : ""
+    def lambda2 = task.ext.fw_lambda2 != null ? "--lambda2 " + task.ext.fw_lambda2 : ""
     def nthreads = task.ext.single_thread ? 1 : task.cpus
-    def b_thr = task.ext.b_thr ? "--b_thr " + task.ext.b_thr : ""
+    def b_thr = task.ext.b_thr != null ? "--b_thr " + task.ext.b_thr : ""
     def set_kernels = kernels ? "--load_kernels $kernels" : "--save_kernels kernels/"
     def set_mask = mask ? "--mask $mask" : ""
     def compute_only = task.ext.compute_only && !kernels ? "--compute_only" : ""
@@ -43,8 +57,8 @@ process RECONST_FREEWATER {
     # AMICO attempts to write in the home directory, raising an error.
     export HOME=/tmp
 
-    scil_freewater_maps $dwi $bval $bvec $para_diff_str $perp_diff_min_str \
-        $perp_diff_max_str $iso_diff_str $lambda1 $lambda2 --processes $nthreads $b_thr \
+    scil_freewater_maps $dwi $bval $bvec $priors_args \
+        $lambda1 $lambda2 --processes $nthreads $b_thr \
         $set_mask $set_kernels $compute_only
 
     if [ -z "${compute_only}" ]; then
@@ -65,6 +79,10 @@ process RECONST_FREEWATER {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    // scil_freewater_maps --b_thr only accepts integers.
+    if ( task.ext.b_thr != null && !( "${task.ext.b_thr}".isInteger() && (task.ext.b_thr as int) >= 0 ) ) {
+        error "[RECONST_FREEWATER] ext.b_thr must be an integer >= 0 (b-value tolerance in s/mm2), got: ${task.ext.b_thr}."
+    }
 
     """
     # Set home directory. This is problematic if the container is run
