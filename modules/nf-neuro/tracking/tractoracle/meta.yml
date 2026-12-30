@@ -55,7 +55,7 @@ args:
   - compress:
       type: float
       description: |
-        The distance threshold for compression of streamlines in mm.
+        The distance threshold for compression of streamlines in mm. 0 means no compression.
       default: 0.1
   - n_actor:
       type: integer
@@ -90,7 +90,13 @@ args:
   - max_length:
       type: float
       description: "Maximum length of streamlines in mm."
-      default: 250.0
+      default: 200.0
+  - tractoracle_rng_seed:
+      type: integer
+      description: |
+        Random seed for the tracking. When set to null, no seed is passed and
+        TractOracle-IRT uses its own fixed default seed (1337).
+      default: 1234
 
 output:
   trk:

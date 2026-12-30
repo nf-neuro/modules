@@ -15,41 +15,53 @@ tools:
 args:
   - nb_points:
       type: integer
-      description: Number of points per streamline in the output.
-      default: 1
+      description: |
+        Number of points per streamline in the output (must be >= 2). If set, the
+        tractograms (e.g. centroids) are resampled to this number of points with
+        scil_tractogram_resample_nb_points: nb_streamlines and scilpy_rng_seed are
+        not used, and the other options are ignored with a warning if set. If null,
+        the number of streamlines is resampled to nb_streamlines.
+      default: null
   - nb_streamlines:
       type: integer
-      description: Number of streamlines to resample the tractogram to.
+      description: Number of streamlines to resample the tractogram to (used when nb_points is null).
       default: 1000
   - never_upsample:
       type: boolean
-      description: Make sure to never upsample a tractogram. Useful when downsampling a batch of files at once.
-      default:
+      description: |
+        Make sure to never upsample a tractogram. Useful when downsampling a batch of files at once.
+        Without it (or point_wise_std / tube_radius), scilpy fails when a tractogram needs upsampling.
+      default: false
   - scilpy_rng_seed:
       type: integer
-      description: Use a specific random seed for the resampling.
-      default: None
+      description: Random seed for the resampling. Set it to null for no fixed seed (results are then not reproducible).
+      default: 1234
   - point_wise_std:
       type: float
-      description: Noise to add to existing streamlines points to generate new ones. Value is in mm.
-      default: 1.0
+      description: |
+        Upsampling: noise to add to existing streamlines points to generate new ones.
+        Value is in mm (> 0). If null or 0, this upsampling method is not used.
+      default: null
   - tube_radius:
       type: float
       description: |
-        Maximum distance to generate streamlines
-        around the original ones. Value is in mm.
-      default: 1.0
+        Upsampling: maximum distance to generate streamlines around the original ones.
+        Value is in mm (> 0). If null or 0, this upsampling method is not used.
+      default: null
   - gaussian:
       type: float
       description: |
-        If set, smooth the upsampled streamlines.
-        Value is the gaussian sigma. Uses the coordinates of surrounding points on the
+        Upsampling: if set, smooth the upsampled streamlines.
+        Value is the gaussian sigma (> 0). Uses the coordinates of surrounding points on the
         streamline to blur the streamlines. A good sigma choice would be around 5.
-      default: None
+        If null or 0, no smoothing.
+      default: null
   - compress:
       type: float
-      description: Compress the resulting streamline. Value is the maximum compression distance in mm.
-      default: 0.1
+      description: |
+        Upsampling: compress the resulting streamlines. Value is the maximum compression
+        distance in mm (> 0, e.g. 0.1). If null or 0, no compression.
+      default: null
   - keep_invalid:
       type: boolean
       description: Keep invalid newly generated streamlines that may go out of the bounding box.
@@ -61,9 +73,12 @@ args:
         kept per bundle. Else, random downsampling is performed
       default: false
   - qbx_threshold:
-      type: float
-      description: If you chose option '--downsample_per_cluster', you may set the Quickbundles threshold value(s) here.
-      default: [40, 30, 20]
+      type: list
+      description: |
+        Quickbundles threshold value(s) in mm (a number or a list, e.g. [40, 30, 20]), used
+        with downsample_per_cluster (ignored with a warning otherwise). If null, scilpy's
+        default [40, 30, 20] is used.
+      default: null
 input:
   - - meta:
         type: map

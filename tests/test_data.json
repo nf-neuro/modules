@@ -22,7 +22,6 @@
     "registration.zip": "95ebaa64866bac18d8b0fcd96cd10958",
     "topup_eddy.zip": "7847496510dc85fb205ba9586f0011ff",
     "topup_eddy_light.zip": "54369410cfd0587e1d8916047945c1fd",
-    "bids.zip": "c2bc3b09a154030edf30829f5e549969",
     "antsbet.zip": "66850bea7af7c1f3fc4e7d371d12d6e8",
     "freesurfer.zip": "3b876fba6fd77d4962243ac9647bc505",
     "freesurfer_reslice.zip": "636ee21cd2ed2910a8f64d432b47f578",
@@ -69,5 +68,6 @@
     "bundleparc.zip": "1d254cc0cfa7f86b8546bc99f14c3b84",
     "lesion.zip": "a782a3e208f89004e109247c147b6e87",
     "WB-common.zip": "732266c10adadd391353789d74846516",
-    "mni_152_sym_09c.zip": "0fca522192917959fc2ecbc8befe08d4"
+    "mni_152_sym_09c.zip": "0fca522192917959fc2ecbc8befe08d4",
+    "mni_152_templateflow.zip": "39524269939f4391266c8d88b9931099"
 }

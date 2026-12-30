@@ -37,20 +37,24 @@ input:
         ontologies:
           - edam: http://edamontology.org/format_2330 # Plain text format
 args:
+  - shell_to_fit:
+      type: string
+      description: |
+        B-values of the shells to extract, separated by spaces (e.g. "0 1000").
+        If unset, extract every shell with a b-value up to max_shell_bvalue
+        (b0 volumes included).
+      default: null
+  - max_shell_bvalue:
+      type: integer
+      description: Maximum b-value of the shells extracted when shell_to_fit is
+        unset. Not used when shell_to_fit is set.
+      default: 1500
   - b0_thr_extract_b0:
       type: integer
       description: Volumes with b-values up to this threshold are considered b0
-        (unweighted).
+        (unweighted) and are extracted when shell_to_fit is unset. Not used when
+        shell_to_fit is set.
       default: 10
-  - max_shell_bvalue:
-      type: integer
-      description: Maximum b-value to consider when extracting shells.
-      default: 1500
-  - shell_to_fit:
-      type: integer
-      description: Only use volumes with this b-value. Required if input is
-        multi-shell.
-      default: null
   - out_indices:
       type: boolean
       default: false
@@ -60,7 +64,7 @@ args:
       default: null
       description: Useful when the data is too large to be loaded in memory. A
         block size of X means that X DWI volumes are loaded at a time for
-        processing.
+        processing (X >= 1). If unset, all volumes are loaded at once.
   - tolerance:
       type: integer
       default: 20

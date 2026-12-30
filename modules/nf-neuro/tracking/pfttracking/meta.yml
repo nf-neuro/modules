@@ -50,7 +50,7 @@ input:
           - edam: http://edamontology.org/format_4001 # NIFTI format
     - fa:
         type: file
-        description: Nifti image of FA.
+        description: Nifti image of FA. Only needed with pft_seeding_mask_type 'fa'.
         pattern: "*.{nii,nii.gz}"
         ontologies:
           - edam: http://edamontology.org/format_4001 # NIFTI format
@@ -58,30 +58,36 @@ args:
   - pft_fa_seeding_mask_threshold:
       type: float
       default: 0.1
-      description: "FA threshold for the seeding mask."
+      description: "FA threshold for the seeding mask (with pft_seeding_mask_type 'fa')."
   - pft_wm_seeding_mask_threshold:
       type: float
       default: 0.5
-      description: "WM threshold for the seeding mask."
+      description: "WM threshold for the seeding mask (with pft_seeding_mask_type 'wm')."
   - pft_seeding_mask_type:
       type: string
       default: "wm"
       choices:
         - "wm"
         - "fa"
-      description: Strategy to use to compute the seeding mask.
+        - "interface"
+      description: |
+        Strategy to compute the seeding mask: thresholded WM map united with the
+        WM/GM interface ('wm'), thresholded FA ('fa', needs the fa input) or the
+        WM/GM interface only ('interface').
   - pft_step:
       type: float
-      default: 0.2
-      description: Tracking Step size.
+      description: |
+        Tracking step size, in mm. Takes priority over pft_step_pct when both are set.
+        When pft_step and pft_step_pct are unset, scilpy's default (0.2 mm) is used.
   - pft_step_pct:
       type: float
-      default: None
-      description: Define the step size as a percentage of the minimum voxel dimension.
-  - pft_random_seed:
-      type: int
-      default: 0
-      description: Seed for random number generators.
+      description: |
+        Tracking step size as a percentage of the smallest voxel dimension.
+        Only used when pft_step is unset.
+  - pft_rng_seed:
+      type: integer
+      description: Random seed for the tracking. Set it to null for no fixed seed (results are then not reproducible).
+      default: 1234
   - pft_seeding:
       type: string
       default: "npv"
@@ -90,29 +96,31 @@ args:
         - "nt"
       description: Seeding strategy, either Number Per Voxel (npv) or Number Total (nt).
   - pft_nbr_seeds:
-      type: int
-      default: 5
-      description: Number of seeds per voxel (if npv) or total number of seeds (if nt).
+      type: integer
+      description: |
+        Number of seeds per voxel (if npv) or total number of seeds (if nt).
+        When unset, 5 seeds per voxel with 'npv'; required with pft_seeding 'nt'.
   - pft_min_len:
       type: float
       default: 10.0
-      description: Minimum length of streamlines to keep.
+      description: Minimum length of streamlines to keep, in mm.
   - pft_max_len:
       type: float
       default: 300.0
-      description: Maximum length of streamlines to keep.
+      description: Maximum length of streamlines to keep, in mm.
   - pft_theta:
       type: float
-      default: 40.0
-      description: Maximum angular difference between tracking steps, in degrees.
+      description: |
+        Maximum angle between two tracking steps, in degrees. When unset, scilpy's
+        default for the algorithm is used (det 45, prob 20).
   - pft_sfthres:
       type: float
       default: 0.1
-      description: Spherical function threshold for tracking.
+      description: Spherical function relative threshold for tracking.
   - pft_sfthres_init:
       type: float
       default: 0.5
-      description: Initial spherical function threshold for tracking.
+      description: Spherical function relative threshold for the initial direction.
   - pft_algo:
       type: string
       default: "prob"
@@ -122,9 +130,7 @@ args:
       description: Algorithm to use for tracking.
   - pft_compress_value:
       type: float
-      default: 0.0
-      description: Compression value for the streamlines, in mm. If 0, no compression
-        is applied.
+      description: Compression distance threshold for the streamlines, in mm. Unset or 0 means no compression.
   - basis:
       type: string
       default: "descoteaux07_legacy"
@@ -133,23 +139,23 @@ args:
         - "descoteaux07"
         - "tournier07"
         - "tournier07_legacy"
-      description: Spherical basis used for FODF reconstruction.
+      description: Spherical harmonics basis of the FODF.
   - pft_particles:
-      type: int
+      type: integer
       default: 15
       description: Number of particles to use in the particle filter tracking.
   - pft_back:
       type: float
       default: 2.0
-      description: Backtracking distance in mm.
+      description: Length of PFT back tracking, in mm.
   - pft_front:
       type: float
       default: 1.0
-      description: Front tracking distance in mm.
+      description: Length of PFT forward tracking, in mm.
   - run_qc:
       type: boolean
-      default: true
-      description: Whether to run quality control (QC) on the tracking results.
+      default: false
+      description: Enable quality control image and tractogram statistics generation.
   - single_thread:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.

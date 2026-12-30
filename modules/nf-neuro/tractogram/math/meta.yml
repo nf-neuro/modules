@@ -48,6 +48,7 @@ args:
       description: |
         The mathematical operation to perform on the tractograms.
         e.g. `concatenate`, `union`, `intersection`, `difference`, `lazy_concatenate`
+      mandatory: true
       choices:
         - concatenate
         - union
@@ -57,11 +58,14 @@ args:
   - suffix:
       type: string
       description: |
-        Suffix to add to the output tractogram file name.
+        Suffix of the output file name (`<prefix>__<suffix>.trk`). If null, the
+        operation name is used.
+      default: null
   - precision:
-      type: number
+      type: integer
       description: |
-        Precision used to compare streamlines.
+        Precision used to compare streamlines, in number of decimals (0 is allowed:
+        1 mm). Not used by concatenate and lazy_concatenate.
       default: 4
   - robust:
       type: boolean
@@ -80,14 +84,17 @@ args:
         can lead to unexpected behavior.
       default: false
   - save_indices:
-      type: string
+      type: boolean
       description: |
-        Save the streamline indices to the supplied json file. The string in
-        this argument will be used as the prefix of the output `.json` file.
+        Save the streamline indices to `<prefix>__<suffix>_indices.json`
+        (emitted on the `indices` channel). Ignored (with a warning) with
+        lazy_concatenate, for which scilpy does not save indices.
+      default: false
   - save_empty:
       type: boolean
       description: |
-        If set, we will save all results, even if tractogram if empty.
+        Save the result even if it is empty. Without it, an empty result is not
+        saved and the task stops with an error saying so.
       default: false
   - no_bbox_check:
       type: boolean
@@ -109,6 +116,19 @@ output:
             e.g. `[ path(trk) ]`
           pattern: "*.trk"
           ontologies: []
+  indices:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*_indices.json":
+          type: file
+          description: |
+            Streamline indices of the output, only when save_indices is set.
+          pattern: "*_indices.json"
+          ontologies:
+            - edam: http://edamontology.org/format_3464 # JSON
   versions:
     - versions.yml:
         type: file

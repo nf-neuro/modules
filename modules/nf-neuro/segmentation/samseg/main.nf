@@ -19,10 +19,18 @@ process SEGMENTATION_SAMSEG {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    // --lesion-mask-pattern: one value per input contrast (T1w, then FLAIR), each -1, 0 or 1.
+    def lesion_mask_pattern_values = [task.ext.lesion_mask_pattern].flatten().findAll{ !(it in [null, ""]) }.collect{ it.toString().trim().split(/[\s,]+/) }.flatten().findAll{ it }
+    if ( lesion_mask_pattern_values && !(lesion_mask_pattern_values.size() == 2 && lesion_mask_pattern_values.every{ it in ["-1", "0", "1"] }) ) {
+        error "[SEGMENTATION_SAMSEG] ext.lesion_mask_pattern must be 2 values (T1w, then FLAIR), each -1, 0 or 1 (e.g. '0 1'), got: ${task.ext.lesion_mask_pattern}."
+    }
+    if ( !(task.ext.threshold in [null, ""]) && !(task.ext.threshold.toString().isNumber() && (task.ext.threshold as double) >= 0 && (task.ext.threshold as double) <= 1) ) {
+        error "[SEGMENTATION_SAMSEG] ext.threshold must be a number between 0 and 1 (lesion probability), got: ${task.ext.threshold}."
+    }
     def nthreads = task.ext.single_thread ? 1 : task.cpus
-    def lesion_mask_pattern = task.ext.lesion_mask_pattern ?: "0 1"
-    def threshold = task.ext.threshold != null ? "--threshold ${task.ext.threshold}" : ""
-    def random_seed = task.ext.random_seed != null ? "--random-seed ${task.ext.random_seed}" : ""
+    def lesion_mask_pattern = lesion_mask_pattern_values ? lesion_mask_pattern_values.join(" ") : "0 1"
+    def threshold = !(task.ext.threshold in [null, ""]) ? "--threshold ${task.ext.threshold}" : ""
+    def samseg_rng_seed = task.ext.samseg_rng_seed != null ? "--random-seed ${task.ext.samseg_rng_seed}" : ""
 
     """
     export OMP_NUM_THREADS=$nthreads
@@ -46,7 +54,7 @@ process SEGMENTATION_SAMSEG {
         --save-posteriors Lesions \
         --threads $nthreads \
         $threshold \
-        $random_seed
+        $samseg_rng_seed
 
     if [[ ! -f samseg_out/seg.mgz ]]; then
         echo "Error: SAMSEG output seg.mgz is missing." >&2
@@ -78,6 +86,14 @@ process SEGMENTATION_SAMSEG {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    // --lesion-mask-pattern: one value per input contrast (T1w, then FLAIR), each -1, 0 or 1.
+    def lesion_mask_pattern_values = [task.ext.lesion_mask_pattern].flatten().findAll{ !(it in [null, ""]) }.collect{ it.toString().trim().split(/[\s,]+/) }.flatten().findAll{ it }
+    if ( lesion_mask_pattern_values && !(lesion_mask_pattern_values.size() == 2 && lesion_mask_pattern_values.every{ it in ["-1", "0", "1"] }) ) {
+        error "[SEGMENTATION_SAMSEG] ext.lesion_mask_pattern must be 2 values (T1w, then FLAIR), each -1, 0 or 1 (e.g. '0 1'), got: ${task.ext.lesion_mask_pattern}."
+    }
+    if ( !(task.ext.threshold in [null, ""]) && !(task.ext.threshold.toString().isNumber() && (task.ext.threshold as double) >= 0 && (task.ext.threshold as double) <= 1) ) {
+        error "[SEGMENTATION_SAMSEG] ext.threshold must be a number between 0 and 1 (lesion probability), got: ${task.ext.threshold}."
+    }
 
     """
     set +e

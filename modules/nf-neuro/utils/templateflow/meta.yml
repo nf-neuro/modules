@@ -15,28 +15,32 @@ tools:
       identifier: ""
 input:
   - - template:
-        type: file
+        type: string
         description: |
           TemplateFlow template name.
           e.g. `MNI152NLin2009cAsym`
           Refer to the TemplateFlow documentation for available templates.
           https://www.templateflow.org/browse/
         mandatory: true
-        ontologies: []
     - res:
         type: integer
         description: |
           Resolution of the template. This is optional, but will be used to
           fetch the template at the specified resolution and make it
           accessible in the output channels.
-        mandatory: false
     - cohort:
         type: integer
         description: |
           Cohort of the template. This is optional, but will be used to fetch
           the template for the specified cohort and make it accessible in the
           output channels.
-        mandatory: false
+args:
+  - stub_no_brain_mask:
+      type: boolean
+      description: |
+        Stub runs only (-stub-run): do not create the brain mask file, to mimic
+        a template without one. Has no effect on real runs.
+      default: false
 output:
   folder:
     - tpl-${template}:

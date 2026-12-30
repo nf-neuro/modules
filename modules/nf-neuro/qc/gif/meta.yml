@@ -50,13 +50,16 @@ input:
 args:
   - title_image1:
       type: string
-      description: name given to the first image
+      description: Title written on the first image (or on each volume, with a single 4D input).
+      default: "image1"
   - title_image2:
       type: string
-      description: name given to the second image
+      description: Title written on the second image.
+      default: "image2"
   - suffix_qc:
       type: string
-      description: suffix given to final image
+      description: Suffix added to the output name (<prefix>_<suffix_qc>_screenshots_merged_mqc.gif). If null, the output is <prefix>_screenshots_merged_mqc.gif.
+      default: null
   - single_thread:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.

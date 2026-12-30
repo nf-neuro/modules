@@ -25,23 +25,25 @@ args:
         Tolerance in s/mm2 for grouping b-values into shells.
         E.g. with a tolerance of 20, b-values between 0 and 20 will be considered
         as b=0.
-      default: None
+      default: 20
   - fa_mask_threshold:
       type: float
-      description: Threshold to apply on the FA map to create a white matter mask.
-      default: None
+      description: |
+        Threshold to apply on the FA map to create a white matter mask. If null,
+        mrthreshold picks the threshold automatically.
+      default: null
   - max_dti_shell_value:
       type: integer
       description: |
         Maximum b-value to use for DTI fitting. All shells under this value will
         be used.
-    default: 1600
+      default: 1600
   - dti_shells:
       type: string
       description: |
-        Space separated list of b-values to use for DTI fitting. If None, all shells
+        Space separated list of b-values to use for DTI fitting. If null, all shells
         under max_dti_shell_value will be used.
-      default: None
+      default: null
   - single_thread:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.

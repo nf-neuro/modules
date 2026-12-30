@@ -23,69 +23,88 @@ tools:
       homepage: https://github.com/scilus/scilpy.git
       identifier: ""
 args:
+  - method:
+      type: string
+      description: |
+        FODF reconstruction method. ssst (single-tissue, also used for multi-shell
+        single-tissue) needs the wm_frf input. msmt (multi-shell multi-tissue) needs
+        the wm_frf, gm_frf and csf_frf inputs.
+      choices: ["ssst", "msmt"]
+      default: "ssst"
   - dwi_shell_tolerance:
       type: integer
       description: |
-        Tolerance in s/mm2 for grouping b-values into shells.
-        E.g. with a tolerance of 20, b-values between 0 and 20 will be considered
-        as b=0.
-      default: None
+        Tolerance in s/mm2 for grouping b-values into shells, given to
+        scil_dwi_extract_shell and, with method msmt, to scil_fodf_msmt (--tolerance).
+        If not set, scilpy's default is used (20).
+      default: null
   - min_fodf_shell_value:
       type: integer
       description: |
-        Minimum b-value to use for FODF fitting. All shells above this value will
-        be used.
+        Minimum b-value to use for FODF fitting. All shells at or above this value
+        (and the b0s) are used, unless fodf_shells is set.
       default: 100
   - b0_thr_extract_b0:
       type: integer
-      description: Threshold under which b-values are considered to be b0s.
+      description: |
+        B-values at or below this value are considered b0s when selecting the shells.
+        With method ssst, it is also given to scil_fodf_ssst as --b0_threshold.
       default: 10
   - fodf_shells:
       type: string
       description: |
-        Space separated list of b-values to use for FODF fitting. If None, all shells
-        above min_fodf_shell_value will be used.
-      default: None
+        Space separated list of b-values to use for FODF fitting (e.g. "1000 2000"),
+        the b0 shell is added automatically. If not set, all shells at or above
+        min_fodf_shell_value are used.
+      default: null
   - sh_order:
       type: integer
-      description: Spherical harmonics order to use for FODF fitting.
-      default: None
+      description: |
+        Spherical harmonics order to use for FODF fitting (even integer >= 0). If not
+        set, scilpy's default is used (8).
+      default: null
   - sh_basis:
       type: string
-      description: Spherical harmonics basis to use for FODF fitting.
-      default: None
-      choices: "tournier07, descoteaux07, descoteaux07_legacy, tournier07_legacy"
-  - method:
-      type: string
-      description: FODF reconstruction method to use.
-      default: "ssst"
-      choices: "ssst, msmt"
+      description: |
+        Spherical harmonics basis of the FODF. If not set, scilpy's default is used
+        (descoteaux07_legacy).
+      choices: ["descoteaux07", "tournier07", "descoteaux07_legacy", "tournier07_legacy"]
+      default: null
   - relative_threshold:
       type: float
-      description: Relative threshold to apply on FODF peaks.
-      default: None
+      description: |
+        Relative threshold on the FODF amplitude used for the FODF metrics (--rt). If
+        not set, scilpy's default is used (0.1).
+      default: null
   - fodf_metrics_a_factor:
       type: float
-      description: Absolute threshold to apply on FODF peaks.
+      description: |
+        Factor applied to the maximal FODF value in the ventricles to get the absolute
+        threshold used for the FODF metrics (--at).
       default: 2.0
   - fa_threshold:
       type: float
-      description: Threshold to apply on the FA map to extract voxels in ventricles.
-      default: None
+      description: |
+        FA threshold used to find the ventricles for the FODF metrics. If not set,
+        scilpy's default is used (0.1).
+      default: null
   - md_threshold:
       type: float
-      description: Threshold to apply on the MD map to extract voxels in ventricles.
-      default: None
+      description: |
+        MD threshold used to find the ventricles for the FODF metrics. If not set,
+        scilpy's default is used (0.003).
+      default: null
   - absolute_peaks:
       type: boolean
       description: |
         If set, the peak values are not max-normalized for each voxel, but
-        kept as the actual fODF amplitude.
+        kept as the actual fODF amplitude. Only used with the FODF metrics.
       default: false
   - wm_fodf:
       type: boolean
-      description: If set, will output the white matter (WM) FODF map when using
-        the msmt method.
+      description: |
+        If set, will also output the white matter (WM) FODF map as wm_fodf when using
+        the msmt method. The WM FODF is always output as fodf.
       default: true
   - gm_fodf:
       type: boolean
@@ -139,8 +158,9 @@ args:
       default: false
   - ventricles_mask:
       type: boolean
-      description: If set, will output the ventricle mask estimated from an MD and
-        FA threshold.
+      description: |
+        If set, will output the ventricle mask estimated from an MD and FA threshold.
+        Only used with the FODF metrics.
       default: false
   - single_thread:
       type: boolean

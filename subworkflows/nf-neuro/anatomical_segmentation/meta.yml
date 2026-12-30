@@ -87,6 +87,17 @@ input:
           type: boolean
           description: Whether to run SynthSeg for segmentation. If false, FSL's fast will be used for segmentation.
           default: false
+        image_type:
+          type: string
+          description: |
+            image type passed to SEGMENTATION_FASTSEG. Accepted
+            values are T1, T2, and PD. When unset, the subworkflow tries to
+            infer the type from the image filename.
+          choices:
+            - T1
+            - T2
+            - PD
+          default: null
 output:
   - wm_mask:
       type: file

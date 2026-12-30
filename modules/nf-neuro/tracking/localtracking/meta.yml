@@ -31,7 +31,7 @@ input:
           - edam: http://edamontology.org/format_4001 # NIFTI format
     - fa:
         type: file
-        description: NIfti image binary mask for fa mask
+        description: Nifti FA image. Only needed when local_tracking_mask_type or local_seeding_mask_type is 'fa'.
         pattern: "*.{nii,nii.gz}"
         ontologies:
           - edam: http://edamontology.org/format_4001 # NIFTI format
@@ -39,49 +39,51 @@ args:
   - local_fa_tracking_mask_threshold:
       type: float
       default: 0.1
-      description: "FA threshold for the tracking mask."
+      description: "FA threshold for the tracking mask (with local_tracking_mask_type 'fa')."
   - local_fa_seeding_mask_threshold:
       type: float
       default: 0.1
-      description: "FA threshold for the seeding mask."
+      description: "FA threshold for the seeding mask (with local_seeding_mask_type 'fa')."
   - local_wm_tracking_mask_threshold:
       type: float
       default: 0.5
       description: |
-        WM threshold for the tracking mask. If the mask
-        is binary, this threshold has no effect.
+        WM threshold for the tracking mask (with local_tracking_mask_type 'wm').
+        If the mask is binary, this threshold has no effect.
   - local_wm_seeding_mask_threshold:
       type: float
       default: 0.5
       description: |
-        WM threshold for the seeding mask. If the mask
-        is binary, this threshold has no effect.
+        WM threshold for the seeding mask (with local_seeding_mask_type 'wm').
+        If the mask is binary, this threshold has no effect.
   - local_tracking_mask_type:
       type: string
       default: "wm"
       choices:
         - "wm"
         - "fa"
-      description: Strategy to use to compute the tracking mask.
+      description: Image thresholded to compute the tracking mask. 'fa' needs the fa input.
   - local_seeding_mask_type:
       type: string
       default: "wm"
       choices:
         - "wm"
         - "fa"
-      description: Strategy to use to compute the seeding mask.
+      description: Image thresholded to compute the seeding mask. 'fa' needs the fa input.
   - local_step:
       type: float
-      default: 0.5
-      description: Tracking Step size.
+      description: |
+        Tracking step size, in mm. Takes priority over local_step_pct when both are set.
+        When local_step and local_step_pct are unset, scilpy's default (0.5 mm) is used.
   - local_step_pct:
       type: float
-      default: None
-      description: Define the step size as a percentage of the minimum voxel dimension.
-  - local_random_seed:
-      type: int
-      default: 0
-      description: Seed for random number generators.
+      description: |
+        Tracking step size as a percentage of the smallest voxel dimension.
+        Only used when local_step is unset.
+  - local_rng_seed:
+      type: integer
+      description: Random seed for the tracking. Set it to null for no fixed seed (results are then not reproducible).
+      default: 1234
   - local_seeding:
       type: string
       default: "npv"
@@ -90,37 +92,39 @@ args:
         - "nt"
       description: Seeding strategy, either Number Per Voxel (npv) or Number Total (nt).
   - local_nbr_seeds:
-      type: int
-      default: 1000
-      description: Number of seeds per voxel (if npv) or total number of seeds (if nt).
+      type: integer
+      description: |
+        Number of seeds per voxel (if npv) or total number of seeds (if nt).
+        When unset, 1 seed per voxel with 'npv'; required with local_seeding 'nt'.
   - local_min_len:
       type: float
       default: 10.0
-      description: Minimum length of streamlines to keep.
+      description: Minimum length of streamlines to keep, in mm.
   - local_max_len:
       type: float
-      default: 250.0
-      description: Maximum length of streamlines to keep.
+      default: 300.0
+      description: Maximum length of streamlines to keep, in mm.
   - local_theta:
       type: float
-      default: 40.0
-      description: Maximum angular difference between tracking steps, in degrees.
+      description: |
+        Maximum angle between two tracking steps, in degrees. When unset, scilpy's
+        default for the algorithm is used (eudx 60, det 45, prob 20, ptt 20).
   - local_sfthres:
       type: float
-      default: 0.0
-      description: Spherical function threshold for tracking.
+      default: 0.1
+      description: Spherical function relative threshold for tracking.
   - local_algo:
       type: string
-      default: "eudx"
+      default: "prob"
       choices:
         - "det"
         - "prob"
-      description: Algorithm to use for tracking.
+        - "ptt"
+        - "eudx"
+      description: Algorithm to use for tracking. GPU tracking (enable_gpu) only supports 'prob'.
   - local_compress_value:
       type: float
-      default: 0.0
-      description: Compression value for the streamlines, in mm. If 0, no compression
-        is applied.
+      description: Compression distance threshold for the streamlines, in mm. Unset or 0 means no compression.
   - basis:
       type: string
       default: "descoteaux07_legacy"
@@ -129,19 +133,20 @@ args:
         - "descoteaux07"
         - "tournier07"
         - "tournier07_legacy"
-      description: Spherical basis used for FODF reconstruction.
+      description: Spherical harmonics basis of the FODF.
   - gpu_batch_size:
-      type: int
-      default: 10000
-      description: Seed batch size for GPU processing.
+      type: integer
+      description: |
+        Approximate number of streamlines tracked in parallel on the GPU. Only used with
+        enable_gpu. When unset, scilpy's default (10000) is used.
   - enable_gpu:
       type: boolean
       default: false
-      description: Enable GPU tracking kernel.
+      description: Enable GPU tracking kernel (experimental, local_algo 'prob' only).
   - run_qc:
       type: boolean
-      default: true
-      description: Enable quality control image generation for tracking.
+      default: false
+      description: Enable quality control image and tractogram statistics generation.
   - single_thread:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.

@@ -303,7 +303,15 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test_b0.nii.gz:md5,2066111f2b964735a168d6c653ba1a8b"
+                        [
+                            "test_b0_0.nii.gz:md5,0a26960f9e97eb145cb1d51b4e6147c7",
+                            "test_b0_1.nii.gz:md5,cf8c46bc910684c1015cb9cc80f5bdab",
+                            "test_b0_2.nii.gz:md5,06a2699111f775bcf0809ac0686207f0",
+                            "test_b0_3.nii.gz:md5,bcca1138c03f4bd52b9ee168501b9729",
+                            "test_b0_4.nii.gz:md5,87fb2f12aea3c5b8c4f6ee8433e9852e",
+                            "test_b0_5.nii.gz:md5,8b8c70e237437f7e32f9f6ad7f98ebf9",
+                            "test_b0_6.nii.gz:md5,1f791a557867572c17332642688ca9e7"
+                        ]
                     ]
                 ],
                 "1": [
@@ -321,7 +329,15 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test_b0.nii.gz:md5,2066111f2b964735a168d6c653ba1a8b"
+                        [
+                            "test_b0_0.nii.gz:md5,0a26960f9e97eb145cb1d51b4e6147c7",
+                            "test_b0_1.nii.gz:md5,cf8c46bc910684c1015cb9cc80f5bdab",
+                            "test_b0_2.nii.gz:md5,06a2699111f775bcf0809ac0686207f0",
+                            "test_b0_3.nii.gz:md5,bcca1138c03f4bd52b9ee168501b9729",
+                            "test_b0_4.nii.gz:md5,87fb2f12aea3c5b8c4f6ee8433e9852e",
+                            "test_b0_5.nii.gz:md5,8b8c70e237437f7e32f9f6ad7f98ebf9",
+                            "test_b0_6.nii.gz:md5,1f791a557867572c17332642688ca9e7"
+                        ]
                     ]
                 ],
                 "bval": [
@@ -339,6 +355,6 @@
             "nf-test": "0.9.3",
             "nextflow": "25.10.2"
         },
-        "timestamp": "2026-06-03T13:04:03.466640917"
+        "timestamp": "2026-12-16T23:24:19.435407559"
     }
 }

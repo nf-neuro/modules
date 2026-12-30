@@ -17,30 +17,33 @@ tools:
       homepage: https://github.com/scilus/scilpy.git
       identifier: ""
 args:
-  - fa_min_single_fiber:
+  - fa_min:
       type: float
       description: |
-        Minimal threshold of FA (voxels under that threshold are considered
-        in the ventricles).
-      default: None
-  - fa_max_ventricles:
+        Minimal threshold of FA (scil_NODDI_priors --fa_min_single_fiber). Voxels
+        with FA in ]fa_min, 0.95[ are considered in the single fiber mask, used for
+        para_diff and perp_diff. Must be below 0.95.
+      default: 0.7
+  - fa_max:
       type: float
       description: |
-        Maximal threshold of FA (voxels under that threshold are considered
-        in the ventricles).
-      default: None
-  - md_min_ventricles:
+        Maximal threshold of FA (scil_NODDI_priors --fa_max_ventricles). Voxels
+        under that threshold are considered in the ventricles, used for iso_diff.
+        Must be above 0.
+      default: 0.1
+  - md_min:
       type: float
       description: |
-        Minimal threshold of MD in mm2/s (voxels above that threshold are
-        considered for the ventricles).
-      default: None
+        Minimal threshold of MD in mm2/s (scil_NODDI_priors --md_min_ventricles).
+        Voxels above that threshold are considered in the ventricles.
+      default: 0.003
   - roi_radius:
       type: integer
       description: |
-        Radius of the region used to estimate the priors. The roi will be a
-        cube spanning from ROI_CENTER in each direction.
-      default: None
+        Radius, in voxels, of the region used to estimate the priors. The roi is a
+        cube spanning roi_radius voxels from the center of the volume in each
+        direction. Must be at least 1.
+      default: 20
 input:
   - - meta:
         type: map

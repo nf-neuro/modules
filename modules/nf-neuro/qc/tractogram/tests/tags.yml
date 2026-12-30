@@ -1,2 +1,2 @@
-preproc/gibbs:
+qc/tractogram:
   - "modules/nf-neuro/qc/tractogram/**"

@@ -43,7 +43,7 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test__bundle_all_1mm.nii.gz:md5,5c682d295c593e132295e21e753a6f4f"
+                        "test__bundle_all_1mm.nii.gz:md5,531b85ea30796f578336d22bce181a18"
                     ]
                 ],
                 "1": [
@@ -55,7 +55,7 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test__bundle_all_1mm.nii.gz:md5,5c682d295c593e132295e21e753a6f4f"
+                        "test__bundle_all_1mm.nii.gz:md5,531b85ea30796f578336d22bce181a18"
                     ]
                 ],
                 "versions": [
@@ -67,7 +67,7 @@
             "nf-test": "0.9.3",
             "nextflow": "25.10.2"
         },
-        "timestamp": "2026-02-26T15:52:35.091527214"
+        "timestamp": "2026-12-16T23:19:27.673232425"
     },
     "densitymap - stub-run": {
         "content": [

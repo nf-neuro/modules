@@ -29,25 +29,25 @@ input:
         pattern: "*.{nii,nii.gz}"
     - dicom:
         type: file
-        description: Reference DICOM file (optional)
+        description: Single reference DICOM file to copy metadata from (optional). More than one file stops with an error.
         pattern: "*.dcm"
         ontologies: []
 args:
   - study_description:
       type: string
-      description: Study description to be added to the DICOM metadata (optional)
-  - reference_dicom:
-      type: file
-      description: Reference DICOM file to copy metadata from (optional)
-      pattern: "*.dcm"
-      ontologies: http://edamontology.org/format_3548
+      description: Study description written in the DICOM metadata. When unset, nii2dcm keeps its own default.
+      default: null
+  - protocol_name:
+      type: string
+      description: Protocol name written in the DICOM metadata. When unset, nii2dcm keeps its own default.
+      default: null
   - single_thread:
       type: boolean
       description: If true, the command will be run in single-threaded mode. By default, the command will use multiple threads based on the number of CPUs allocated to the task.
       default: false
   - mrtrix_rng_seed:
       type: integer
-      description: Random seed for MRtrix3. Setting a fixed seed can help with reproducibility of results.
+      description: Random seed for MRtrix3 (MRTRIX_RNG_SEED). Set it to null for no fixed seed (results are then not reproducible).
       default: 1234
 output:
   dicom_directory:

@@ -1,0 +1,162 @@
+nextflow_process {
+
+    name "Test Process TRACTOGRAM_COMMIT"
+    script "../main.nf"
+    process "TRACTOGRAM_COMMIT"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfneuro"
+    tag "tractogram"
+    tag "tractogram/commit"
+
+    tag "subworkflows"
+    tag "subworkflows/load_test_data"
+
+    setup {
+            run("LOAD_TEST_DATA", alias: "LOAD_DATA") {
+                script "../../../../../subworkflows/nf-neuro/load_test_data/main.nf"
+                process {
+                    """
+                    input[0] = channel.from( [ "commit_amico.zip" ] )
+                    input[1] = "test.load-test-data"
+                    """
+                }
+            }
+        }
+
+    test("tractogram - commit - priors as parameters") {
+
+        when {
+            process {
+                """
+                input[0] = LOAD_DATA.out.test_data_directory
+                    .map{ test_data_directory -> [
+                        [ id:'test', single_end:false ], // meta map
+                        file("\${test_data_directory}/tracking.trk"),
+                        file("\${test_data_directory}/dwi.nii.gz"),
+                        file("\${test_data_directory}/dwi.bval"),
+                        file("\${test_data_directory}/dwi.bvec"),
+                        file("\${test_data_directory}/peaks.nii.gz"),
+                        [],
+                        [],
+                        [],
+                        []
+                ]}
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    file(process.out.trk.get(0).get(1)).name,
+                    niftiMD5SUM(process.out.ecvf_map.get(0).get(1), 2),
+                    niftiMD5SUM(process.out.icvf_map.get(0).get(1), 2),
+                    niftiMD5SUM(process.out.isovf_map.get(0).get(1), 2),
+                    niftiMD5SUM(process.out.nrmse_map.get(0).get(1), 2),
+                    niftiMD5SUM(process.out.rmse_map.get(0).get(1), 2),
+                    process.out.versions
+                ).match() }
+            )
+        }
+    }
+
+    test("tractogram - commit - priors as input") {
+
+        when {
+            process {
+                """
+                input[0] = LOAD_DATA.out.test_data_directory
+                    .map{ test_data_directory -> [
+                        [ id:'test', single_end:false ], // meta map
+                        file("\${test_data_directory}/tracking.trk"),
+                        file("\${test_data_directory}/dwi.nii.gz"),
+                        file("\${test_data_directory}/dwi.bval"),
+                        file("\${test_data_directory}/dwi.bvec"),
+                        file("\${test_data_directory}/peaks.nii.gz"),
+                        [],
+                        0.0023,
+                        0.00065,
+                        0.003
+                ]}
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    file(process.out.trk.get(0).get(1)).name,
+                    niftiMD5SUM(process.out.ecvf_map.get(0).get(1), 2),
+                    niftiMD5SUM(process.out.icvf_map.get(0).get(1), 2),
+                    niftiMD5SUM(process.out.isovf_map.get(0).get(1), 2),
+                    niftiMD5SUM(process.out.nrmse_map.get(0).get(1), 2),
+                    niftiMD5SUM(process.out.rmse_map.get(0).get(1), 2),
+                    process.out.versions
+                ).match() }
+            )
+        }
+    }
+
+    test("tractogram - commit - commit2 without hdf5 - should fail") {
+        config "./nextflow_commit2_nohdf5.config"
+        when {
+            process {
+                """
+                input[0] = LOAD_DATA.out.test_data_directory
+                    .map{ test_data_directory -> [
+                        [ id:'test', single_end:false ], // meta map
+                        file("\${test_data_directory}/tracking.trk"),
+                        file("\${test_data_directory}/dwi.nii.gz"),
+                        file("\${test_data_directory}/dwi.bval"),
+                        file("\${test_data_directory}/dwi.bvec"),
+                        file("\${test_data_directory}/peaks.nii.gz"),
+                        [],
+                        0.0023,
+                        0.00065,
+                        0.003
+                ]}
+                """
+            }
+        }
+
+        then {
+            assert process.failed
+        }
+    }
+
+    test("tractogram - commit - stub") {
+        options "-stub"
+        when {
+            process {
+                """
+                input[0] = LOAD_DATA.out.test_data_directory
+                    .map{ test_data_directory -> [
+                        [ id:'test', single_end:false ], // meta map
+                        file("\${test_data_directory}/tracking.trk"),
+                        file("\${test_data_directory}/dwi.nii.gz"),
+                        file("\${test_data_directory}/dwi.bval"),
+                        file("\${test_data_directory}/dwi.bvec"),
+                        file("\${test_data_directory}/peaks.nii.gz"),
+                        [],
+                        [],
+                        [],
+                        []
+                ]}
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    process.out.versions
+                ).match() }
+            )
+        }
+    }
+}
