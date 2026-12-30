@@ -391,6 +391,7 @@ class ParserTest(unittest.TestCase):
         assignments, report = self.read(
             "profiles { test { params.hidden = 1 } }\n"
             "process { withLabel: 'big' { ext.cpus = 2 } }\n"
+            "process { withLabel: 'small' { cpus = 1; memory = '2 GB' } }\n"
         )
         self.assertEqual([], assignments)
         self.assertEqual(
@@ -409,6 +410,22 @@ class ParserTest(unittest.TestCase):
         self.assertEqual(
             2, sum("cannot be checked statically" in message for _, message in report)
         )
+
+    def test_conditional_blocks_with_implicit_config_keys_are_reported(self):
+        for start, end in (("params {", "}"), ("process { ext {", "} }")):
+            with self.subTest(scope=start):
+                assignments, report = self.read(
+                    f"{start}\n"
+                    "    if (env == 'prod') { mode = 'fast' }\n"
+                    "    else { mode = 'slow' }\n"
+                    "    if (env) { mode == 'slow' }\n"
+                    f"{end}\n"
+                )
+                self.assertEqual([], assignments)
+                self.assertEqual(
+                    [("warning", 2), ("warning", 3)],
+                    [(level, msg.line) for level, msg in report],
+                )
 
     def test_declarations_comparisons_and_prose_are_not_assignments(self):
         assignments, report = self.read(

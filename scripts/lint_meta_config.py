@@ -19,9 +19,10 @@ Subworkflows
 
 Config reading
     Blocks are flattened to dotted keys as Nextflow does: `params { a = 1 }` is `params.a`, and
-    `process { withName: 'X' { ext.b = 2 } }` is `process.ext.b` bound to the `X` selector. Modules and
-    subworkflows share the same rules: an active line wins over a commented one, and a name defined
-    twice (both active or both commented) is reported as a duplicate.
+    `process { withName: 'X' { ext.b = 2 } }` is `process.ext.b` bound to the `X` selector. Unsupported
+    blocks, such as conditionals, are not evaluated and warn if they may set `params` or `process.ext`
+    keys. Modules and subworkflows share the same rules: an active line wins over a commented one,
+    and a name defined twice (both active or both commented) is reported as a duplicate.
 
 Rules
     - every parameter of the config is documented in the meta.yml, and the other way around;
@@ -657,10 +658,12 @@ def read_config(path, report, stack=(), prefix="", selector=None, blocks=None):
                     scan(brace + 1, stop, prefix, pattern)
             elif re.fullmatch(r"\w+", key) and key not in KEYWORDS:
                 scan(brace + 1, stop, f"{prefix}{key}.", selector)
-            elif any(
-                t.value in ("ext", "params", "includeConfig") for t in items[brace:stop]
-            ):
-                report.unchecked(f"config block {key!r}", path, token.line)
+            else:
+                markers = {"ext", "params", "includeConfig"}
+                if prefix in ("params.", "process.ext."):
+                    markers.add("=")
+                if any(t.value in markers for t in items[brace + 1 : stop]):
+                    report.unchecked(f"config block {key!r}", path, token.line)
 
             i = stop + 1
 
