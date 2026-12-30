@@ -11,12 +11,6 @@ tools:
       homepage: https://antsx.github.io/ANTsRCore/reference/antsApplyTransforms.html
       identifier: ""
 args:
-  - prefix:
-      type: string
-      description: |
-        Prefix to add to the output file name.
-        e.g. `warped` will result in `warped_image.nii.gz`.
-      default: "${meta.id}"
   - suffix:
       type: string
       description: |
@@ -28,12 +22,17 @@ args:
       description: |
         Suffix to add to the quality control image file name.
         e.g. `qc` will result in `*qc_registration_antsapplytransforms_mqc.gif`.
+      default: ""
   - dimensionality:
-      type: number
+      type: integer
       description: |
         Dimensionality of input images.
         e.g. `2` for 2D images, `3` for 3D images.
       default: 3
+      choices:
+        - 2
+        - 3
+        - 4
   - image_type:
       type: integer
       description: |

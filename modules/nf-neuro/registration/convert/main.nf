@@ -28,12 +28,14 @@ process REGISTRATION_CONVERT {
     def in_extension = transformation.name.tokenize('.')[1..-1].join('.')
     def transform_type = transform_types.affine.find{ it.value == in_extension } ? "affine" : "warp"
     if ( !transform_types[transform_type].containsKey(input_type) ) {
-        error "Invalid input type for ${transform_type} transformation: ${input_type}."
+        error "[REGISTRATION_CONVERT] Invalid input type for ${transform_type} transformation: ${input_type}."
     }
     if ( !transform_types[transform_type].containsKey(output_type) ) {
-        error "Invalid output type for ${transform_type} transformation: ${output_type}."
+        error "[REGISTRATION_CONVERT] Invalid output type for ${transform_type} transformation: ${output_type}."
     }
 
+    if ( transform_type == "affine" && task.ext.downsample ) log.warn "[REGISTRATION_CONVERT] ext.downsample is only used for warp conversions: it is ignored for this affine."
+    if ( transform_type == "warp" && task.ext.conform ) log.warn "[REGISTRATION_CONVERT] ext.conform is only used for affine conversions: it is ignored for this warp."
     def out_extension = transform_types[transform_type][output_type]
     def output_name = "${prefix}_out_${transform_type}.${out_extension}"
     def command = transform_type == "affine" ? "lta_convert" : "mri_warp_convert"
@@ -44,7 +46,7 @@ process REGISTRATION_CONVERT {
 
         // Non-LTA inputs need source geometry, as does any conversion to LTA.
         if ( input_type != "lta" || output_type == "lta" ) {
-            if ( !affine_source ) error "Source geometry (affine_source) must be provided to convert an affine from ${input_type} to ${output_type}."
+            if ( !affine_source ) error "[REGISTRATION_CONVERT] Source geometry (affine_source) must be provided to convert an affine from ${input_type} to ${output_type}."
 
             args += " --src $affine_source"
         }
@@ -53,7 +55,7 @@ process REGISTRATION_CONVERT {
     }
     else {
         if ( input_type == output_type ) {
-            error "Input and output warp transformation types must differ: ${input_type}."
+            error "[REGISTRATION_CONVERT] Input and output warp transformation types must differ: ${input_type}."
         }
         // Deformable transformations are defined on the source space
         args += " --insrcgeom $reference --in$input_type $transformation --out$output_type $output_name"
@@ -85,18 +87,23 @@ process REGISTRATION_CONVERT {
     def in_extension = transformation.name.tokenize('.')[1..-1].join('.')
     def transform_type = transform_types.affine.find{ it.value == in_extension } ? "affine" : "warp"
     if ( !transform_types[transform_type].containsKey(input_type) ) {
-        error "Invalid input type for ${transform_type} transformation: ${input_type}."
+        error "[REGISTRATION_CONVERT] Invalid input type for ${transform_type} transformation: ${input_type}."
     }
     if ( !transform_types[transform_type].containsKey(output_type) ) {
-        error "Invalid output type for ${transform_type} transformation: ${output_type}."
+        error "[REGISTRATION_CONVERT] Invalid output type for ${transform_type} transformation: ${output_type}."
     }
 
+    if ( transform_type == "affine" && (input_type != "lta" || output_type == "lta") && !affine_source ) {
+        error "[REGISTRATION_CONVERT] Source geometry (affine_source) must be provided to convert an affine from ${input_type} to ${output_type}."
+    }
     if ( transform_type =="warp" ) {
         if ( input_type == output_type ) {
-            error "Input and output transformation types must differ: ${input_type}."
+            error "[REGISTRATION_CONVERT] Input and output warp transformation types must differ: ${input_type}."
         }
     }
 
+    if ( transform_type == "affine" && task.ext.downsample ) log.warn "[REGISTRATION_CONVERT] ext.downsample is only used for warp conversions: it is ignored for this affine."
+    if ( transform_type == "warp" && task.ext.conform ) log.warn "[REGISTRATION_CONVERT] ext.conform is only used for affine conversions: it is ignored for this warp."
     def out_extension = transform_types[transform_type][output_type]
     def output_name = "${prefix}_out_${transform_type}.${out_extension}"
     """

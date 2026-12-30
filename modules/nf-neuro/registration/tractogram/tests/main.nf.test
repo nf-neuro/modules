@@ -118,6 +118,7 @@ nextflow_process {
     }
 
     test("registration - tractogram - hdf5") {
+        config "./hdf5.config"
         when {
             process {
                 """

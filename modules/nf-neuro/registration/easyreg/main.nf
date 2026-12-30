@@ -10,8 +10,8 @@ process REGISTRATION_EASYREG {
     tuple val(meta), path(fixed_image), path(moving_image), path(fixed_segmentation), path(moving_segmentation)
 
     output:
-    tuple val(meta), path("*_warped.nii.gz")                        , emit: image_warped
-    tuple val(meta), path("*_warped_reference.nii.gz")              , emit: fixed_warped
+    tuple val(meta), path("*_${task.ext.suffix ?: 'warped'}.nii.gz")                        , emit: image_warped
+    tuple val(meta), path("*_${task.ext.suffix ?: 'warped'}_reference.nii.gz")              , emit: fixed_warped
     tuple val(meta), path("*_forward0_warp.nii.gz")                 , emit: forward_warp, optional: true
     tuple val(meta), path("*_backward0_warp.nii.gz")                , emit: backward_warp, optional: true
     tuple val(meta), path("*_fixed_segmentation.nii.gz")            , emit: fixed_segmentation, optional: true
@@ -23,7 +23,7 @@ process REGISTRATION_EASYREG {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def suffix = task.ext.suffix ? "${task.ext.suffix}_warped" : "warped"
+    def suffix = task.ext.suffix ?: "warped"
     def affine_only = task.ext.affine_only ? "--affine_only " : ""
     def nthreads = task.ext.single_thread ? 1 : task.cpus
     // SynthSeg segmentations are computed by EasyReg only when not provided, in their own image space
@@ -54,7 +54,7 @@ process REGISTRATION_EASYREG {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def suffix = task.ext.suffix ? "${task.ext.suffix}_warped" : "warped"
+    def suffix = task.ext.suffix ?: "warped"
 
     """
     mri_easyreg -h

@@ -15,6 +15,13 @@ tools:
       homepage: https://www.mrtrix.org/
       doi: 10.1016/j.neuroimage.2019.116137
       identifier: ""
+args:
+  - suffix:
+      type: string
+      description: |
+        Suffix of the output file names, to prevent overwriting the input files.
+        e.g. : the suffix `to_T1w` will result in the name `<prefix>_to_T1w.nii.gz`.
+      default: "displacement_out_warp"
 input:
   - - meta:
         type: map
@@ -35,10 +42,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*_displacement_out_warp.nii.gz":
+      - "*_${task.ext.suffix ?: 'displacement_out_warp'}.nii.gz":
           type: file
           description: Displacement field generated from the input deformation field using deformation2displacement.
-          pattern: "*_displacement_out_warp.nii.gz"
+          pattern: "*_${task.ext.suffix ?: 'displacement_out_warp'}.nii.gz"
           ontologies:
             - edam: http://edamontology.org/format_4001 # NIFTI format
   versions:
