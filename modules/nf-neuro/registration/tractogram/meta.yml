@@ -81,15 +81,19 @@ args:
       type: boolean
       description: |
         If true, removes single-point streamlines after applying the transform.
+        Not allowed with `invalid_streamlines: keep` or `.h5` inputs.
       default: false
   - remove_overlapping_points:
       type: boolean
       description: |
         If true, remove streamlines with overlapping points after applying the transform.
+        Not allowed with `invalid_streamlines: keep` or `.h5` inputs.
       default: false
   - no_empty:
       type: boolean
-      description: Don't save empty tractograms.
+      description: |
+        Don't save empty tractograms.
+        Not allowed with `invalid_streamlines: keep` or `.h5` inputs.
       default: false
   - threshold:
       type: float

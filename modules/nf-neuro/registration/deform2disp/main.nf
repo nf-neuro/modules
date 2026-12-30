@@ -8,7 +8,7 @@ process REGISTRATION_DEFORM2DISP {
     tuple val(meta), path(deformation)
 
     output:
-    tuple val(meta), path("*_displacement_out_warp.nii.gz"), emit: transformation
+    tuple val(meta), path("*_${task.ext.suffix ?: 'displacement_out_warp'}.nii.gz"), emit: transformation
     path "versions.yml"                                    , emit: versions
 
     when:
@@ -16,7 +16,7 @@ process REGISTRATION_DEFORM2DISP {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def suffix = task.ext.suffix ? "${task.ext.suffix}_displacement_out_warp" : "displacement_out_warp"
+    def suffix = task.ext.suffix ?: "displacement_out_warp"
 
     """
     warpconvert $deformation deformation2displacement ${prefix}_${suffix}.nii.gz
@@ -29,7 +29,7 @@ process REGISTRATION_DEFORM2DISP {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def suffix = task.ext.suffix ? "${task.ext.suffix}_displacement_out_warp" : "displacement_out_warp"
+    def suffix = task.ext.suffix ?: "displacement_out_warp"
 
     """
     touch ${prefix}_${suffix}.nii.gz

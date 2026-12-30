@@ -9,8 +9,8 @@ process REGISTRATION_ANTS {
         tuple val(meta), path(fixed_image), path(moving_image), path(fixed_mask), path(moving_mask)
 
     output:
-        tuple val(meta), path("*_warped.nii.gz")                           , emit: image_warped
-        tuple val(meta), path("*_warped_reference.nii.gz")                 , emit: fixed_warped
+        tuple val(meta), path("*_${task.ext.suffix ?: 'warped'}.nii.gz")                           , emit: image_warped
+        tuple val(meta), path("*_${task.ext.suffix ?: 'warped'}_reference.nii.gz")                 , emit: fixed_warped
         tuple val(meta), path("*_forward1_affine.mat")                     , emit: forward_affine, optional: true
         tuple val(meta), path("*_forward0_warp.nii.gz")                    , emit: forward_warp, optional: true
         tuple val(meta), path("*_backward1_warp.nii.gz")                   , emit: backward_warp, optional: true
@@ -60,7 +60,7 @@ process REGISTRATION_ANTS {
     }
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def suffix = task.ext.suffix ? "${task.ext.suffix}_warped" : "warped"
+    def suffix = task.ext.suffix ?: "warped"
     def suffix_qc = task.ext.suffix_qc ? "${task.ext.suffix_qc}_" : ""
     def ants = task.ext.quick ? "antsRegistrationSyNQuick.sh" : "antsRegistrationSyN.sh"
     def dimension_value = !(task.ext.dimension in [null, ""]) ? task.ext.dimension : 3
@@ -199,7 +199,7 @@ process REGISTRATION_ANTS {
         log.warn "[REGISTRATION_ANTS] ext.collapse_output was removed: the module always collapses the output transforms (ANTs default). It is ignored."
     }
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def suffix = task.ext.suffix ? "${task.ext.suffix}_warped" : "warped"
+    def suffix = task.ext.suffix ?: "warped"
     def suffix_qc = task.ext.suffix_qc ? "${task.ext.suffix_qc}_" : ""
     def run_qc = task.ext.run_qc as Boolean || false
 

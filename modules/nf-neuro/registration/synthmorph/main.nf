@@ -9,8 +9,8 @@ process REGISTRATION_SYNTHMORPH {
     tuple val(meta), path(fixed_image), path(moving_image)
 
     output:
-    tuple val(meta), path("*_warped.nii.gz")                               , emit: image_warped
-    tuple val(meta), path("*_warped_reference.nii.gz")                     , emit: fixed_warped
+    tuple val(meta), path("*_${task.ext.suffix ?: 'warped'}.nii.gz")                               , emit: image_warped
+    tuple val(meta), path("*_${task.ext.suffix ?: 'warped'}_reference.nii.gz")                     , emit: fixed_warped
     tuple val(meta), path("*_forward{0,1,_standalone}_affine.lta")         , emit: forward_affine, optional: true
     tuple val(meta), path("*_forward0_deform.nii.gz")                      , emit: forward_warp, optional: true
     tuple val(meta), path("*_backward1_deform.nii.gz")                     , emit: backward_warp, optional: true
@@ -34,7 +34,7 @@ process REGISTRATION_SYNTHMORPH {
     def weight_values = task.ext.weights in [null, "", []] ? [] : [task.ext.weights].flatten().collect{ it in [null, ""] ? "none" : it.toString() }
     def weights_needed = models.size() + models.count{ it == "joint" }
     if ( weight_values && weight_values.size() != weights_needed ) {
-        error "[REGISTRATION_SYNTHMORPH] ext.weights must have one entry per model (two for 'joint', 'none' for the default weights): ${weights_needed} expected for ${models}, got: ${task.ext.weights}."
+        error "[REGISTRATION_SYNTHMORPH] ext.weights must have one entry per model ('joint' requires 2 weights; use 'none' for the default weight value): ${weights_needed} expected for ${models}, got: ${task.ext.weights}."
     }
     def weight_idx = 0
     models.each{ m ->
@@ -52,12 +52,12 @@ process REGISTRATION_SYNTHMORPH {
     if ( !(task.ext.extent in [null, ""]) && !(task.ext.extent.toString() in ["192", "256"]) ) {
         error "[REGISTRATION_SYNTHMORPH] ext.extent must be 192 or 256, got: ${task.ext.extent}."
     }
-    def suffix = task.ext.suffix ? "${task.ext.suffix}_warped" : "warped"
+    def suffix = task.ext.suffix ?: "warped"
     def weights = (weight_values ?: ["none"] * weights_needed).join(" ")
     def use_gpu = task.ext.use_gpu ? "-g" : ""
-    def regularization = "-r ${!(task.ext.regularization in [null, ""]) ? task.ext.regularization : 0.5}"
-    def steps = "-n ${!(task.ext.steps in [null, ""]) ? task.ext.steps : 7}"
-    def extent = "-e ${!(task.ext.extent in [null, ""]) ? task.ext.extent : 256}"
+    def regularization = "-r ${task.ext.regularization ?: 0.5}"
+    def steps = "-n ${task.ext.steps ?: 7}"
+    def extent = "-e ${task.ext.extent ?: 256}"
     def update_header = task.ext.disable_resampling ? "-H" : ""
     def nthreads = task.ext.single_thread ? 1 : task.cpus
 
@@ -202,7 +202,7 @@ process REGISTRATION_SYNTHMORPH {
     def weight_values = task.ext.weights in [null, "", []] ? [] : [task.ext.weights].flatten().collect{ it in [null, ""] ? "none" : it.toString() }
     def weights_needed = models.size() + models.count{ it == "joint" }
     if ( weight_values && weight_values.size() != weights_needed ) {
-        error "[REGISTRATION_SYNTHMORPH] ext.weights must have one entry per model (two for 'joint', 'none' for the default weights): ${weights_needed} expected for ${models}, got: ${task.ext.weights}."
+        error "[REGISTRATION_SYNTHMORPH] ext.weights must have one entry per model ('joint' requires 2 weights; use 'none' for the default weight value): ${weights_needed} expected for ${models}, got: ${task.ext.weights}."
     }
     def weight_idx = 0
     models.each{ m ->
@@ -220,7 +220,7 @@ process REGISTRATION_SYNTHMORPH {
     if ( !(task.ext.extent in [null, ""]) && !(task.ext.extent.toString() in ["192", "256"]) ) {
         error "[REGISTRATION_SYNTHMORPH] ext.extent must be 192 or 256, got: ${task.ext.extent}."
     }
-    def suffix = task.ext.suffix ? "${task.ext.suffix}_warped" : "warped"
+    def suffix = task.ext.suffix ?: "warped"
 
     """
     mri_synthmorph -h

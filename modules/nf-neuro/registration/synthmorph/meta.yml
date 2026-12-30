@@ -95,10 +95,9 @@ args:
   - suffix:
       type: string
       description: |
-        Custom suffix to add to the output file name. In any case, the suffix "_warped"
-        will be appended to the supplied suffix or directly used to prevent overwriting input files.
-        e.g. : the suffix `to_T1w` will result in the name `image_to_T1w_warped.nii.gz`.
-      default: ""
+        Suffix of the output file names, to prevent overwriting the input files.
+        e.g. : the suffix `to_T1w` will result in the name `<prefix>_to_T1w.nii.gz`.
+      default: "warped"
 output:
   image_warped:
     - - meta:
@@ -106,10 +105,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'test', single_end:false ]`
-      - "*_warped.nii.gz":
+      - "*_${task.ext.suffix ?: 'warped'}.nii.gz":
           type: file
           description: Warped image
-          pattern: "*_warped.nii.gz"
+          pattern: "*_${task.ext.suffix ?: 'warped'}.nii.gz"
           ontologies:
             - edam: http://edamontology.org/format_4001 # NIFTI format
   forward_affine:
@@ -156,10 +155,10 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'test', single_end:false ]`
-      - "*_warped_reference.nii.gz":
+      - "*_${task.ext.suffix ?: 'warped'}_reference.nii.gz":
           type: file
           description: Fixed image warped to moving space.
-          pattern: "*_warped_reference.nii.gz"
+          pattern: "*_${task.ext.suffix ?: 'warped'}_reference.nii.gz"
           ontologies:
             - edam: http://edamontology.org/format_4001 # NIFTI format
   backward_affine:

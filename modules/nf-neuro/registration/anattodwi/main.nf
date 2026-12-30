@@ -8,8 +8,8 @@ process REGISTRATION_ANATTODWI {
         tuple val(meta), path(fixed_image), path(moving_image), path(metric), path(fixed_mask), path(moving_mask)
 
     output:
-        tuple val(meta), path("*_warped.nii.gz")                            , emit: image_warped
-        tuple val(meta), path("*_warped_reference.nii.gz")                  , emit: fixed_warped
+        tuple val(meta), path("*_${task.ext.suffix ?: 'warped'}.nii.gz")                            , emit: image_warped
+        tuple val(meta), path("*_${task.ext.suffix ?: 'warped'}_reference.nii.gz")                  , emit: fixed_warped
         tuple val(meta), path("*_forward1_affine.mat")                      , emit: forward_affine
         tuple val(meta), path("*_forward0_warp.nii.gz")                     , emit: forward_warp
         tuple val(meta), path("*_backward1_warp.nii.gz")                    , emit: backward_warp
@@ -27,7 +27,7 @@ process REGISTRATION_ANATTODWI {
     script:
     if ( task.ext.ants_rng_seed == 0 ) log.warn "[REGISTRATION_ANATTODWI] ext.ants_rng_seed = 0 does not fix the seed (ANTs treats 0 as no fixed seed). Use a non-zero value, or leave it unset."
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def suffix = task.ext.suffix ? "${task.ext.suffix}_warped" : "warped"
+    def suffix = task.ext.suffix ?: "warped"
     def suffix_qc = task.ext.suffix_qc ? "${task.ext.suffix_qc}_": ""
     def run_qc = task.ext.run_qc as Boolean || false
     def args = task.ext.args ?: ''
@@ -136,7 +136,7 @@ process REGISTRATION_ANATTODWI {
     stub:
     if ( task.ext.ants_rng_seed == 0 ) log.warn "[REGISTRATION_ANATTODWI] ext.ants_rng_seed = 0 does not fix the seed (ANTs treats 0 as no fixed seed). Use a non-zero value, or leave it unset."
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def suffix = task.ext.suffix ? "${task.ext.suffix}_warped" : "warped"
+    def suffix = task.ext.suffix ?: "warped"
     def suffix_qc = task.ext.suffix_qc ? "${task.ext.suffix_qc}_" : ""
     def run_qc = task.ext.run_qc as Boolean || false
     """

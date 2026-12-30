@@ -26,10 +26,10 @@ process REGISTRATION_TRACTOGRAM {
     }
     def cleaning_options = ["remove_single_point", "remove_overlapping_points", "no_empty"].findAll{ task.ext[it] }
     if ( cleaning_options && invalid_management == "keep" ) {
-        log.warn "[REGISTRATION_TRACTOGRAM] ext.${cleaning_options.join(', ext.')} not used with ext.invalid_streamlines = 'keep' (no invalid streamline detection): ignored."
+        error "[REGISTRATION_TRACTOGRAM] ext.${cleaning_options.join(', ext.')} cannot be used with ext.invalid_streamlines = 'keep' (no invalid streamline detection): set them to false or change ext.invalid_streamlines."
     }
     if ( cleaning_options && [tractograms].flatten().any{ it.name.endsWith(".h5") } ) {
-        log.warn "[REGISTRATION_TRACTOGRAM] ext.${cleaning_options.join(', ext.')} not used for .h5 inputs (scil_tractogram_apply_transform_to_hdf5 has no such option): ignored for them."
+        error "[REGISTRATION_TRACTOGRAM] ext.${cleaning_options.join(', ext.')} cannot be used with .h5 inputs (scil_tractogram_apply_transform_to_hdf5 has no such option): set them to false."
     }
     def suffix = task.ext.suffix ?: "warped"
     trk_reference = "$trk_reference" ? "--reference $trk_reference" : ""
@@ -137,10 +137,10 @@ process REGISTRATION_TRACTOGRAM {
     }
     def cleaning_options = ["remove_single_point", "remove_overlapping_points", "no_empty"].findAll{ task.ext[it] }
     if ( cleaning_options && invalid_management == "keep" ) {
-        log.warn "[REGISTRATION_TRACTOGRAM] ext.${cleaning_options.join(', ext.')} not used with ext.invalid_streamlines = 'keep' (no invalid streamline detection): ignored."
+        error "[REGISTRATION_TRACTOGRAM] ext.${cleaning_options.join(', ext.')} cannot be used with ext.invalid_streamlines = 'keep' (no invalid streamline detection): set them to false or change ext.invalid_streamlines."
     }
     if ( cleaning_options && [tractograms].flatten().any{ it.name.endsWith(".h5") } ) {
-        log.warn "[REGISTRATION_TRACTOGRAM] ext.${cleaning_options.join(', ext.')} not used for .h5 inputs (scil_tractogram_apply_transform_to_hdf5 has no such option): ignored for them."
+        error "[REGISTRATION_TRACTOGRAM] ext.${cleaning_options.join(', ext.')} cannot be used with .h5 inputs (scil_tractogram_apply_transform_to_hdf5 has no such option): set them to false."
     }
     def suffix = task.ext.suffix ?: "warped"
     """
